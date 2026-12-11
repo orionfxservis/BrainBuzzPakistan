@@ -41,6 +41,13 @@ export const ContactSection: React.FC = () => {
           message: message.trim(),
         }),
       });
+      const contentType = resp.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        setStatusMsg(
+          'Static hosting detected: please send your message directly to orionfxservis@gmail.com.'
+        );
+        return;
+      }
       const json = (await resp.json()) as { ok?: boolean; message?: string; error?: string };
       if (!resp.ok || !json.ok) {
         setErrorMsg(json.error || 'Unable to send your message right now. Please try again.');
@@ -49,7 +56,7 @@ export const ContactSection: React.FC = () => {
       setStatusMsg(json.message || 'Thank you! Your message has been sent to BrainBuzzPakistan.');
       setMessage('');
     } catch {
-      setErrorMsg('Network error while sending message. Please try again.');
+      setErrorMsg('Unable to reach server. You can email us directly at orionfxservis@gmail.com.');
     } finally {
       setSubmitting(false);
     }
