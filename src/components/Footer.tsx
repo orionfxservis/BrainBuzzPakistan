@@ -7,9 +7,15 @@ import type { PageRoute } from '../types';
 
 interface FooterProps {
   onNavigate: (route: PageRoute) => void;
+  variant?: 'full' | 'compact';
+  pageName?: string;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+export const Footer: React.FC<FooterProps> = ({
+  onNavigate,
+  variant = 'full',
+  pageName,
+}) => {
   const { t } = useLanguage();
   const [showFloatingTop, setShowFloatingTop] = useState(false);
 
@@ -25,6 +31,90 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const handleGoToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const bottomActionLinks = (
+    <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+      <a
+        href={assetUrl('pages/policy.html')}
+        className="text-[var(--mut)] hover:text-[var(--ink)] font-semibold no-underline cursor-pointer transition-colors"
+      >
+        {t('Privacy Policy', 'پرائیویسی پالیسی')}
+      </a>
+      <a
+        href={toHref(getDescriptivePathForRoute('terms'))}
+        onClick={(e) => {
+          e.preventDefault();
+          onNavigate('terms');
+        }}
+        className="text-[var(--mut)] hover:text-[var(--ink)] font-semibold no-underline cursor-pointer transition-colors"
+      >
+        {t('Terms of Service', 'سروس کی شرائط')}
+      </a>
+      <a
+        href={toHref(getDescriptivePathForRoute('delete-account'))}
+        onClick={(e) => {
+          e.preventDefault();
+          onNavigate('delete-account');
+        }}
+        className="text-rose-500 hover:text-rose-400 font-semibold no-underline cursor-pointer transition-colors"
+      >
+        {t('Delete My Account', 'میرا اکاؤنٹ حذف کریں')}
+      </a>
+
+      <button
+        type="button"
+        onClick={handleGoToTop}
+        aria-label={t('Go to top', 'اوپر جائیں')}
+        title={t('Go to top', 'اوپر جائیں')}
+        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--ln)] bg-[var(--surface-alt)] hover:border-[var(--co)] text-[var(--ink)] font-bold text-xs cursor-pointer transition-transform hover:-translate-y-0.5"
+      >
+        <img
+          src={assetUrl('assets/aistudio/image_325f4976.png')}
+          alt=""
+          aria-hidden="true"
+          className="w-6 h-6 rounded-full block shrink-0"
+        />
+        <span>{t('Go to Top', 'اوپر جائیں')}</span>
+      </button>
+    </div>
+  );
+
+  const floatingTopButton = showFloatingTop ? (
+    <button
+      type="button"
+      onClick={handleGoToTop}
+      aria-label={t('Go to top', 'اوپر جائیں')}
+      title={t('Go to top', 'اوپر جائیں')}
+      className="fixed bottom-5 end-5 z-40 w-12 h-12 rounded-full p-0 border-0 bg-transparent shadow-xl hover:scale-110 active:scale-95 transition-transform cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--co)]"
+    >
+      <img
+        src={assetUrl('assets/aistudio/image_325f4976.png')}
+        alt={t('Go to top', 'اوپر جائیں')}
+        className="w-12 h-12 rounded-full block object-cover"
+      />
+    </button>
+  ) : null;
+
+  if (variant === 'compact') {
+    return (
+      <footer className="border-t border-[var(--ln)] bg-[var(--surface)] mt-14">
+        <div className="w-full px-4 sm:px-6 lg:px-10 py-5 space-y-3 text-start">
+          {pageName && (
+            <div className="text-xs sm:text-sm font-extrabold text-[var(--ink)] tracking-tight">
+              {pageName}
+            </div>
+          )}
+          <div className="pt-3 border-t border-[var(--ln)] flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm text-[var(--mut)]">
+            <p className="m-0 font-semibold flex items-center min-h-[38px]">
+              © 2026 BrainBuzz Pakistan. All rights reserved.
+            </p>
+            {bottomActionLinks}
+          </div>
+        </div>
+        {floatingTopButton}
+      </footer>
+    );
+  }
 
   return (
     <footer className="border-t border-[var(--ln)] bg-[var(--surface)] mt-14">
@@ -208,75 +298,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
 
         {/* Bottom Copyright, Legal Links & Go to Top Button */}
         <div className="pt-4 border-t border-[var(--ln)] flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm text-[var(--mut)]">
-          <p className="m-0 font-semibold">© 2026 BrainBuzz Pakistan. All rights reserved.</p>
-
-          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-            <a
-              href={toHref(getDescriptivePathForRoute('privacy'))}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate('privacy');
-              }}
-              className="text-[var(--mut)] hover:text-[var(--ink)] font-semibold no-underline cursor-pointer transition-colors"
-            >
-              {t('Privacy Policy', 'پرائیویسی پالیسی')}
-            </a>
-            <a
-              href={toHref(getDescriptivePathForRoute('terms'))}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate('terms');
-              }}
-              className="text-[var(--mut)] hover:text-[var(--ink)] font-semibold no-underline cursor-pointer transition-colors"
-            >
-              {t('Terms of Service', 'سروس کی شرائط')}
-            </a>
-            <a
-              href={toHref(getDescriptivePathForRoute('delete-account'))}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate('delete-account');
-              }}
-              className="text-rose-500 hover:text-rose-400 font-semibold no-underline cursor-pointer transition-colors"
-            >
-              {t('Delete My Account', 'میرا اکاؤنٹ حذف کریں')}
-            </a>
-
-            <button
-              type="button"
-              onClick={handleGoToTop}
-              aria-label={t('Go to top', 'اوپر جائیں')}
-              title={t('Go to top', 'اوپر جائیں')}
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--ln)] bg-[var(--surface-alt)] hover:border-[var(--co)] text-[var(--ink)] font-bold text-xs cursor-pointer transition-transform hover:-translate-y-0.5"
-            >
-              <img
-                src={assetUrl('assets/aistudio/image_325f4976.png')}
-                alt=""
-                aria-hidden="true"
-                className="w-6 h-6 rounded-full block shrink-0"
-              />
-              <span>{t('Go to Top', 'اوپر جائیں')}</span>
-            </button>
-          </div>
+          <p className="m-0 font-semibold flex items-center min-h-[38px]">
+            © 2026 BrainBuzz Pakistan. All rights reserved.
+          </p>
+          {bottomActionLinks}
         </div>
       </div>
 
       {/* Floating Go-to-Top Button when scrolled */}
-      {showFloatingTop && (
-        <button
-          type="button"
-          onClick={handleGoToTop}
-          aria-label={t('Go to top', 'اوپر جائیں')}
-          title={t('Go to top', 'اوپر جائیں')}
-          className="fixed bottom-5 end-5 z-40 w-12 h-12 rounded-full p-0 border-0 bg-transparent shadow-xl hover:scale-110 active:scale-95 transition-transform cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--co)]"
-        >
-          <img
-            src={assetUrl('assets/aistudio/image_325f4976.png')}
-            alt={t('Go to top', 'اوپر جائیں')}
-            className="w-12 h-12 rounded-full block object-cover"
-          />
-        </button>
-      )}
+      {floatingTopButton}
     </footer>
   );
 };

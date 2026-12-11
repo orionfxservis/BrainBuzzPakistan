@@ -5,7 +5,7 @@ import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { AuthProvider } from './context/AuthContext';
 import { DataProvider } from './context/DataContext';
-import { LanguageProvider } from './context/LanguageContext';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import {
   getDescriptivePathForRoute,
@@ -66,6 +66,8 @@ function BrainBuzzShell() {
     return 'home';
   }, [currentPath, seoEntry]);
 
+  const { t } = useLanguage();
+
   const isDetailSeoPage = Boolean(
     seoEntry &&
       (seoEntry.kind === 'class' ||
@@ -74,6 +76,57 @@ function BrainBuzzShell() {
         seoEntry.kind === 'study-sub' ||
         (seoEntry.kind === 'exam' && !seoEntry.route))
   );
+
+  const isMainHomePage = route === 'home' && !isDetailSeoPage;
+  const hideContactAndFooter = route === 'manage' || route === 'privacy';
+
+  const compactFooterPageName = useMemo(() => {
+    if (isDetailSeoPage && seoEntry) return seoEntry.h1;
+    switch (route) {
+      case 'classes':
+        return t('Classes (9–12 & CAIE)', 'جماعتیں');
+      case 'boards':
+        return t('Education Boards', 'تعلیمی بورڈز');
+      case 'subjects':
+        return t('Subjects & Chapters', 'مضامین و ابواب');
+      case 'mcqs':
+        return t('MCQs Bank', 'MCQs بینک');
+      case 'papers':
+        return t('Past Papers', 'پرانے پرچے');
+      case 'study-resources':
+        return t('Study Resources', 'اسٹڈی نوٹس');
+      case 'quiz':
+        return t('Online Quiz', 'آن لائن کوئز');
+      case 'mock':
+        return t('Mock Tests', 'ماک ٹیسٹ');
+      case 'css-prep':
+        return t('CSS Prep', 'CSS تیاری');
+      case 'nccia-prep':
+        return t('NCCIA Prep', 'NCCIA تیاری');
+      case 'daily-challenge':
+        return t('Daily Challenge', 'ڈیلی چیلنج');
+      case 'leaderboard':
+        return t('Leaderboard', 'لیڈربورڈ');
+      case 'whats-new':
+        return t("What's New", 'نیا کیا ہے');
+      case 'blog':
+        return t('Blog & Announcements', 'بلاگ و اعلانات');
+      case 'dashboard':
+        return t('Student Dashboard', 'اسٹوڈنٹ ڈیش بورڈ');
+      case 'profile':
+        return t('Profile & Settings', 'پروفائل اور سیٹنگز');
+      case 'login':
+        return t('Sign In', 'سائن ان');
+      case 'about':
+        return t('About Us', 'ہمارا تعارف');
+      case 'terms':
+        return t('Terms of Service', 'سروس کی شرائط');
+      case 'delete-account':
+        return t('Delete My Account', 'میرا اکاؤنٹ حذف کریں');
+      default:
+        return seoEntry?.h1 || '';
+    }
+  }, [isDetailSeoPage, route, seoEntry, t]);
 
   const scrollToContact = useCallback(() => {
     const el = document.getElementById('bb-contact-section');
@@ -330,11 +383,13 @@ function BrainBuzzShell() {
         )}
       </main>
 
-      {route !== 'manage' && (
+      {!hideContactAndFooter && (
         <>
           <ContactSection />
 
           <Footer
+            variant={isMainHomePage ? 'full' : 'compact'}
+            pageName={isMainHomePage ? undefined : compactFooterPageName}
             onNavigate={(r) => {
               if (r === 'mcqs') {
                 setMcqSearch('');
