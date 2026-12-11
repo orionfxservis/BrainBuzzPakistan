@@ -108,8 +108,23 @@ function BrainBuzzShell() {
       const norm = normalizeRoutePath(targetPath);
       if (norm === '/contact/') {
         pushAppPath('/contact/');
-        syncDocumentSeo('/contact/');
-        scrollToContact();
+        if (!document.getElementById('bb-contact-section')) {
+          setCurtainKey((k) => k + 1);
+          setCurtainActive(true);
+          setTimeout(() => {
+            setCurrentPath('/');
+            setTimeout(() => {
+              syncDocumentSeo('/contact/');
+              scrollToContact();
+            }, 120);
+          }, 340);
+          setTimeout(() => {
+            setCurtainActive(false);
+          }, 800);
+        } else {
+          syncDocumentSeo('/contact/');
+          scrollToContact();
+        }
         return;
       }
       if (!preserveQuiz && norm !== '/quiz/') {
@@ -140,8 +155,16 @@ function BrainBuzzShell() {
     const onPopState = () => {
       const next = resolveCurrentAppPath();
       if (next === '/contact/') {
-        syncDocumentSeo('/contact/');
-        scrollToContact();
+        if (!document.getElementById('bb-contact-section')) {
+          setCurrentPath('/');
+          setTimeout(() => {
+            syncDocumentSeo('/contact/');
+            scrollToContact();
+          }, 120);
+        } else {
+          syncDocumentSeo('/contact/');
+          scrollToContact();
+        }
       } else {
         setCurrentPath(next);
       }
@@ -307,19 +330,23 @@ function BrainBuzzShell() {
         )}
       </main>
 
-      <ContactSection />
+      {route !== 'manage' && (
+        <>
+          <ContactSection />
 
-      <Footer
-        onNavigate={(r) => {
-          if (r === 'mcqs') {
-            setMcqSearch('');
-            setMcqBoard('');
-            setMcqGrade('');
-            setMcqSubject('');
-          }
-          navigateWithCurtain(r);
-        }}
-      />
+          <Footer
+            onNavigate={(r) => {
+              if (r === 'mcqs') {
+                setMcqSearch('');
+                setMcqBoard('');
+                setMcqGrade('');
+                setMcqSubject('');
+              }
+              navigateWithCurtain(r);
+            }}
+          />
+        </>
+      )}
     </div>
   );
 }

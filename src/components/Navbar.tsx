@@ -16,7 +16,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { getDescriptivePathForRoute } from '../data/seoCatalog';
-import { toHref } from '../lib/router';
+import { assetUrl, toHref } from '../lib/router';
 import type { PageRoute } from '../types';
 
 interface NavbarProps {
@@ -99,10 +99,15 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
             e.preventDefault();
             handleNav('home');
           }}
+          aria-label="BrainBuzzPakistan Home"
           className="font-extrabold text-base sm:text-lg xl:text-[21px] flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer no-underline text-[var(--ink)] p-0"
         >
-          <span className="logo-badge text-base" aria-hidden="true">
-            🐝
+          <span className="bg-white rounded-lg p-0.5 border border-[var(--ln)] shadow-sm inline-flex items-center justify-center shrink-0">
+            <img
+              src={assetUrl('assets/aistudio/BrainBuzz_Pakistan__Learn_Smart__Achieve_Higher_74bd94c8.png')}
+              alt="BrainBuzzPakistan"
+              className="h-7 w-auto object-contain block"
+            />
           </span>
           <span>BrainBuzzPakistan</span>
         </a>

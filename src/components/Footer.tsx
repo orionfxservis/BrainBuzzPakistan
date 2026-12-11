@@ -1,8 +1,8 @@
-import React from 'react';
-import { ExternalLink, ShieldAlert } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Building2, ExternalLink, Globe, Mail, MapPin, ShieldAlert } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { getDescriptivePathForRoute } from '../data/seoCatalog';
-import { toHref } from '../lib/router';
+import { assetUrl, toHref } from '../lib/router';
 import type { PageRoute } from '../types';
 
 interface FooterProps {
@@ -11,29 +11,98 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const { t } = useLanguage();
+  const [showFloatingTop, setShowFloatingTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowFloatingTop(window.scrollY > 280);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const handleGoToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <footer className="border-t border-[var(--ln)] bg-[var(--surface)] mt-14">
       <div className="w-full px-4 sm:px-6 lg:px-10 py-10 space-y-8 text-start">
         {/* Top Columns */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
-          <div className="lg:col-span-2 space-y-3">
-            <button
-              type="button"
-              onClick={() => onNavigate('home')}
-              className="font-extrabold text-xl flex items-center gap-2.5 bg-transparent border-0 p-0 text-[var(--ink)] cursor-pointer"
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-8">
+          <div className="lg:col-span-2 space-y-4">
+            <a
+              href={toHref('/')}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('home');
+              }}
+              aria-label="BrainBuzzPakistan Home"
+              className="font-extrabold text-xl inline-flex items-center gap-2.5 text-[var(--ink)] no-underline"
             >
-              <span className="logo-badge text-base" aria-hidden="true">
-                🐝
+              <span className="bg-white rounded-xl p-1 border border-[var(--ln)] shadow-sm inline-flex items-center justify-center shrink-0">
+                <img
+                  src={assetUrl('assets/aistudio/BrainBuzz_Pakistan__Learn_Smart__Achieve_Higher_74bd94c8.png')}
+                  alt="BrainBuzzPakistan"
+                  className="h-9 w-auto object-contain block"
+                />
               </span>
               <span>BrainBuzzPakistan</span>
-            </button>
+            </a>
             <p className="text-sm text-[var(--mut)] leading-relaxed max-w-md m-0">
               {t(
                 'Free bilingual English & Urdu MCQ practice, timed mock tests, board past papers, study notes, daily learning streaks, PDF reports, and performance analytics for Sindh, Federal, Punjab, O & A Level, AKU-EB, CSS & NCCIA learners.',
                 'سندھ، فیڈرل، پنجاب، او/اے لیول، آغا خان بورڈ، CSS اور NCCIA کے طلباء کے لیے انگریزی و اردو میں مفت MCQs پریکٹس، ٹائمڈ ماک ٹیسٹ، پرانے پرچے، اسٹڈی نوٹس اور PDF رپورٹس۔'
               )}
             </p>
+          </div>
+
+          {/* Company Details Section */}
+          <div className="space-y-2.5">
+            <h3 className="text-sm font-extrabold uppercase tracking-wider text-[var(--ink)]">
+              {t('Company Details', 'ادارے کی تفصیلات')}
+            </h3>
+            <ul className="space-y-2.5 text-sm list-none p-0 m-0 text-[var(--mut)]">
+              <li className="flex items-start gap-2">
+                <Building2 className="w-4 h-4 text-[var(--co)] shrink-0 mt-0.5" />
+                <div>
+                  <div className="font-bold text-[var(--ink)]">BrainBuzzPakistan</div>
+                  <div className="text-xs">
+                    {t('Private Online Study & Testing Platform', 'نجی آن لائن تعلیمی و امتحانی پلیٹ فارم')}
+                  </div>
+                </div>
+              </li>
+              <li className="flex items-start gap-2">
+                <Mail className="w-4 h-4 text-[var(--te)] shrink-0 mt-0.5" />
+                <a
+                  href="mailto:orionfxservis@gmail.com"
+                  dir="ltr"
+                  className="text-[var(--mut)] hover:text-[var(--co)] font-semibold no-underline break-all"
+                >
+                  orionfxservis@gmail.com
+                </a>
+              </li>
+              <li className="flex items-start gap-2">
+                <MapPin className="w-4 h-4 text-[var(--sk)] shrink-0 mt-0.5" />
+                <span>
+                  {t('Pakistan (English & Urdu Medium)', 'پاکستان (انگریزی و اردو میڈیم)')}
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Globe className="w-4 h-4 text-[var(--ok)] shrink-0 mt-0.5" />
+                <a
+                  href={toHref('/contact/')}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('contact');
+                  }}
+                  className="text-[var(--mut)] hover:text-[var(--co)] font-semibold no-underline"
+                >
+                  {t('Student Support Desk', 'طلباء سپورٹ ڈیسک')}
+                </a>
+              </li>
+            </ul>
           </div>
 
           <div className="space-y-2.5">
@@ -137,9 +206,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </p>
         </div>
 
-        {/* Bottom Copyright & Legal Links */}
+        {/* Bottom Copyright, Legal Links & Go to Top Button */}
         <div className="pt-4 border-t border-[var(--ln)] flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm text-[var(--mut)]">
-          <p className="m-0 font-semibold">© 2026 BrainBuzzPakistan. All rights reserved.</p>
+          <p className="m-0 font-semibold">© 2026 BrainBuzz Pakistan. All rights reserved.</p>
 
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <a
@@ -172,9 +241,42 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             >
               {t('Delete My Account', 'میرا اکاؤنٹ حذف کریں')}
             </a>
+
+            <button
+              type="button"
+              onClick={handleGoToTop}
+              aria-label={t('Go to top', 'اوپر جائیں')}
+              title={t('Go to top', 'اوپر جائیں')}
+              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--ln)] bg-[var(--surface-alt)] hover:border-[var(--co)] text-[var(--ink)] font-bold text-xs cursor-pointer transition-transform hover:-translate-y-0.5"
+            >
+              <img
+                src={assetUrl('assets/aistudio/image_325f4976.png')}
+                alt=""
+                aria-hidden="true"
+                className="w-6 h-6 rounded-full block shrink-0"
+              />
+              <span>{t('Go to Top', 'اوپر جائیں')}</span>
+            </button>
           </div>
         </div>
       </div>
+
+      {/* Floating Go-to-Top Button when scrolled */}
+      {showFloatingTop && (
+        <button
+          type="button"
+          onClick={handleGoToTop}
+          aria-label={t('Go to top', 'اوپر جائیں')}
+          title={t('Go to top', 'اوپر جائیں')}
+          className="fixed bottom-5 end-5 z-40 w-12 h-12 rounded-full p-0 border-0 bg-transparent shadow-xl hover:scale-110 active:scale-95 transition-transform cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--co)]"
+        >
+          <img
+            src={assetUrl('assets/aistudio/image_325f4976.png')}
+            alt={t('Go to top', 'اوپر جائیں')}
+            className="w-12 h-12 rounded-full block object-cover"
+          />
+        </button>
+      )}
     </footer>
   );
 };
