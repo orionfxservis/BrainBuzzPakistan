@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Download, Eye, Mail, X } from 'lucide-react';
+import { Award, Bookmark, Download, Eye, Flame, Mail, Trash2, Trophy, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { exportAnalyticsSummaryPdf, exportAttemptReportPdf } from '../lib/pdfExport';
@@ -11,7 +11,7 @@ interface DashboardPageProps {
 
 export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
   const { user, profile } = useAuth();
-  const { attempts, notifications, sendParentNotification } = useData();
+  const { attempts, notifications, bookmarks, leaderboard, questions, toggleBookmark, sendParentNotification } = useData();
   const [selectedAttempt, setSelectedAttempt] = useState<QuizAttempt | null>(null);
   const [alertFeedback, setAlertFeedback] = useState<Record<string, string>>({});
 
@@ -19,6 +19,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
     if (!user) return [];
     return attempts.filter((a) => a.studentId === user.uid);
   }, [attempts, user]);
+
+  const myStanding = useMemo(() => {
+    if (!user) return null;
+    return leaderboard.find((e) => e.uid === user.uid) || null;
+  }, [leaderboard, user]);
 
   const analytics = useMemo(() => {
     const total = myAttempts.length;
@@ -296,6 +301,109 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                 </div>
               </div>
             ))}
+          </div>
+        )}
+      </div>
+
+      {/* Streak, Points & Achievements Bar */}
+      <div className="bb-panel a flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-[var(--surface-soft)]">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-4 text-sm font-extrabold">
+            <span className="inline-flex items-center gap-1.5 text-[var(--co)]">
+              <Flame className="w-4 h-4" />
+              <span className="tabular-nums">{myStanding?.currentStreak ?? 0} Day Streak</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-[var(--te)]">
+              <Trophy className="w-4 h-4" />
+              <span className="tabular-nums">{myStanding?.totalPoints ?? 0} Points</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-[var(--sk)]">
+              <Award className="w-4 h-4" />
+              <span>
+                {myStanding && myStanding.badges.length > 0
+                  ? myStanding.badges.join(' · ')
+                  : 'Complete quizzes & daily sprint to unlock badges'}
+              </span>
+            </span>
+          </div>
+          <p className="text-xs text-[var(--mut)] m-0 tabular-nums">
+            Best Streak: {myStanding?.bestStreak ?? 0} days · Saved Bookmarks: {bookmarks.length}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <button type="button" onClick={() => onNavigate('daily-challenge')} className="bb-btn sm">
+            Daily Challenge
+          </button>
+          <button type="button" onClick={() => onNavigate('leaderboard')} className="bb-btn gh sm">
+            Leaderboard
+          </button>
+        </div>
+      </div>
+
+      {/* Saved MCQ Bookmarks */}
+      <div className="bb-panel a">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div className="flex items-center gap-2">
+            <Bookmark className="w-5 h-5 text-[var(--co)]" />
+            <h2 className="text-xl font-extrabold m-0">Saved Question Bookmarks ({bookmarks.length})</h2>
+          </div>
+          <button type="button" onClick={() => onNavigate('mcqs')} className="bb-btn gh sm">
+            Browse MCQs Bank
+          </button>
+        </div>
+
+        {bookmarks.length === 0 ? (
+          <p className="text-sm text-[var(--mut)] m-0">
+            No saved bookmarks yet. Click &ldquo;Save&rdquo; on any MCQ in the MCQs Bank to review tricky questions here.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {bookmarks.map((bm) => {
+              const matchedQuestion = questions.find(
+                (q) => q.id === bm.questionId || q.id.replace(/[^a-zA-Z0-9_-]/g, '_') === bm.questionId
+              );
+              return (
+                <div
+                  key={bm.id}
+                  className="p-3.5 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] flex items-start justify-between gap-3"
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="text-xs font-bold text-[var(--co)]">
+                      {bm.board} · {bm.grade} · {bm.subject}
+                    </div>
+                    <div className="text-sm font-bold leading-snug line-clamp-2">{bm.questionText}</div>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Remove bookmark"
+                    onClick={() => {
+                      if (matchedQuestion) {
+                        void toggleBookmark(matchedQuestion);
+                      } else {
+                        void toggleBookmark({
+                          id: bm.questionId,
+                          authorId: 'system',
+                          authorName: 'Student',
+                          board: bm.board,
+                          grade: bm.grade,
+                          subject: bm.subject,
+                          difficulty: 'Medium',
+                          questionText: bm.questionText,
+                          options: [],
+                          explanation: '',
+                          marks: 1,
+                          isPublished: true,
+                        });
+                      }
+                    }}
+                    className="p-2 rounded-xl border border-[var(--ln)] bg-[var(--surface)] text-[var(--mut)] hover:text-rose-500 cursor-pointer shrink-0"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

@@ -48,7 +48,7 @@ html {
 
 body {
   margin: 0;
-  font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: 'Outfit', 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color: var(--ink);
   overflow-x: hidden;
   background:
@@ -56,6 +56,10 @@ body {
     radial-gradient(circle at 95% 20%, rgba(15, 181, 168, 0.14) 0, transparent 38%),
     var(--bg);
   transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+[dir='rtl'] body {
+  font-family: 'Noto Sans Arabic', 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 /* Signature BrainBuzz Curtain & Animations */
@@ -299,7 +303,7 @@ body {
 .bb-card::after {
   content: "";
   position: absolute;
-  right: -30px;
+  inset-inline-end: -30px;
   top: -30px;
   width: 110px;
   height: 110px;
@@ -327,7 +331,7 @@ body {
   gap: 12px;
   align-items: center;
   width: 100%;
-  text-align: left;
+  text-align: start;
   font: inherit;
   font-weight: 600;
   font-size: 15px;
@@ -344,6 +348,10 @@ body {
 .bb-opt:hover:not(:disabled) {
   border-color: var(--su);
   transform: translateX(6px);
+}
+
+[dir='rtl'] .bb-opt:hover:not(:disabled) {
+  transform: translateX(-6px);
 }
 
 .bb-opt.sel {

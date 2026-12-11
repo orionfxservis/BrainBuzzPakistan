@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { LogOut, Save } from 'lucide-react';
 import { BOARDS, getGradesForBoard } from '../data/syllabusData';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import type { PageRoute } from '../types';
 
@@ -12,10 +13,14 @@ interface ProfilePageProps {
 export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
   const { user, profile, updateMyProfile, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { setLang } = useLanguage();
 
   const [displayName, setDisplayName] = useState(profile?.displayName || '');
   const [board, setBoard] = useState(profile?.board || 'Federal Board');
   const [grade, setGrade] = useState(profile?.grade || 'Grade 10');
+  const [preferredLanguage, setPreferredLanguage] = useState<'English' | 'Urdu'>(
+    profile?.preferredLanguage || 'English'
+  );
   const [parentName, setParentName] = useState(profile?.parentName || '');
   const [parentEmail, setParentEmail] = useState(profile?.parentEmail || '');
   const [notifyParent, setNotifyParent] = useState(Boolean(profile?.notifyParent));
@@ -29,6 +34,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
       setDisplayName(profile.displayName);
       setBoard(profile.board);
       setGrade(profile.grade);
+      setPreferredLanguage(profile.preferredLanguage || 'English');
       setParentName(profile.parentName || '');
       setParentEmail(profile.parentEmail || '');
       setNotifyParent(Boolean(profile.notifyParent));
@@ -58,11 +64,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
         displayName,
         board,
         grade,
+        preferredLanguage,
         parentEmail,
         parentName,
         notifyParent,
       });
-      setStatusMsg('✓ Profile and parent alert preferences saved.');
+      setLang(preferredLanguage === 'Urdu' ? 'ur' : 'en');
+      setStatusMsg('✓ Profile and language preferences saved.');
     } catch (err) {
       setStatusMsg(err instanceof Error ? err.message : 'Unable to save profile.');
     } finally {
@@ -140,6 +148,18 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 ))}
               </select>
             </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-bold mb-1.5">Preferred Study Language</label>
+            <select
+              value={preferredLanguage}
+              onChange={(e) => setPreferredLanguage(e.target.value === 'Urdu' ? 'Urdu' : 'English')}
+              className="bb-input"
+            >
+              <option value="English">English</option>
+              <option value="Urdu">Urdu (اردو)</option>
+            </select>
           </div>
 
           <div className="pt-3 border-t border-[var(--ln)] space-y-4">

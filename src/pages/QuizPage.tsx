@@ -270,7 +270,7 @@ export const QuizPage: React.FC<QuizPageProps> = ({
           <button
             type="button"
             onClick={() => setSelectedMode('practice')}
-            className={`bb-card a text-left cursor-pointer border-2 transition-all ${
+            className={`bb-card a text-start cursor-pointer border-2 transition-all ${
               selectedMode === 'practice' ? 'border-[var(--te)] shadow-lg' : 'border-[var(--ln)]'
             }`}
             style={{ '--c': '#0fb5a8' } as React.CSSProperties}
@@ -301,7 +301,7 @@ export const QuizPage: React.FC<QuizPageProps> = ({
           <button
             type="button"
             onClick={() => setSelectedMode('mock')}
-            className={`bb-card a text-left cursor-pointer border-2 transition-all ${
+            className={`bb-card a text-start cursor-pointer border-2 transition-all ${
               selectedMode === 'mock' ? 'border-[var(--co)] shadow-lg' : 'border-[var(--ln)]'
             }`}
             style={{ '--c': '#ff6a3d' } as React.CSSProperties}
@@ -485,7 +485,7 @@ export const QuizPage: React.FC<QuizPageProps> = ({
                     title: `${sub.name} · ${selectedMode === 'mock' ? 'Mock Test' : 'Practice Mode'}`,
                   })
                 }
-                className="bb-card interactive a text-left cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="bb-card interactive a text-start cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 style={{ '--c': sub.color } as React.CSSProperties}
               >
                 <div className="flex items-center justify-between gap-2 mb-3">
@@ -783,7 +783,9 @@ export const QuizPage: React.FC<QuizPageProps> = ({
                   >
                     {isSel ? '✓' : String.fromCharCode(65 + oIdx)}
                   </span>
-                  <span className="flex-1 text-left">{opt.text}</span>
+                  <span dir="auto" className="flex-1 text-start">
+                    {opt.text}
+                  </span>
                 </button>
               );
             })}

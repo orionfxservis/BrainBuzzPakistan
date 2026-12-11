@@ -1,4 +1,4 @@
-import type { BoardName, ClassPaper, Question } from '../types';
+import type { BlogPost, BoardName, ClassPaper, Question, StudyResource } from '../types';
 
 export interface BoardMeta {
   name: BoardName;
@@ -1434,3 +1434,392 @@ export const SEED_PAPERS: ClassPaper[] = [
     ],
   },
 ];
+
+export interface ClassMeta {
+  grade: string;
+  title: string;
+  urduTitle: string;
+  audience: string;
+  boards: BoardName[];
+  focusSubjects: string[];
+  color: string;
+  icon: string;
+  description: string;
+}
+
+export const CLASS_METADATA: ClassMeta[] = [
+  {
+    grade: 'Grade 9',
+    title: 'Class 9 (Matric / SSC Part I)',
+    urduTitle: 'جماعت نہم (میٹرک پارٹ اول)',
+    audience: 'Sindh, Federal, Punjab & AKU-EB',
+    boards: ['Sindh Board', 'Federal Board', 'Punjab Board', 'Aga Khan University'],
+    focusSubjects: ['Physics', 'Chemistry', 'Biology', 'Mathematics', 'Computer Science', 'English', 'Pakistan Studies', 'Urdu', 'Islamic Studies'],
+    color: '#ff6a3d',
+    icon: '📗',
+    description: 'Foundation SLOs, board-aligned MCQs, solved numericals, and chapter-wise notes for Class 9 students.',
+  },
+  {
+    grade: 'Grade 10',
+    title: 'Class 10 (Matric / SSC Part II)',
+    urduTitle: 'جماعت دہم (میٹرک پارٹ دوم)',
+    audience: 'Sindh, Federal, Punjab & AKU-EB',
+    boards: ['Sindh Board', 'Federal Board', 'Punjab Board', 'Aga Khan University'],
+    focusSubjects: ['Physics', 'Chemistry', 'Biology', 'Mathematics', 'Computer Science', 'English', 'Pakistan Studies', 'Urdu', 'Islamic Studies'],
+    color: '#0fb5a8',
+    icon: '📘',
+    description: 'Complete matriculation board exam prep, model papers, guess papers, and full mock tests.',
+  },
+  {
+    grade: 'Grade 11',
+    title: 'Class 11 (Inter / FSc / ICS / ICom Part I)',
+    urduTitle: 'جماعت گیارہویں (انٹر پارٹ اول)',
+    audience: 'Sindh, Federal, Punjab & AKU-EB',
+    boards: ['Sindh Board', 'Federal Board', 'Punjab Board', 'Aga Khan University'],
+    focusSubjects: ['Physics', 'Chemistry', 'Biology', 'Mathematics', 'Computer Science', 'English', 'Islamic Studies', 'Economics', 'Accounting'],
+    color: '#3b82f6',
+    icon: '📙',
+    description: 'Pre-Medical, Pre-Engineering, ICS, and Commerce Part I MCQs, derivations, and conceptual notes.',
+  },
+  {
+    grade: 'Grade 12',
+    title: 'Class 12 (Inter / FSc / ICS / ICom Part II)',
+    urduTitle: 'جماعت بارہویں (انٹر پارٹ دوم)',
+    audience: 'Sindh, Federal, Punjab & AKU-EB',
+    boards: ['Sindh Board', 'Federal Board', 'Punjab Board', 'Aga Khan University'],
+    focusSubjects: ['Physics', 'Chemistry', 'Biology', 'Mathematics', 'Computer Science', 'English', 'Pakistan Studies', 'Economics', 'Accounting'],
+    color: '#16a34a',
+    icon: '📕',
+    description: 'Board mastery for FSc/ICS Part II alongside early MDCAT, ECAT, and university entry-test drills.',
+  },
+  {
+    grade: 'O-Level',
+    title: 'Cambridge O-Level (GCE)',
+    urduTitle: 'کیمبرج او لیول',
+    audience: 'CAIE O-Level Candidates',
+    boards: ['O & A Level'],
+    focusSubjects: ['Physics', 'Chemistry', 'Biology', 'Mathematics', 'Computer Science', 'English', 'Pakistan Studies', 'Islamic Studies', 'Economics', 'Accounting'],
+    color: '#8b5cf6',
+    icon: '🎓',
+    description: 'Structured topical practice for Cambridge 5054, 5070, 5090, 4024, 2210, 2058, and 2059.',
+  },
+  {
+    grade: 'AS-Level',
+    title: 'Cambridge AS-Level',
+    urduTitle: 'کیمبرج اے ایس لیول',
+    audience: 'CAIE Year 12 Candidates',
+    boards: ['O & A Level'],
+    focusSubjects: ['Physics', 'Chemistry', 'Biology', 'Mathematics', 'Computer Science', 'Economics', 'Accounting'],
+    color: '#ec4899',
+    icon: '🧪',
+    description: 'Paper 1 MCQ speed training, structured reasoning notes, and AS-level formula sheets.',
+  },
+  {
+    grade: 'A2-Level',
+    title: 'Cambridge A2-Level',
+    urduTitle: 'کیمبرج اے ٹو لیول',
+    audience: 'CAIE Year 13 Candidates',
+    boards: ['O & A Level'],
+    focusSubjects: ['Physics', 'Chemistry', 'Biology', 'Mathematics', 'Computer Science', 'Economics', 'Accounting'],
+    color: '#0ea5e9',
+    icon: '🔬',
+    description: 'Advanced synoptic topics, organic synthesis maps, calculus drills, and full A-Level mock tests.',
+  },
+  {
+    grade: 'General',
+    title: 'Competitive & General Prep',
+    urduTitle: 'مسابقتی امتحانات (CSS / FPSC / NTS)',
+    audience: 'CSS, PMS, FPSC, PPSC, NTS & NCCIA',
+    boards: ['Competitive Exams', 'Sindh Board', 'Federal Board', 'Punjab Board', 'O & A Level', 'Aga Khan University'],
+    focusSubjects: ['General Knowledge', 'Current Affairs', 'Everyday Science', 'Pakistan Studies', 'Islamic Studies', 'English', 'Computer Science', 'Urdu'],
+    color: '#d97706',
+    icon: '⚡',
+    description: 'MPT screening, One-Paper MCQs, FIA/NCCIA Cyber Wing technical prep, and bilingual general quizzes.',
+  },
+];
+
+export const CHAPTERS_BY_SUBJECT: Record<string, string[]> = {
+  Physics: [
+    'Physical Quantities & Measurement',
+    'Kinematics & Vectors',
+    'Dynamics & Laws of Motion',
+    'Work, Energy & Power',
+    'Oscillations, Waves & Optics',
+    'Electrostatics, Current & Magnetism',
+    'Modern & Nuclear Physics',
+  ],
+  Chemistry: [
+    'Fundamentals & Stoichiometry',
+    'Atomic Structure & Bonding',
+    'States of Matter & Thermodynamics',
+    'Chemical Equilibrium & Kinetics',
+    'Acids, Bases & Electrochemistry',
+    'Organic Chemistry & Hydrocarbons',
+    'Biochemistry & Environmental Chemistry',
+  ],
+  Biology: [
+    'Cell Structure & Organelles',
+    'Biological Molecules & Enzymes',
+    'Bioenergetics & Photosynthesis',
+    'Human Physiology & Homeostasis',
+    'Genetics, DNA & Inheritance',
+    'Evolution & Biotechnology',
+    'Ecology & Biodiversity',
+  ],
+  Mathematics: [
+    'Real & Complex Numbers',
+    'Matrices & Determinants',
+    'Quadratics & Polynomials',
+    'Trigonometry & Identities',
+    'Sequences, Series & Probability',
+    'Differentiation & Integration',
+    'Analytical Geometry & Vectors',
+  ],
+  'Computer Science': [
+    'Computer Systems & Logic Gates',
+    'Data Representation & Algorithms',
+    'Programming Fundamentals (C / Python)',
+    'Databases & SQL',
+    'Computer Networks & Cybersecurity',
+    'Web Development & Cloud Basics',
+  ],
+  English: [
+    'Grammar & Sentence Correction',
+    'Tenses, Voice & Narration',
+    'Synonyms, Antonyms & Idioms',
+    'Comprehension & Precis Writing',
+    'Essay Structure & Vocabulary',
+  ],
+  'Pakistan Studies': [
+    'Ideology of Pakistan & Two-Nation Theory',
+    'Pakistan Movement (1857–1947)',
+    'Constitutional History (1956, 1962, 1973)',
+    'Geography, Climate & Resources',
+    'Foreign Policy & CPEC',
+  ],
+  'Islamic Studies': [
+    'Quranic Studies & Revelation',
+    'Seerat-un-Nabi (PBUH)',
+    'Pillars of Islam & Ibadah',
+    'Islamic Law, Ethics & Governance',
+    'Islamic History & Khulafa-e-Rashideen',
+  ],
+  Economics: [
+    'Microeconomics & Demand-Supply',
+    'Elasticity & Consumer Behaviour',
+    'Market Structures',
+    'National Income & GDP',
+    'Fiscal Policy, Banking & Trade',
+  ],
+  Accounting: [
+    'Accounting Principles & Equations',
+    'Journal, Ledger & Trial Balance',
+    'Bank Reconciliation & Depreciation',
+    'Financial Statements & Ratios',
+    'Partnership & Company Accounts',
+  ],
+  'General Knowledge': [
+    'World Geography & Capitals',
+    'International Organizations (UN, OIC, SCO)',
+    'World History & Landmarks',
+    'Sports, Awards & Inventions',
+  ],
+  'Current Affairs': [
+    'Pakistan National Developments',
+    'Regional Geopolitics & Diplomacy',
+    'Global Economy & Climate Agreements',
+    'Science, Tech & AI Milestones',
+  ],
+  'Everyday Science': [
+    'Solar System & Earth Sciences',
+    'Human Health, Vitamins & Diseases',
+    'Matter, Energy & Everyday Physics',
+    'Environmental Science & Climate',
+  ],
+  Urdu: [
+    'Urdu Grammar & Qawaid (قواعد)',
+    'Prose, Ghazal & Nazm Analysis',
+    'Idioms, Proverbs & Translation (محاورات)',
+    'Essay & Letter Writing (مضمون نویسی)',
+  ],
+};
+
+export const SEED_STUDY_RESOURCES: StudyResource[] = [
+  {
+    id: 'res_physics_ch1_9',
+    title: 'Class 9 Physics: Kinematics Equations & Graph Summary',
+    board: 'Federal Board',
+    grade: 'Grade 9',
+    subject: 'Physics',
+    chapter: 'Kinematics & Vectors',
+    resourceType: 'Formula Sheet',
+    language: 'English',
+    authorId: 'system_seed',
+    authorName: 'BrainBuzzPakistan Academic Team',
+    isPublished: true,
+    content:
+      '1. First Equation of Motion: vf = vi + at (slope of velocity-time graph gives acceleration).\n' +
+      '2. Second Equation of Motion: S = vit + 1/2 at² (area under velocity-time graph gives distance).\n' +
+      '3. Third Equation of Motion: 2aS = vf² - vi².\n' +
+      'Tip for Board MCQs: Zero acceleration means constant velocity; uniform acceleration yields a straight inclined line on the v-t graph.',
+  },
+  {
+    id: 'res_sindh_chem_10',
+    title: 'Sindh Board Class 10 Chemistry: Chemical Equilibrium & pH Guide',
+    board: 'Sindh Board',
+    grade: 'Grade 10',
+    subject: 'Chemistry',
+    chapter: 'Chemical Equilibrium & Kinetics',
+    resourceType: 'Notes',
+    language: 'English',
+    authorId: 'system_seed',
+    authorName: 'BrainBuzzPakistan Academic Team',
+    isPublished: true,
+    content:
+      'Law of Mass Action: At constant temperature, the rate of a chemical reaction is directly proportional to the active masses of reacting substances.\n' +
+      'Equilibrium Constant Kc = [Products] / [Reactants].\n' +
+      'Bronsted-Lowry Concept: Acids are proton (H⁺) donors and bases are proton acceptors.\n' +
+      'pH Scale: pH = -log[H⁺]. Pure water at 25°C has pH = 7.0 (neutral).',
+  },
+  {
+    id: 'res_urdu_qawaid_10',
+    title: 'اردو قواعد: مترادفات، متضاد الفاظ اور اہم محاورات (Urdu Grammar Notes)',
+    board: 'Punjab Board',
+    grade: 'Grade 10',
+    subject: 'Urdu',
+    chapter: 'Urdu Grammar & Qawaid (قواعد)',
+    resourceType: 'Study Guide',
+    language: 'Urdu',
+    authorId: 'system_seed',
+    authorName: 'BrainBuzzPakistan Academic Team',
+    isPublished: true,
+    content:
+      'اہم نکات برائے جماعت نہم و دہم:\n' +
+      '1. اسم معرفہ اور اسم نکرہ کی پہچان مثالوں کے ساتھ یاد رکھیں۔\n' +
+      '2. محاورہ اپنے حقیقی معنی کے بجائے مجازی معنی دیتا ہے، مثلاً "تارے گننا" (رات جاگ کر گزارنا)۔\n' +
+      '3. تشبیہ کے ارکان پانچ ہیں: مشبہ، مشبہ بہ، حرفِ تشبیہ، وجہِ شبہ اور غرضِ تشبیہ۔\n' +
+      'امتحانی مشورہ: روزانہ دس نئے الفاظِ متضاد اور محاورات جملوں میں استعمال کریں۔',
+  },
+  {
+    id: 'res_bio_cell_11',
+    title: 'FSc Part I Biology: Cell Organelles Comparison Table',
+    board: 'Punjab Board',
+    grade: 'Grade 11',
+    subject: 'Biology',
+    chapter: 'Cell Structure & Organelles',
+    resourceType: 'Notes',
+    language: 'Bilingual',
+    authorId: 'system_seed',
+    authorName: 'BrainBuzzPakistan Academic Team',
+    isPublished: true,
+    content:
+      '• Mitochondria (مائٹوکونڈریا): Double membrane, cristae, site of aerobic respiration & ATP synthesis (Powerhouse of cell).\n' +
+      '• Ribosomes (رائبوسومز): Non-membranous 70S (prokaryotes) & 80S (eukaryotes), protein synthesis.\n' +
+      '• Golgi Apparatus: Modifies, sorts, and packages proteins/lipids into vesicles.\n' +
+      '• Lysosomes: Single-membrane vesicles containing hydrolytic enzymes for intracellular digestion.',
+  },
+  {
+    id: 'res_math_calc_12',
+    title: 'Class 12 / A2 Mathematics: Essential Derivatives & Integrals',
+    board: 'O & A Level',
+    grade: 'A2-Level',
+    subject: 'Mathematics',
+    chapter: 'Differentiation & Integration',
+    resourceType: 'Formula Sheet',
+    language: 'English',
+    authorId: 'system_seed',
+    authorName: 'BrainBuzzPakistan Academic Team',
+    isPublished: true,
+    content:
+      'd/dx (xⁿ) = n·xⁿ⁻¹  |  ∫ xⁿ dx = xⁿ⁺¹/(n+1) + C (n ≠ -1)\n' +
+      'd/dx (eˣ) = eˣ  |  d/dx (ln x) = 1/x\n' +
+      'd/dx (sin x) = cos x  |  d/dx (cos x) = -sin x  |  d/dx (tan x) = sec²x\n' +
+      'Integration by Parts: ∫ u dv = u·v - ∫ v du (follow ILATE priority).',
+  },
+  {
+    id: 'res_pak_studies_comp',
+    title: 'Constitutional Milestones of Pakistan (1947–1973) — Quick Revision',
+    board: 'Competitive Exams',
+    grade: 'General',
+    subject: 'Pakistan Studies',
+    chapter: 'Constitutional History (1956, 1962, 1973)',
+    resourceType: 'Study Guide',
+    language: 'Bilingual',
+    authorId: 'system_seed',
+    authorName: 'BrainBuzzPakistan Academic Team',
+    isPublished: true,
+    content:
+      '• Objectives Resolution (قراردادِ مقاصد): Passed 12 March 1949 under Liaquat Ali Khan.\n' +
+      '• 1956 Constitution: Enforced 23 March 1956 — Pakistan became an Islamic Republic (parliamentary system).\n' +
+      '• 1962 Constitution: Enforced 8 June 1962 — Presidential system & Basic Democracies.\n' +
+      '• 1973 Constitution: Enforced 14 August 1973 — Bicameral parliament (National Assembly + Senate), Federal Parliamentary Republic.',
+  },
+];
+
+export const SEED_BLOG_POSTS: BlogPost[] = [
+  {
+    id: 'blog_slo_guide_2026',
+    title: 'How to Score 90%+ in SLO-Based Federal & Sindh Board Exams (2026)',
+    category: 'Study Guide',
+    language: 'English',
+    summary:
+      'Practical chapter breakdown, concept mapping, and MCQ elimination strategies tailored for updated SLO question papers.',
+    content:
+      'Student Learning Outcomes (SLOs) focus on conceptual understanding instead of rote textbook memorization.\n\n' +
+      '1. Read the learning objective at the top of each textbook chapter before studying definitions.\n' +
+      '2. Practice 15–20 topical MCQs immediately after finishing a chapter to spot weak formulas.\n' +
+      '3. Use BrainBuzzPakistan Past Papers and Timed Mock Tests under real exam duration to build speed and accuracy.\n' +
+      '4. Maintain a personal error log via Dashboard Bookmarks and revisit hard questions weekly.',
+    authorId: 'system_seed',
+    authorName: 'BrainBuzzPakistan Editorial Desk',
+    isPublished: true,
+  },
+  {
+    id: 'blog_urdu_prep_tips',
+    title: 'امتحانات کی تیاری کے سنہری اصول — روزانہ 20 منٹ کی مشق سے کامیابی',
+    category: 'Success Tips',
+    language: 'Urdu',
+    summary:
+      'بورڈ اور مسابقتی امتحانات کے طلباء کے لیے وقت کی تقسیم، نوٹس بنانے اور روزانہ کوئز حل کرنے کا مؤثر طریقہ۔',
+    content:
+      'کامیاب تیاری کا راز طویل گھنٹوں کے بجائے مستقل مزاجی اور درست سمت میں محنت ہے۔\n\n' +
+      '• روزانہ کم از کم ایک موضوع کے معروضی سوالات (MCQs) حل کریں اور غلط جوابات کی وضاحت ضرور پڑھیں۔\n' +
+      '• مشکل سوالات کو بُک مارک کریں تاکہ امتحان سے ایک ہفتہ پہلے صرف اہم نکات دہرائے جا سکیں۔\n' +
+      '• ڈیلی چیلنج میں باقاعدگی سے حصہ لے کر اپنا اسٹرک (Streak) برقرار رکھیں۔',
+    authorId: 'system_seed',
+    authorName: 'BrainBuzzPakistan Editorial Desk',
+    isPublished: true,
+  },
+  {
+    id: 'blog_css_mpt_nccia_2026',
+    title: 'CSS MPT & FIA NCCIA Cyber Wing 2026: Complete Screening Roadmap',
+    category: 'Exam Alert',
+    language: 'Bilingual',
+    summary:
+      'Weightage breakdown for the 200-mark CSS Screening Test alongside PECA 2016 and Digital Forensics essentials for NCCIA.',
+    content:
+      'Competitive candidates preparing for CSS MPT and Federal recruitment exams should balance speed with high-yield subject weightage.\n\n' +
+      'CSS MPT Highlights: 200 MCQs (Islamiat 20, Urdu 20, English 50, General Abilities 60, General Knowledge 50) with 66/200 qualifying threshold and no negative marking.\n\n' +
+      'NCCIA Technical Highlights: Focus on PECA 2016 Sections 3–24, TCP/IP ports, OSI layers, chain of custody, RAM acquisition, and OWASP Top 10 defenses.',
+    authorId: 'system_seed',
+    authorName: 'BrainBuzzPakistan Editorial Desk',
+    isPublished: true,
+  },
+  {
+    id: 'blog_o_a_level_revision',
+    title: 'Cambridge O & A Level Paper 1 MCQ Strategy: Common Traps to Avoid',
+    category: 'Syllabus Update',
+    language: 'English',
+    summary:
+      'Master unit conversions, graph gradients, significant figures, and distractor analysis across CAIE Sciences & Maths.',
+    content:
+      'Cambridge Paper 1 MCQs typically leave roughly 60–75 seconds per question.\n\n' +
+      '• Always verify units (kJ vs J, cm³ vs dm³, ms⁻¹ vs kmh⁻¹) before calculating.\n' +
+      '• Eliminate physically impossible distractors first.\n' +
+      '• Practice under Timed Mock Mode to identify which topics consume excess time.',
+    authorId: 'system_seed',
+    authorName: 'BrainBuzzPakistan Editorial Desk',
+    isPublished: true,
+  },
+];
+

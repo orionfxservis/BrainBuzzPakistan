@@ -4,6 +4,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   limit,
   query,
@@ -12,12 +13,23 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import { db, storage } from '../lib/firebase';
 import { handleFirestoreError, OperationType } from '../lib/firestoreError';
-import { SEED_PAPERS, SEED_QUESTIONS } from '../data/syllabusData';
+import {
+  SEED_BLOG_POSTS,
+  SEED_PAPERS,
+  SEED_QUESTIONS,
+  SEED_STUDY_RESOURCES,
+} from '../data/syllabusData';
 import type {
+  BlogCategory,
+  BlogPost,
+  Bookmark,
   ClassPaper,
+  ContactMessage,
   Difficulty,
+  LeaderboardEntry,
   McqOption,
   PaperSection,
   PaperType,
@@ -26,6 +38,8 @@ import type {
   QuestionLanguage,
   QuizAttempt,
   QuizAttemptItem,
+  ResourceType,
+  StudyResource,
   TeacherAccount,
   UserProfile,
   UserRole,
@@ -36,11 +50,14 @@ interface CreateQuestionInput {
   board: string;
   grade: string;
   subject: string;
+  chapter?: string;
   difficulty: Difficulty;
   language?: QuestionLanguage;
   questionText: string;
+  urduQuestionText?: string;
   options: McqOption[];
   explanation: string;
+  urduExplanation?: string;
   marks: number;
   isPublished: boolean;
 }
@@ -58,9 +75,37 @@ interface CreatePaperInput {
   isPublished: boolean;
 }
 
+interface CreateStudyResourceInput {
+  title: string;
+  board: string;
+  grade: string;
+  subject: string;
+  chapter?: string;
+  resourceType: ResourceType;
+  language: QuestionLanguage;
+  content: string;
+  fileUrl?: string;
+  fileName?: string;
+  isPublished: boolean;
+}
+
+interface CreateBlogPostInput {
+  title: string;
+  category: BlogCategory;
+  language: QuestionLanguage;
+  summary: string;
+  content: string;
+  isPublished: boolean;
+}
+
 interface DataContextValue {
   questions: Question[];
   papers: ClassPaper[];
+  studyResources: StudyResource[];
+  blogPosts: BlogPost[];
+  leaderboard: LeaderboardEntry[];
+  bookmarks: Bookmark[];
+  contactMessages: ContactMessage[];
   attempts: QuizAttempt[];
   notifications: ParentNotification[];
   allUsers: UserProfile[];
@@ -71,6 +116,24 @@ interface DataContextValue {
   deleteQuestion: (id: string) => Promise<void>;
   addClassPaper: (input: CreatePaperInput) => Promise<void>;
   deleteClassPaper: (id: string) => Promise<void>;
+  addStudyResource: (input: CreateStudyResourceInput) => Promise<void>;
+  deleteStudyResource: (id: string) => Promise<void>;
+  uploadResourceFile: (file: File) => Promise<{ fileUrl: string; fileName: string }>;
+  addBlogPost: (input: CreateBlogPostInput) => Promise<void>;
+  deleteBlogPost: (id: string) => Promise<void>;
+  toggleBookmark: (question: Question) => Promise<boolean>;
+  submitContactMessage: (input: {
+    name: string;
+    email: string;
+    topic: string;
+    message: string;
+  }) => Promise<void>;
+  updateContactMessageStatus: (id: string, status: 'new' | 'reviewed') => Promise<void>;
+  deleteContactMessage: (id: string) => Promise<void>;
+  recordDailyChallengeCompletion: (params: {
+    correctCount: number;
+    totalQuestions: number;
+  }) => Promise<{ currentStreak: number; bestStreak: number; earnedPoints: number }>;
   submitQuizAttempt: (params: {
     title: string;
     board: string;
@@ -111,6 +174,11 @@ interface DataContextValue {
 const DataContext = createContext<DataContextValue>({
   questions: SEED_QUESTIONS,
   papers: SEED_PAPERS,
+  studyResources: SEED_STUDY_RESOURCES,
+  blogPosts: SEED_BLOG_POSTS,
+  leaderboard: [],
+  bookmarks: [],
+  contactMessages: [],
   attempts: [],
   notifications: [],
   allUsers: [],
@@ -121,6 +189,16 @@ const DataContext = createContext<DataContextValue>({
   deleteQuestion: async () => {},
   addClassPaper: async () => {},
   deleteClassPaper: async () => {},
+  addStudyResource: async () => {},
+  deleteStudyResource: async () => {},
+  uploadResourceFile: async () => ({ fileUrl: '', fileName: '' }),
+  addBlogPost: async () => {},
+  deleteBlogPost: async () => {},
+  toggleBookmark: async () => false,
+  submitContactMessage: async () => {},
+  updateContactMessageStatus: async () => {},
+  deleteContactMessage: async () => {},
+  recordDailyChallengeCompletion: async () => ({ currentStreak: 1, bestStreak: 1, earnedPoints: 0 }),
   submitQuizAttempt: async () => null,
   gradeAttempt: async () => ({}),
   sendParentNotification: async () => ({ deliveryStatus: 'logged_no_smtp', message: '' }),
@@ -144,10 +222,51 @@ function toMillis(ts: unknown): number {
   return 0;
 }
 
+export function getPakistanDateKey(offsetDays = 0): string {
+  const now = new Date();
+  const shifted = new Date(now.getTime() + offsetDays * 86400000);
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Karachi',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(shifted);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(parts)) return parts;
+  } catch {
+    // Fallback if timezone API unavailable
+  }
+  return shifted.toISOString().slice(0, 10);
+}
+
+function computeBadges(entry: {
+  totalPoints: number;
+  quizzesCompleted: number;
+  averagePercentage: number;
+  bestStreak: number;
+  lastChallengeDate?: string;
+}): string[] {
+  const badges: string[] = [];
+  if (entry.quizzesCompleted >= 1 || entry.totalPoints > 0) badges.push('First Steps');
+  if (entry.quizzesCompleted >= 5) badges.push('Quiz Explorer');
+  if (entry.quizzesCompleted >= 15) badges.push('Exam Master');
+  if (entry.averagePercentage >= 85 && entry.quizzesCompleted >= 1) badges.push('Top Scorer');
+  if (entry.lastChallengeDate) badges.push('Daily Challenger');
+  if (entry.bestStreak >= 3) badges.push('3-Day Streak');
+  if (entry.bestStreak >= 7) badges.push('7-Day Streak');
+  if (entry.totalPoints >= 500) badges.push('Honor Roll');
+  return badges.slice(0, 12);
+}
+
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, profile, authReady, isAdmin, isTeacherOrAdmin } = useAuth();
   const [liveQuestions, setLiveQuestions] = useState<Question[]>([]);
   const [livePapers, setLivePapers] = useState<ClassPaper[]>([]);
+  const [liveStudyResources, setLiveStudyResources] = useState<StudyResource[]>([]);
+  const [liveBlogPosts, setLiveBlogPosts] = useState<BlogPost[]>([]);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+  const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
+  const [contactMessages, setContactMessages] = useState<ContactMessage[]>([]);
   const [attempts, setAttempts] = useState<QuizAttempt[]>([]);
   const [notifications, setNotifications] = useState<ParentNotification[]>([]);
   const [allUsers, setAllUsers] = useState<UserProfile[]>([]);
@@ -183,7 +302,48 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         handleFirestoreError(err, OperationType.LIST, 'class_papers');
       }
 
-      // 3. Authenticated collections
+      // 3. Load study resources
+      try {
+        const rQuery = isTeacherOrAdmin
+          ? query(collection(db, 'study_resources'), limit(120))
+          : query(collection(db, 'study_resources'), where('isPublished', '==', true), limit(120));
+        const rSnap = await getDocs(rQuery);
+        const rows = rSnap.docs.map((d) => ({ ...(d.data() as Omit<StudyResource, 'id'>), id: d.id }));
+        rows.sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+        setLiveStudyResources(rows);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.LIST, 'study_resources');
+      }
+
+      // 4. Load blog posts
+      try {
+        const bQuery = isTeacherOrAdmin
+          ? query(collection(db, 'blog_posts'), limit(100))
+          : query(collection(db, 'blog_posts'), where('isPublished', '==', true), limit(100));
+        const bSnap = await getDocs(bQuery);
+        const rows = bSnap.docs.map((d) => ({ ...(d.data() as Omit<BlogPost, 'id'>), id: d.id }));
+        rows.sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+        setLiveBlogPosts(rows);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.LIST, 'blog_posts');
+      }
+
+      // 5. Load public leaderboard (privacy-safe)
+      try {
+        const lQuery = query(
+          collection(db, 'leaderboard'),
+          where('totalPoints', '>=', 0),
+          limit(100)
+        );
+        const lSnap = await getDocs(lQuery);
+        const rows = lSnap.docs.map((d) => ({ ...(d.data() as Omit<LeaderboardEntry, 'id'>), id: d.id }));
+        rows.sort((a, b) => b.totalPoints - a.totalPoints || b.averagePercentage - a.averagePercentage);
+        setLeaderboard(rows);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.LIST, 'leaderboard');
+      }
+
+      // 6. Authenticated collections
       if (user) {
         try {
           const aQuery = isTeacherOrAdmin
@@ -209,6 +369,19 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
           handleFirestoreError(err, OperationType.LIST, 'notifications');
         }
 
+        if (profile) {
+          try {
+            const bmSnap = await getDocs(query(collection(db, 'users', user.uid, 'bookmarks'), limit(120)));
+            const bmRows = bmSnap.docs.map((d) => ({ ...(d.data() as Omit<Bookmark, 'id'>), id: d.id }));
+            bmRows.sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+            setBookmarks(bmRows);
+          } catch (err) {
+            handleFirestoreError(err, OperationType.LIST, `users/${user.uid}/bookmarks`);
+          }
+        } else {
+          setBookmarks([]);
+        }
+
         if (isAdmin) {
           try {
             const uSnap = await getDocs(query(collection(db, 'users'), limit(100)));
@@ -225,20 +398,32 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
           } catch (err) {
             handleFirestoreError(err, OperationType.LIST, 'teacher_accounts');
           }
+
+          try {
+            const cSnap = await getDocs(query(collection(db, 'contact_messages'), limit(100)));
+            const cRows = cSnap.docs.map((d) => ({ ...(d.data() as Omit<ContactMessage, 'id'>), id: d.id }));
+            cRows.sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+            setContactMessages(cRows);
+          } catch (err) {
+            handleFirestoreError(err, OperationType.LIST, 'contact_messages');
+          }
         } else {
           setAllUsers([]);
           setTeacherAccounts([]);
+          setContactMessages([]);
         }
       } else {
         setAttempts([]);
         setNotifications([]);
+        setBookmarks([]);
         setAllUsers([]);
         setTeacherAccounts([]);
+        setContactMessages([]);
       }
     } finally {
       setLoadingData(false);
     }
-  }, [user, isAdmin, isTeacherOrAdmin]);
+  }, [user, profile, isAdmin, isTeacherOrAdmin]);
 
   useEffect(() => {
     if (!authReady) return;
@@ -247,10 +432,95 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const questions = useMemo(() => [...liveQuestions, ...SEED_QUESTIONS], [liveQuestions]);
   const papers = useMemo(() => [...livePapers, ...SEED_PAPERS], [livePapers]);
+  const studyResources = useMemo(
+    () => [...liveStudyResources, ...SEED_STUDY_RESOURCES],
+    [liveStudyResources]
+  );
+  const blogPosts = useMemo(() => [...liveBlogPosts, ...SEED_BLOG_POSTS], [liveBlogPosts]);
+
+  const syncLeaderboardEntry = async (params: {
+    earnedPoints: number;
+    quizPercentage?: number;
+    isDailyChallenge?: boolean;
+  }): Promise<{ currentStreak: number; bestStreak: number }> => {
+    if (!user || !profile) return { currentStreak: 0, bestStreak: 0 };
+
+    const refDoc = doc(db, 'leaderboard', user.uid);
+    const todayKey = getPakistanDateKey(0);
+    const yesterdayKey = getPakistanDateKey(-1);
+
+    try {
+      const snap = await getDoc(refDoc);
+      const existing = snap.exists() ? (snap.data() as LeaderboardEntry) : null;
+
+      const prevPoints = existing?.totalPoints || 0;
+      const prevQuizzes = existing?.quizzesCompleted || 0;
+      const prevAvg = existing?.averagePercentage || 0;
+
+      const newQuizzes =
+        params.quizPercentage !== undefined ? prevQuizzes + 1 : prevQuizzes;
+      const newAvg =
+        params.quizPercentage !== undefined
+          ? Math.round((prevAvg * prevQuizzes + params.quizPercentage) / Math.max(1, newQuizzes))
+          : prevAvg;
+
+      let currentStreak = existing?.currentStreak || 0;
+      let bestStreak = existing?.bestStreak || 0;
+      let lastChallengeDate = existing?.lastChallengeDate;
+
+      if (params.isDailyChallenge) {
+        if (lastChallengeDate === todayKey) {
+          // Already recorded today
+        } else if (lastChallengeDate === yesterdayKey) {
+          currentStreak += 1;
+        } else {
+          currentStreak = 1;
+        }
+        bestStreak = Math.max(bestStreak, currentStreak);
+        lastChallengeDate = todayKey;
+      }
+
+      const totalPoints = Math.min(1000000, prevPoints + Math.max(0, Math.round(params.earnedPoints)));
+      const badges = computeBadges({
+        totalPoints,
+        quizzesCompleted: newQuizzes,
+        averagePercentage: newAvg,
+        bestStreak,
+        lastChallengeDate,
+      });
+
+      const payload: Record<string, unknown> = {
+        uid: user.uid,
+        displayName: (profile.displayName || 'Student').slice(0, 120),
+        board: (profile.board || 'Federal Board').slice(0, 80),
+        grade: (profile.grade || 'Grade 10').slice(0, 40),
+        totalPoints,
+        quizzesCompleted: newQuizzes,
+        averagePercentage: Math.min(100, Math.max(0, newAvg)),
+        currentStreak,
+        bestStreak,
+        badges,
+        updatedAt: serverTimestamp(),
+      };
+      if (lastChallengeDate) {
+        payload.lastChallengeDate = lastChallengeDate;
+      }
+
+      if (existing) {
+        await updateDoc(refDoc, payload);
+      } else {
+        await setDoc(refDoc, payload);
+      }
+
+      return { currentStreak, bestStreak };
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, `leaderboard/${user.uid}`);
+    }
+  };
 
   const addQuestion = async (input: CreateQuestionInput) => {
     if (!user || !profile) throw new Error('Sign in required.');
-    const payload = {
+    const payload: Record<string, unknown> = {
       authorId: user.uid,
       authorName: profile.displayName.slice(0, 120),
       board: input.board.trim().slice(0, 80),
@@ -269,6 +539,15 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
+    if (input.chapter?.trim()) {
+      payload.chapter = input.chapter.trim().slice(0, 100);
+    }
+    if (input.urduQuestionText?.trim()) {
+      payload.urduQuestionText = input.urduQuestionText.trim().slice(0, 1500);
+    }
+    if (input.urduExplanation?.trim()) {
+      payload.urduExplanation = input.urduExplanation.trim().slice(0, 2000);
+    }
     try {
       await addDoc(collection(db, 'questions'), payload);
       await refreshData();
@@ -324,6 +603,186 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (err) {
       handleFirestoreError(err, OperationType.DELETE, `class_papers/${id}`);
     }
+  };
+
+  const uploadResourceFile = async (file: File): Promise<{ fileUrl: string; fileName: string }> => {
+    if (!user) throw new Error('Sign in required to upload files.');
+    if (file.size > 10 * 1024 * 1024) {
+      throw new Error('File must be 10 MB or smaller.');
+    }
+    const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 140);
+    const storagePath = `study_resources/${user.uid}/${Date.now()}_${cleanName}`;
+    const fileRef = ref(storage, storagePath);
+    await uploadBytes(fileRef, file);
+    const fileUrl = await getDownloadURL(fileRef);
+    return { fileUrl, fileName: cleanName };
+  };
+
+  const addStudyResource = async (input: CreateStudyResourceInput) => {
+    if (!user || !profile) throw new Error('Sign in required.');
+    const payload: Record<string, unknown> = {
+      title: input.title.trim().slice(0, 200),
+      board: input.board.trim().slice(0, 80),
+      grade: input.grade.trim().slice(0, 40),
+      subject: input.subject.trim().slice(0, 80),
+      resourceType: input.resourceType,
+      language: input.language,
+      content: input.content.trim().slice(0, 5000),
+      authorId: user.uid,
+      authorName: profile.displayName.slice(0, 120),
+      isPublished: Boolean(input.isPublished),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    if (input.chapter?.trim()) {
+      payload.chapter = input.chapter.trim().slice(0, 100);
+    }
+    if (input.fileUrl?.trim()) {
+      payload.fileUrl = input.fileUrl.trim().slice(0, 1000);
+    }
+    if (input.fileName?.trim()) {
+      payload.fileName = input.fileName.trim().slice(0, 200);
+    }
+    try {
+      await addDoc(collection(db, 'study_resources'), payload);
+      await refreshData();
+    } catch (err) {
+      handleFirestoreError(err, OperationType.CREATE, 'study_resources');
+    }
+  };
+
+  const deleteStudyResource = async (id: string) => {
+    if (id.startsWith('res_')) return;
+    try {
+      await deleteDoc(doc(db, 'study_resources', id));
+      setLiveStudyResources((prev) => prev.filter((r) => r.id !== id));
+    } catch (err) {
+      handleFirestoreError(err, OperationType.DELETE, `study_resources/${id}`);
+    }
+  };
+
+  const addBlogPost = async (input: CreateBlogPostInput) => {
+    if (!user || !profile) throw new Error('Sign in required.');
+    const payload = {
+      title: input.title.trim().slice(0, 200),
+      category: input.category,
+      language: input.language,
+      summary: input.summary.trim().slice(0, 500),
+      content: input.content.trim().slice(0, 6000),
+      authorId: user.uid,
+      authorName: profile.displayName.slice(0, 120),
+      isPublished: Boolean(input.isPublished),
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    try {
+      await addDoc(collection(db, 'blog_posts'), payload);
+      await refreshData();
+    } catch (err) {
+      handleFirestoreError(err, OperationType.CREATE, 'blog_posts');
+    }
+  };
+
+  const deleteBlogPost = async (id: string) => {
+    if (id.startsWith('blog_')) return;
+    try {
+      await deleteDoc(doc(db, 'blog_posts', id));
+      setLiveBlogPosts((prev) => prev.filter((b) => b.id !== id));
+    } catch (err) {
+      handleFirestoreError(err, OperationType.DELETE, `blog_posts/${id}`);
+    }
+  };
+
+  const toggleBookmark = async (question: Question): Promise<boolean> => {
+    if (!user || !profile) {
+      throw new Error('Please sign in to save MCQ bookmarks.');
+    }
+    const safeId = question.id.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128);
+    const exists = bookmarks.some((b) => b.questionId === safeId || b.id === safeId);
+    const bmRef = doc(db, 'users', user.uid, 'bookmarks', safeId);
+
+    if (exists) {
+      try {
+        await deleteDoc(bmRef);
+        setBookmarks((prev) => prev.filter((b) => b.id !== safeId && b.questionId !== safeId));
+        return false;
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `users/${user.uid}/bookmarks/${safeId}`);
+      }
+    } else {
+      const payload = {
+        questionId: safeId,
+        subject: question.subject.slice(0, 80),
+        board: question.board.slice(0, 80),
+        grade: question.grade.slice(0, 40),
+        questionText: question.questionText.slice(0, 500),
+        createdAt: serverTimestamp(),
+      };
+      try {
+        await setDoc(bmRef, payload);
+        setBookmarks((prev) => [{ ...payload, id: safeId, createdAt: Date.now() }, ...prev]);
+        return true;
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, `users/${user.uid}/bookmarks/${safeId}`);
+      }
+    }
+  };
+
+  const submitContactMessage = async (input: {
+    name: string;
+    email: string;
+    topic: string;
+    message: string;
+  }) => {
+    const payload = {
+      name: input.name.trim().slice(0, 120),
+      email: input.email.trim().slice(0, 254),
+      topic: input.topic.trim().slice(0, 100),
+      message: input.message.trim().slice(0, 2000),
+      status: 'new' as const,
+      createdAt: serverTimestamp(),
+    };
+    try {
+      await addDoc(collection(db, 'contact_messages'), payload);
+    } catch (err) {
+      handleFirestoreError(err, OperationType.CREATE, 'contact_messages');
+    }
+  };
+
+  const updateContactMessageStatus = async (id: string, status: 'new' | 'reviewed') => {
+    try {
+      await updateDoc(doc(db, 'contact_messages', id), { status });
+      setContactMessages((prev) => prev.map((m) => (m.id === id ? { ...m, status } : m)));
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `contact_messages/${id}`);
+    }
+  };
+
+  const deleteContactMessage = async (id: string) => {
+    try {
+      await deleteDoc(doc(db, 'contact_messages', id));
+      setContactMessages((prev) => prev.filter((m) => m.id !== id));
+    } catch (err) {
+      handleFirestoreError(err, OperationType.DELETE, `contact_messages/${id}`);
+    }
+  };
+
+  const recordDailyChallengeCompletion = async (params: {
+    correctCount: number;
+    totalQuestions: number;
+  }) => {
+    const earnedPoints = 15 + params.correctCount * 10;
+    if (!user || !profile) {
+      return { currentStreak: 1, bestStreak: 1, earnedPoints };
+    }
+    const pct = Math.round((params.correctCount / Math.max(1, params.totalQuestions)) * 100);
+    const res = await syncLeaderboardEntry({
+      earnedPoints,
+      quizPercentage: pct,
+      isDailyChallenge: true,
+    });
+    await refreshData();
+    return { ...res, earnedPoints };
   };
 
   const sendParentNotification = async (params: {
@@ -448,8 +907,15 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     try {
-      const ref = await addDoc(collection(db, 'quiz_attempts'), payload);
-      const saved: QuizAttempt = { ...payload, id: ref.id };
+      const refDoc = await addDoc(collection(db, 'quiz_attempts'), payload);
+      const saved: QuizAttempt = { ...payload, id: refDoc.id };
+
+      // Award points & update leaderboard
+      await syncLeaderboardEntry({
+        earnedPoints: correctCount * 10 + (percentage >= 80 ? 15 : 5),
+        quizPercentage: percentage,
+        isDailyChallenge: false,
+      });
 
       if (profile.notifyParent && profile.parentEmail) {
         await sendParentNotification({ attempt: saved });
@@ -569,7 +1035,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     try {
       await setDoc(doc(db, 'teacher_accounts', normalizedEmail), payload);
-      // Sync existing user record if already registered
       const matchingUser = allUsers.find((u) => u.email.toLowerCase() === normalizedEmail);
       if (matchingUser && matchingUser.role !== 'admin') {
         await updateDoc(doc(db, 'users', matchingUser.uid), {
@@ -630,6 +1095,11 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         questions,
         papers,
+        studyResources,
+        blogPosts,
+        leaderboard,
+        bookmarks,
+        contactMessages,
         attempts,
         notifications,
         allUsers,
@@ -640,6 +1110,16 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         deleteQuestion,
         addClassPaper,
         deleteClassPaper,
+        addStudyResource,
+        deleteStudyResource,
+        uploadResourceFile,
+        addBlogPost,
+        deleteBlogPost,
+        toggleBookmark,
+        submitContactMessage,
+        updateContactMessageStatus,
+        deleteContactMessage,
+        recordDailyChallengeCompletion,
         submitQuizAttempt,
         gradeAttempt,
         sendParentNotification,

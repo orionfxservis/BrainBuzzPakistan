@@ -1,9 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Clock, Mail, MessageSquare, Send } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useData } from '../context/DataContext';
+import { useLanguage } from '../context/LanguageContext';
 
 export const ContactSection: React.FC = () => {
   const { profile } = useAuth();
+  const { submitContactMessage } = useData();
+  const { t } = useLanguage();
   const [name, setName] = useState(profile?.displayName || '');
   const [email, setEmail] = useState(profile?.email || '');
   const [topic, setTopic] = useState('General Inquiry');
@@ -25,38 +29,64 @@ export const ContactSection: React.FC = () => {
     setErrorMsg('');
 
     if (!name.trim() || !email.trim() || message.trim().length < 5) {
-      setErrorMsg('Please enter your name, a valid email, and a message (at least 5 characters).');
+      setErrorMsg(
+        t(
+          'Please enter your name, a valid email, and a message (at least 5 characters).',
+          'براہ کرم اپنا نام، درست ای میل اور کم از کم 5 حروف کا پیغام درج کریں۔'
+        )
+      );
       return;
     }
 
     setSubmitting(true);
     try {
-      const resp = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          topic,
-          message: message.trim(),
-        }),
+      // Primary cloud persistence in Firestore so contact submissions work everywhere (including GitHub Pages)
+      await submitContactMessage({
+        name: name.trim(),
+        email: email.trim(),
+        topic,
+        message: message.trim(),
       });
-      const contentType = resp.headers.get('content-type') || '';
-      if (!contentType.includes('application/json')) {
-        setStatusMsg(
-          'Static hosting detected: please send your message directly to orionfxservis@gmail.com.'
-        );
-        return;
+
+      // Best-effort optional email notification via Express backend if running
+      try {
+        const resp = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: name.trim(),
+            email: email.trim(),
+            topic,
+            message: message.trim(),
+          }),
+        });
+        const contentType = resp.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+          const json = (await resp.json()) as { ok?: boolean; message?: string };
+          if (json.ok && json.message) {
+            setStatusMsg(json.message);
+            setMessage('');
+            return;
+          }
+        }
+      } catch {
+        // Static hosting (GitHub Pages) uses Firestore inbox directly
       }
-      const json = (await resp.json()) as { ok?: boolean; message?: string; error?: string };
-      if (!resp.ok || !json.ok) {
-        setErrorMsg(json.error || 'Unable to send your message right now. Please try again.');
-        return;
-      }
-      setStatusMsg(json.message || 'Thank you! Your message has been sent to BrainBuzzPakistan.');
+
+      setStatusMsg(
+        t(
+          'Thank you! Your message has been received by the BrainBuzzPakistan support team.',
+          'شکریہ! آپ کا پیغام BrainBuzzPakistan سپورٹ ٹیم کو موصول ہو گیا ہے۔'
+        )
+      );
       setMessage('');
     } catch {
-      setErrorMsg('Unable to reach server. You can email us directly at orionfxservis@gmail.com.');
+      setErrorMsg(
+        t(
+          'Unable to send right now. You can also email us at orionfxservis@gmail.com.',
+          'اس وقت پیغام بھیجنے میں دشواری ہے، آپ orionfxservis@gmail.com پر ای میل بھی کر سکتے ہیں۔'
+        )
+      );
     } finally {
       setSubmitting(false);
     }
@@ -64,17 +94,20 @@ export const ContactSection: React.FC = () => {
 
   return (
     <section id="bb-contact-section" className="w-full px-4 sm:px-6 lg:px-10 pt-10">
-      <div className="bb-panel a grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Info Column */}
+      <div className="bb-panel a grid grid-cols-1 lg:grid-cols-12 gap-8 items-start text-start">
         <div className="lg:col-span-5 space-y-5">
           <div>
             <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--co)]">
-              Get in Touch
+              {t('Student Support & Feedback', 'طلباء کی رہنمائی اور فیڈبیک')}
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1 mb-2">Contact Us</h2>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-1 mb-2">
+              {t('Contact Us', 'ہم سے رابطہ کریں')}
+            </h2>
             <p className="text-sm text-[var(--mut)] leading-relaxed m-0">
-              Have a question about MCQs, want to report an answer correction, request a board past paper, or ask
-              about Teacher access? Send us a message anytime.
+              {t(
+                'Have a question about MCQs, want to report an answer correction, request a board past paper, or ask about Teacher access? Send us a message anytime.',
+                'MCQs، جوابات کی درستگی، بورڈ کے پرانے پرچوں یا ٹیچر اکاؤنٹ کے بارے میں کوئی سوال ہو تو ہمیں پیغام بھیجیں۔'
+              )}
             </p>
           </div>
 
@@ -87,8 +120,12 @@ export const ContactSection: React.FC = () => {
                 <Mail className="w-4 h-4" />
               </div>
               <div>
-                <div className="text-xs font-bold text-[var(--mut)]">Support Email</div>
-                <div className="text-sm font-extrabold break-all">orionfxservis@gmail.com</div>
+                <div className="text-xs font-bold text-[var(--mut)]">
+                  {t('Support Email', 'سپورٹ ای میل')}
+                </div>
+                <div dir="ltr" className="text-sm font-extrabold break-all">
+                  orionfxservis@gmail.com
+                </div>
               </div>
             </div>
 
@@ -100,9 +137,14 @@ export const ContactSection: React.FC = () => {
                 <MessageSquare className="w-4 h-4" />
               </div>
               <div>
-                <div className="text-xs font-bold text-[var(--mut)]">Academic &amp; Content Desk</div>
+                <div className="text-xs font-bold text-[var(--mut)]">
+                  {t('Academic & Content Desk', 'تعلیمی و نصابی ڈیسک')}
+                </div>
                 <div className="text-sm font-semibold">
-                  Sindh, Federal, Punjab, O/A Level, AKU-EB, CSS &amp; NCCIA
+                  {t(
+                    'Sindh, Federal, Punjab, O/A Level, AKU-EB, CSS & NCCIA',
+                    'سندھ، فیڈرل، پنجاب، او/اے لیول، آغا خان، CSS اور NCCIA'
+                  )}
                 </div>
               </div>
             </div>
@@ -115,19 +157,22 @@ export const ContactSection: React.FC = () => {
                 <Clock className="w-4 h-4" />
               </div>
               <div>
-                <div className="text-xs font-bold text-[var(--mut)]">Response Time</div>
-                <div className="text-sm font-semibold">Typically within 24–48 hours</div>
+                <div className="text-xs font-bold text-[var(--mut)]">
+                  {t('Response Time', 'جواب کا وقت')}
+                </div>
+                <div className="text-sm font-semibold">
+                  {t('Typically within 24–48 hours', 'عموماً 24 سے 48 گھنٹوں میں')}
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Right Form Column */}
         <form onSubmit={handleSubmit} className="lg:col-span-7 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label htmlFor="contact-name" className="block text-xs font-bold mb-1.5">
-                Full Name
+                {t('Full Name', 'پورا نام')}
               </label>
               <input
                 id="contact-name"
@@ -136,18 +181,19 @@ export const ContactSection: React.FC = () => {
                 maxLength={120}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Your full name"
+                placeholder={t('Your full name', 'اپنا پورا نام لکھیں')}
                 className="bb-input text-sm"
               />
             </div>
 
             <div>
               <label htmlFor="contact-email" className="block text-xs font-bold mb-1.5">
-                Email Address
+                {t('Email Address', 'ای میل ایڈریس')}
               </label>
               <input
                 id="contact-email"
                 type="email"
+                dir="ltr"
                 required
                 maxLength={254}
                 value={email}
@@ -160,7 +206,7 @@ export const ContactSection: React.FC = () => {
 
           <div>
             <label htmlFor="contact-topic" className="block text-xs font-bold mb-1.5">
-              Subject / Inquiry Type
+              {t('Subject / Inquiry Type', 'موضوع')}
             </label>
             <select
               id="contact-topic"
@@ -168,17 +214,23 @@ export const ContactSection: React.FC = () => {
               onChange={(e) => setTopic(e.target.value)}
               className="bb-input text-sm"
             >
-              <option value="General Inquiry">General Inquiry</option>
-              <option value="MCQ Correction / Explanation">MCQ Correction / Explanation</option>
-              <option value="Past Paper Request">Past Paper / Syllabus Request</option>
-              <option value="Teacher Account / Standard Access">Teacher Account / Standard Access</option>
-              <option value="Technical Support">Technical Support</option>
+              <option value="General Inquiry">{t('General Inquiry', 'عمومی معلومات')}</option>
+              <option value="MCQ Correction / Explanation">
+                {t('MCQ Correction / Explanation', 'MCQ کی درستگی یا وضاحت')}
+              </option>
+              <option value="Past Paper Request">
+                {t('Past Paper / Study Resource Request', 'پرانے پرچے یا اسٹڈی نوٹس کی درخواست')}
+              </option>
+              <option value="Teacher Account / Standard Access">
+                {t('Teacher Account / Standard Access', 'ٹیچر اکاؤنٹ یا رسائی')}
+              </option>
+              <option value="Technical Support">{t('Technical Support', 'تکنیکی مدد')}</option>
             </select>
           </div>
 
           <div>
             <label htmlFor="contact-message" className="block text-xs font-bold mb-1.5">
-              Message
+              {t('Message', 'پیغام')}
             </label>
             <textarea
               id="contact-message"
@@ -187,7 +239,10 @@ export const ContactSection: React.FC = () => {
               maxLength={2000}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Write your question, feedback, or request here..."
+              placeholder={t(
+                'Write your question, feedback, or request here...',
+                'اپنا سوال، تجویز یا پیغام یہاں لکھیں...'
+              )}
               className="bb-input text-sm"
             />
           </div>
@@ -202,7 +257,9 @@ export const ContactSection: React.FC = () => {
 
           <button type="submit" disabled={submitting} className="bb-btn sm">
             <Send className="w-4 h-4" />
-            <span>{submitting ? 'Sending Message...' : 'Send Message'}</span>
+            <span>
+              {submitting ? t('Sending Message...', 'بھیجا جا رہا ہے...') : t('Send Message', 'پیغام بھیجیں')}
+            </span>
           </button>
         </form>
       </div>

@@ -1,5 +1,7 @@
 export type UserRole = 'student' | 'teacher' | 'admin';
 
+export type UiLanguage = 'en' | 'ur';
+
 export type BoardName =
   | 'Sindh Board'
   | 'Federal Board'
@@ -14,15 +16,26 @@ export type QuestionLanguage = 'English' | 'Urdu' | 'Bilingual';
 
 export type PaperType = 'Past Paper' | 'Model Paper' | 'Guess Paper' | 'Syllabus Guide';
 
+export type ResourceType = 'Notes' | 'Study Guide' | 'Formula Sheet' | 'Past Paper';
+
+export type BlogCategory = 'Study Guide' | 'Exam Alert' | 'Syllabus Update' | 'Success Tips';
+
 export type PageRoute =
   | 'home'
+  | 'classes'
+  | 'boards'
+  | 'subjects'
   | 'mcqs'
   | 'papers'
+  | 'study-resources'
   | 'quiz'
   | 'mock'
   | 'css-prep'
   | 'nccia-prep'
+  | 'daily-challenge'
+  | 'leaderboard'
   | 'whats-new'
+  | 'blog'
   | 'dashboard'
   | 'profile'
   | 'manage'
@@ -40,6 +53,7 @@ export interface UserProfile {
   role: UserRole;
   board: string;
   grade: string;
+  preferredLanguage?: 'English' | 'Urdu';
   allowedStandards?: string[];
   parentEmail?: string;
   parentName?: string;
@@ -47,6 +61,16 @@ export interface UserProfile {
   photoURL?: string;
   createdAt?: unknown;
   updatedAt?: unknown;
+}
+
+export interface Bookmark {
+  id: string;
+  questionId: string;
+  subject: string;
+  board: string;
+  grade: string;
+  questionText: string;
+  createdAt?: unknown;
 }
 
 export interface TeacherAccount {
@@ -73,11 +97,14 @@ export interface Question {
   board: string;
   grade: string;
   subject: string;
+  chapter?: string;
   difficulty: Difficulty;
   language?: QuestionLanguage;
   questionText: string;
+  urduQuestionText?: string;
   options: McqOption[];
   explanation: string;
+  urduExplanation?: string;
   marks: number;
   isPublished: boolean;
   createdAt?: unknown;
@@ -105,6 +132,65 @@ export interface ClassPaper {
   isPublished: boolean;
   createdAt?: unknown;
   updatedAt?: unknown;
+}
+
+export interface StudyResource {
+  id: string;
+  title: string;
+  board: string;
+  grade: string;
+  subject: string;
+  chapter?: string;
+  resourceType: ResourceType;
+  language: QuestionLanguage;
+  content: string;
+  fileUrl?: string;
+  fileName?: string;
+  authorId: string;
+  authorName: string;
+  isPublished: boolean;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface BlogPost {
+  id: string;
+  title: string;
+  category: BlogCategory;
+  language: QuestionLanguage;
+  summary: string;
+  content: string;
+  authorId: string;
+  authorName: string;
+  isPublished: boolean;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface LeaderboardEntry {
+  id: string;
+  uid: string;
+  displayName: string;
+  board: string;
+  grade: string;
+  totalPoints: number;
+  quizzesCompleted: number;
+  averagePercentage: number;
+  currentStreak: number;
+  bestStreak: number;
+  lastChallengeDate?: string;
+  badges: string[];
+  updatedAt?: unknown;
+}
+
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  topic: string;
+  message: string;
+  status: 'new' | 'reviewed';
+  createdAt?: unknown;
 }
 
 export interface QuizAttemptItem {

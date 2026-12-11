@@ -5,12 +5,17 @@ import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
 import { AuthProvider } from './context/AuthContext';
 import { DataProvider } from './context/DataContext';
+import { LanguageProvider } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { AboutPage } from './pages/AboutPage';
+import { BoardsPage } from './pages/BoardsPage';
 import { ClassPapersPage } from './pages/ClassPapersPage';
+import { ClassesPage } from './pages/ClassesPage';
 import { CssPrepPage } from './pages/CssPrepPage';
+import { DailyChallengePage } from './pages/DailyChallengePage';
 import { DashboardPage } from './pages/DashboardPage';
 import { HomePage } from './pages/HomePage';
+import { LeaderboardPage } from './pages/LeaderboardPage';
 import { DeleteAccountPage, PrivacyPolicyPage, TermsOfServicePage } from './pages/LegalPages';
 import { LoginPage } from './pages/LoginPage';
 import { ManagePage } from './pages/ManagePage';
@@ -19,18 +24,27 @@ import { MockTestsPage } from './pages/MockTestsPage';
 import { NcciaPrepPage } from './pages/NcciaPrepPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { QuizPage, type ActiveQuizConfig } from './pages/QuizPage';
+import { StudyResourcesPage } from './pages/StudyResourcesPage';
+import { SubjectsPage } from './pages/SubjectsPage';
 import { WhatsNewPage } from './pages/WhatsNewPage';
 import type { PageRoute } from './types';
 
 const VALID_ROUTES: PageRoute[] = [
   'home',
+  'classes',
+  'boards',
+  'subjects',
   'mcqs',
   'papers',
+  'study-resources',
   'quiz',
   'mock',
   'css-prep',
   'nccia-prep',
+  'daily-challenge',
+  'leaderboard',
   'whats-new',
+  'blog',
   'dashboard',
   'profile',
   'manage',
@@ -55,6 +69,7 @@ function BrainBuzzShell() {
   const [activeQuiz, setActiveQuiz] = useState<ActiveQuizConfig | null>(null);
   const [mcqSearch, setMcqSearch] = useState('');
   const [mcqBoard, setMcqBoard] = useState('');
+  const [mcqGrade, setMcqGrade] = useState('');
 
   const scrollToContact = useCallback(() => {
     const el = document.getElementById('bb-contact-section');
@@ -125,9 +140,10 @@ function BrainBuzzShell() {
     }
   };
 
-  const handleSearchMcqs = (queryText: string, boardName?: string) => {
+  const handleSearchMcqs = (queryText: string, boardName?: string, gradeName?: string) => {
     setMcqSearch(queryText);
     setMcqBoard(boardName || '');
+    setMcqGrade(gradeName || '');
     navigateWithCurtain('mcqs');
   };
 
@@ -140,6 +156,7 @@ function BrainBuzzShell() {
           if (r === 'mcqs') {
             setMcqSearch('');
             setMcqBoard('');
+            setMcqGrade('');
           }
           navigateWithCurtain(r);
         }}
@@ -153,14 +170,39 @@ function BrainBuzzShell() {
             onSearchMcqs={handleSearchMcqs}
           />
         )}
+        {route === 'classes' && (
+          <ClassesPage
+            onNavigate={(r) => navigateWithCurtain(r)}
+            onStartQuiz={handleStartQuiz}
+            onOpenMcqs={handleSearchMcqs}
+          />
+        )}
+        {route === 'boards' && (
+          <BoardsPage
+            onNavigate={(r) => navigateWithCurtain(r)}
+            onStartQuiz={handleStartQuiz}
+            onOpenMcqs={handleSearchMcqs}
+          />
+        )}
+        {route === 'subjects' && (
+          <SubjectsPage
+            onNavigate={(r) => navigateWithCurtain(r)}
+            onStartQuiz={handleStartQuiz}
+            onOpenMcqs={handleSearchMcqs}
+          />
+        )}
         {route === 'mcqs' && (
           <McqsPage
             initialSearch={mcqSearch}
             initialBoard={mcqBoard}
+            initialGrade={mcqGrade}
             onStartQuiz={handleStartQuiz}
           />
         )}
         {route === 'papers' && <ClassPapersPage />}
+        {route === 'study-resources' && (
+          <StudyResourcesPage onNavigate={(r) => navigateWithCurtain(r)} />
+        )}
         {route === 'quiz' && (
           <QuizPage
             activeConfig={activeQuiz}
@@ -182,7 +224,13 @@ function BrainBuzzShell() {
             onNavigate={(r) => navigateWithCurtain(r)}
           />
         )}
-        {route === 'whats-new' && (
+        {route === 'daily-challenge' && (
+          <DailyChallengePage onNavigate={(r) => navigateWithCurtain(r)} />
+        )}
+        {route === 'leaderboard' && (
+          <LeaderboardPage onNavigate={(r) => navigateWithCurtain(r)} />
+        )}
+        {(route === 'whats-new' || route === 'blog') && (
           <WhatsNewPage
             onStartQuiz={handleStartQuiz}
             onNavigate={(r) => navigateWithCurtain(r)}
@@ -205,6 +253,7 @@ function BrainBuzzShell() {
           if (r === 'mcqs') {
             setMcqSearch('');
             setMcqBoard('');
+            setMcqGrade('');
           }
           navigateWithCurtain(r);
         }}
@@ -217,11 +266,13 @@ export default function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider>
-        <AuthProvider>
-          <DataProvider>
-            <BrainBuzzShell />
-          </DataProvider>
-        </AuthProvider>
+        <LanguageProvider>
+          <AuthProvider>
+            <DataProvider>
+              <BrainBuzzShell />
+            </DataProvider>
+          </AuthProvider>
+        </LanguageProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );

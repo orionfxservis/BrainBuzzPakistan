@@ -33,7 +33,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
           </p>
         </div>
 
-        <div className="text-left p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-2 text-xs text-[var(--mut)]">
+        <div className="text-start p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-2 text-xs text-[var(--mut)]">
           <div className="flex items-center gap-2 font-bold text-[var(--ink)]">
             <ShieldCheck className="w-4 h-4 text-[var(--te)]" />
             <span>Role-Based Access Control</span>

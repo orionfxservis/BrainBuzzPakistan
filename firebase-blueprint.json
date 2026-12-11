@@ -2,7 +2,7 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "User account profile with role-based access control, board preference, and parent contact settings.",
+      "description": "User account profile with role-based access control, board preference, bilingual language preference, and parent contact settings.",
       "type": "object",
       "properties": {
         "uid": {
@@ -34,6 +34,11 @@
           "type": "string",
           "maxLength": 40
         },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["English", "Urdu"],
+          "maxLength": 20
+        },
         "parentEmail": {
           "type": "string",
           "maxLength": 256
@@ -49,6 +54,10 @@
           "type": "string",
           "maxLength": 512
         },
+        "allowedStandards": {
+          "type": "array",
+          "description": "Bounded list of up to 20 grade/standard strings assigned to a teacher."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -60,9 +69,90 @@
       },
       "required": ["uid", "email", "displayName", "role", "board", "grade", "createdAt", "updatedAt"]
     },
+    "TeacherAccount": {
+      "title": "TeacherAccount",
+      "description": "Admin-managed teacher invitation/account record defining allowed teaching standards and boards.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "allowedStandards": {
+          "type": "array",
+          "description": "Bounded list of assigned grades/standards."
+        },
+        "allowedBoards": {
+          "type": "array",
+          "description": "Bounded list of assigned boards."
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "displayName", "allowedStandards", "allowedBoards", "active", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "Student-saved MCQ bookmark stored under users/{userId}/bookmarks/{questionId}.",
+      "type": "object",
+      "properties": {
+        "questionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "board": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "grade": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "questionText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["questionId", "subject", "board", "grade", "questionText", "createdAt"]
+    },
     "Question": {
       "title": "Question",
-      "description": "MCQ item tagged by educational board, grade, subject, options, and detailed explanation.",
+      "description": "MCQ item tagged by educational board, grade, subject, chapter, options, and detailed explanation.",
       "type": "object",
       "properties": {
         "authorId": {
@@ -91,6 +181,10 @@
           "minLength": 2,
           "maxLength": 80
         },
+        "chapter": {
+          "type": "string",
+          "maxLength": 100
+        },
         "difficulty": {
           "type": "string",
           "enum": ["Easy", "Medium", "Hard"],
@@ -106,11 +200,19 @@
           "minLength": 3,
           "maxLength": 1500
         },
+        "urduQuestionText": {
+          "type": "string",
+          "maxLength": 1500
+        },
         "options": {
           "type": "array",
           "description": "Array of 2 to 5 option objects with text and isCorrect boolean."
         },
         "explanation": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "urduExplanation": {
           "type": "string",
           "maxLength": 2000
         },
@@ -223,6 +325,267 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "StudyResource": {
+      "title": "StudyResource",
+      "description": "Notes, formula sheets, and study guides with optional Firebase Storage PDF attachment URLs.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "board": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "grade": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "chapter": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "resourceType": {
+          "type": "string",
+          "enum": ["Notes", "Study Guide", "Formula Sheet", "Past Paper"],
+          "maxLength": 40
+        },
+        "language": {
+          "type": "string",
+          "enum": ["English", "Urdu", "Bilingual"],
+          "maxLength": 20
+        },
+        "content": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5000
+        },
+        "fileUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "fileName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "board",
+        "grade",
+        "subject",
+        "resourceType",
+        "language",
+        "content",
+        "authorId",
+        "authorName",
+        "isPublished",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "Educational articles, exam tips, and official announcement summaries.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Study Guide", "Exam Alert", "Syllabus Update", "Success Tips"],
+          "maxLength": 40
+        },
+        "language": {
+          "type": "string",
+          "enum": ["English", "Urdu", "Bilingual"],
+          "maxLength": 20
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+        },
+        "content": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 6000
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "language",
+        "summary",
+        "content",
+        "authorId",
+        "authorName",
+        "isPublished",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Publicly visible privacy-safe student achievement and ranking summary (zero PII).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "board": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "grade": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "totalPoints": {
+          "type": "number"
+        },
+        "quizzesCompleted": {
+          "type": "number"
+        },
+        "averagePercentage": {
+          "type": "number"
+        },
+        "currentStreak": {
+          "type": "number"
+        },
+        "bestStreak": {
+          "type": "number"
+        },
+        "lastChallengeDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "badges": {
+          "type": "array",
+          "description": "Bounded list of up to 12 unlocked achievement badge labels."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "board",
+        "grade",
+        "totalPoints",
+        "quizzesCompleted",
+        "averagePercentage",
+        "currentStreak",
+        "bestStreak",
+        "badges",
+        "updatedAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Student support and feedback inquiries stored securely for admin review.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "reviewed"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "email", "topic", "message", "status", "createdAt"]
     },
     "QuizAttempt": {
       "title": "QuizAttempt",
@@ -418,7 +781,11 @@
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },
-      "description": "User profiles with role, assigned standards, board/grade preference, and parent email notification preferences."
+      "description": "User profiles with role, assigned standards, board/grade preference, language preference, and parent email notification preferences."
+    },
+    "/users/{userId}/bookmarks/{questionId}": {
+      "schema": { "$ref": "#/entities/Bookmark" },
+      "description": "Student-saved MCQ bookmarks isolated under the owner's user document."
     },
     "/teacher_accounts/{teacherEmail}": {
       "schema": { "$ref": "#/entities/TeacherAccount" },
@@ -431,6 +798,22 @@
     "/class_papers/{paperId}": {
       "schema": { "$ref": "#/entities/ClassPaper" },
       "description": "Downloadable and online-viewable class past papers, model papers, and syllabi guides."
+    },
+    "/study_resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/StudyResource" },
+      "description": "Curated study notes, formula sheets, guides, and Storage-hosted PDF links."
+    },
+    "/blog_posts/{postId}": {
+      "schema": { "$ref": "#/entities/BlogPost" },
+      "description": "Educational articles, syllabus news, and study announcements."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Privacy-safe public rankings, daily challenge streaks, and earned achievements (no PII)."
+    },
+    "/contact_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Contact Us student support and feedback messages viewable only by Admins."
     },
     "/quiz_attempts/{attemptId}": {
       "schema": { "$ref": "#/entities/QuizAttempt" },

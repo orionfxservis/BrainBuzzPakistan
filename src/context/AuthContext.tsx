@@ -42,6 +42,7 @@ interface AuthContextValue {
     displayName: string;
     board: string;
     grade: string;
+    preferredLanguage?: 'English' | 'Urdu';
     parentEmail: string;
     parentName: string;
     notifyParent: boolean;
@@ -149,6 +150,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             role: initialRole,
             board: 'Federal Board',
             grade: hasInvite && teacherInvite?.allowedStandards?.[0] ? teacherInvite.allowedStandards[0] : 'Grade 10',
+            preferredLanguage: 'English',
             ...(hasInvite ? { allowedStandards: teacherInvite?.allowedStandards } : {}),
             parentEmail: '',
             parentName: '',
@@ -195,6 +197,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     displayName: string;
     board: string;
     grade: string;
+    preferredLanguage?: 'English' | 'Urdu';
     parentEmail: string;
     parentName: string;
     notifyParent: boolean;
@@ -206,6 +209,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       displayName: updates.displayName.trim().slice(0, 120) || profile.displayName,
       board: updates.board.trim().slice(0, 80) || 'Federal Board',
       grade: updates.grade.trim().slice(0, 40) || 'Grade 10',
+      preferredLanguage: updates.preferredLanguage || profile.preferredLanguage || 'English',
       parentEmail: updates.parentEmail.trim().slice(0, 256),
       parentName: updates.parentName.trim().slice(0, 120),
       notifyParent: Boolean(updates.notifyParent),
@@ -238,6 +242,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await Promise.all(attemptsSnap.docs.map((d) => deleteDoc(d.ref)));
     } catch (err) {
       handleFirestoreError(err, OperationType.DELETE, 'quiz_attempts');
+    }
+
+    // Delete student's own bookmarks subcollection
+    try {
+      const bookmarksSnap = await getDocs(collection(db, 'users', currentUser.uid, 'bookmarks'));
+      await Promise.all(bookmarksSnap.docs.map((d) => deleteDoc(d.ref)));
+    } catch {
+      // Ignore if bookmarks subcollection does not exist
+    }
+
+    // Delete student's public leaderboard entry
+    try {
+      await deleteDoc(doc(db, 'leaderboard', currentUser.uid));
+    } catch {
+      // Ignore if no leaderboard entry exists
     }
 
     // Delete user profile document

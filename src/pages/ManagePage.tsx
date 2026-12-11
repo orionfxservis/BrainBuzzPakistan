@@ -1,12 +1,34 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Download, Mail, Plus, ShieldCheck, Trash2, UserPlus, Users } from 'lucide-react';
-import { ALL_GRADES, BOARDS, SUBJECTS, getGradesForBoard } from '../data/syllabusData';
+import {
+  CheckCircle2,
+  Download,
+  FileUp,
+  Inbox,
+  Mail,
+  Newspaper,
+  Plus,
+  ShieldCheck,
+  Trash2,
+  UserPlus,
+  Users,
+} from 'lucide-react';
+import { ALL_GRADES, BOARDS, CHAPTERS_BY_SUBJECT, SUBJECTS, getGradesForBoard } from '../data/syllabusData';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { exportAttemptReportPdf } from '../lib/pdfExport';
-import type { Difficulty, PaperType, QuestionLanguage, QuizAttempt, QuizAttemptItem, TeacherAccount, UserRole } from '../types';
+import type {
+  BlogCategory,
+  Difficulty,
+  PaperType,
+  QuestionLanguage,
+  QuizAttempt,
+  QuizAttemptItem,
+  ResourceType,
+  TeacherAccount,
+  UserRole,
+} from '../types';
 
-type ManageTab = 'questions' | 'papers' | 'grading' | 'teachers';
+type ManageTab = 'questions' | 'papers' | 'resources' | 'blog' | 'grading' | 'teachers' | 'inbox';
 
 interface AnswerSlot {
   enabled: boolean;
@@ -27,6 +49,9 @@ export const ManagePage: React.FC = () => {
   const {
     questions,
     papers,
+    studyResources,
+    blogPosts,
+    contactMessages,
     attempts,
     allUsers,
     teacherAccounts,
@@ -35,6 +60,13 @@ export const ManagePage: React.FC = () => {
     deleteQuestion,
     addClassPaper,
     deleteClassPaper,
+    addStudyResource,
+    deleteStudyResource,
+    uploadResourceFile,
+    addBlogPost,
+    deleteBlogPost,
+    updateContactMessageStatus,
+    deleteContactMessage,
     gradeAttempt,
     updateUserRole,
     createTeacherAccount,
@@ -55,15 +87,42 @@ export const ManagePage: React.FC = () => {
   const [qBoard, setQBoard] = useState('Federal Board');
   const [qGrade, setQGrade] = useState(permittedGrades[0] || 'Grade 10');
   const [qSubject, setQSubject] = useState('Physics');
+  const [qChapter, setQChapter] = useState('');
   const [qDifficulty, setQDifficulty] = useState<Difficulty>('Medium');
   const [qLanguage, setQLanguage] = useState<QuestionLanguage>('English');
   const [qMarks, setQMarks] = useState(1);
   const [qText, setQText] = useState('');
+  const [qUrduText, setQUrduText] = useState('');
   const [answerSlots, setAnswerSlots] = useState<AnswerSlot[]>(INITIAL_SLOTS);
   const [qExplanation, setQExplanation] = useState('');
+  const [qUrduExplanation, setQUrduExplanation] = useState('');
   const [qMsg, setQMsg] = useState('');
   const [qError, setQError] = useState('');
   const [qSaving, setQSaving] = useState(false);
+
+  // Study Resources form state
+  const [rTitle, setRTitle] = useState('');
+  const [rBoard, setRBoard] = useState('Federal Board');
+  const [rGrade, setRGrade] = useState('Grade 10');
+  const [rSubject, setRSubject] = useState('Physics');
+  const [rChapter, setRChapter] = useState('');
+  const [rType, setRType] = useState<ResourceType>('Notes');
+  const [rLanguage, setRLanguage] = useState<QuestionLanguage>('English');
+  const [rContent, setRContent] = useState('');
+  const [rFileUrl, setRFileUrl] = useState('');
+  const [rFileName, setRFileName] = useState('');
+  const [rUploading, setRUploading] = useState(false);
+  const [rSaving, setRSaving] = useState(false);
+  const [rMsg, setRMsg] = useState('');
+
+  // Blog Post form state
+  const [bTitle, setBTitle] = useState('');
+  const [bCategory, setBCategory] = useState<BlogCategory>('Study Guide');
+  const [bLanguage, setBLanguage] = useState<QuestionLanguage>('English');
+  const [bSummary, setBSummary] = useState('');
+  const [bContent, setBContent] = useState('');
+  const [bSaving, setBSaving] = useState(false);
+  const [bMsg, setBMsg] = useState('');
 
   const qBoardGrades = useMemo(() => getGradesForBoard(qBoard), [qBoard]);
 
@@ -190,27 +249,113 @@ export const ManagePage: React.FC = () => {
         board: qBoard,
         grade: qGrade,
         subject: qSubject,
+        chapter: qChapter || undefined,
         difficulty: qDifficulty,
         language: qLanguage,
         marks: qMarks,
         questionText: qText,
+        urduQuestionText: qUrduText || undefined,
         options: enabledOptions.map((o) => ({
           text: o.text.trim(),
           isCorrect: o.isCorrect,
         })),
         explanation: qExplanation,
+        urduExplanation: qUrduExplanation || undefined,
         isPublished: true,
       });
       setQText('');
+      setQUrduText('');
+      setQChapter('');
       setAnswerSlots((prev) =>
         prev.map((slot) => ({ ...slot, text: '', isCorrect: false }))
       );
       setQExplanation('');
+      setQUrduExplanation('');
       setQMsg(`✓ Question saved with ${enabledOptions.length} enabled answer options for ${qGrade}!`);
     } catch (err) {
       setQError(err instanceof Error ? err.message : 'Unable to save question.');
     } finally {
       setQSaving(false);
+    }
+  };
+
+  const handleResourceUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setRMsg('');
+    setRUploading(true);
+    try {
+      const uploaded = await uploadResourceFile(file);
+      setRFileUrl(uploaded.fileUrl);
+      setRFileName(uploaded.fileName);
+      setRMsg(`✓ Uploaded ${uploaded.fileName} to Firebase Storage.`);
+    } catch (err) {
+      setRMsg(err instanceof Error ? err.message : 'File upload failed.');
+    } finally {
+      setRUploading(false);
+    }
+  };
+
+  const handleAddStudyResource = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRMsg('');
+    if (!rTitle.trim() || rContent.trim().length < 5) {
+      setRMsg('Enter a resource title and at least 5 characters of study content.');
+      return;
+    }
+    setRSaving(true);
+    try {
+      await addStudyResource({
+        title: rTitle,
+        board: rBoard,
+        grade: rGrade,
+        subject: rSubject,
+        chapter: rChapter || undefined,
+        resourceType: rType,
+        language: rLanguage,
+        content: rContent,
+        fileUrl: rFileUrl || undefined,
+        fileName: rFileName || undefined,
+        isPublished: true,
+      });
+      setRTitle('');
+      setRChapter('');
+      setRContent('');
+      setRFileUrl('');
+      setRFileName('');
+      setRMsg('✓ Study resource published!');
+    } catch (err) {
+      setRMsg(err instanceof Error ? err.message : 'Unable to publish study resource.');
+    } finally {
+      setRSaving(false);
+    }
+  };
+
+  const handleAddBlogPost = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBMsg('');
+    if (!bTitle.trim() || bSummary.trim().length < 5 || bContent.trim().length < 10) {
+      setBMsg('Enter an article title, summary (5+ chars), and body content (10+ chars).');
+      return;
+    }
+    setBSaving(true);
+    try {
+      await addBlogPost({
+        title: bTitle,
+        category: bCategory,
+        language: bLanguage,
+        summary: bSummary,
+        content: bContent,
+        isPublished: true,
+      });
+      setBTitle('');
+      setBSummary('');
+      setBContent('');
+      setBMsg('✓ Blog article published!');
+    } catch (err) {
+      setBMsg(err instanceof Error ? err.message : 'Unable to publish article.');
+    } finally {
+      setBSaving(false);
     }
   };
 
@@ -370,15 +515,22 @@ export const ManagePage: React.FC = () => {
             [
               ['questions', 'Question Bank'],
               ['papers', 'Class Papers'],
+              ['resources', `Study Resources (${studyResources.length})`],
+              ['blog', `Blog (${blogPosts.length})`],
               ['grading', `Mark Answers (${attempts.length})`],
-              ...(isAdmin ? [['teachers', `Teachers & Standards (${teacherAccounts.length})`]] : []),
+              ...(isAdmin
+                ? [
+                    ['teachers', `Teachers & Standards (${teacherAccounts.length})`],
+                    ['inbox', `Contact Inbox (${contactMessages.filter((m) => m.status === 'new').length})`],
+                  ]
+                : []),
             ] as Array<[ManageTab, string]>
           ).map(([key, label]) => (
             <button
               key={key}
               type="button"
               onClick={() => setTab(key)}
-              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold cursor-pointer border-0 transition-all whitespace-nowrap ${
+              className={`px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold cursor-pointer border-0 transition-all whitespace-nowrap ${
                 tab === key
                   ? 'bg-[var(--surface)] text-[var(--co)] shadow-sm'
                   : 'bg-transparent text-[var(--mut)]'
@@ -504,6 +656,36 @@ export const ManagePage: React.FC = () => {
               </div>
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold mb-1">Chapter / Topic (optional)</label>
+                <input
+                  type="text"
+                  list="chapter-suggestions"
+                  value={qChapter}
+                  onChange={(e) => setQChapter(e.target.value)}
+                  placeholder="e.g. Kinematics & Vectors"
+                  className="bb-input text-sm"
+                />
+                <datalist id="chapter-suggestions">
+                  {(CHAPTERS_BY_SUBJECT[qSubject] || []).map((ch) => (
+                    <option key={ch} value={ch} />
+                  ))}
+                </datalist>
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Urdu Question Text (optional bilingual)</label>
+                <input
+                  type="text"
+                  dir="rtl"
+                  value={qUrduText}
+                  onChange={(e) => setQUrduText(e.target.value)}
+                  placeholder="اردو سوال (اختیاری)"
+                  className="bb-input text-sm"
+                />
+              </div>
+            </div>
+
             <div>
               <label className="block text-xs font-bold mb-1">Question</label>
               <textarea
@@ -602,15 +784,28 @@ export const ManagePage: React.FC = () => {
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold mb-1">Detailed Explanation (optional)</label>
-              <textarea
-                rows={2}
-                value={qExplanation}
-                onChange={(e) => setQExplanation(e.target.value)}
-                placeholder="Explain why the marked answer(s) are correct..."
-                className="bb-input text-sm"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold mb-1">Detailed Explanation (optional)</label>
+                <textarea
+                  rows={2}
+                  value={qExplanation}
+                  onChange={(e) => setQExplanation(e.target.value)}
+                  placeholder="Explain why the marked answer(s) are correct..."
+                  className="bb-input text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Urdu Explanation (optional)</label>
+                <textarea
+                  rows={2}
+                  dir="rtl"
+                  value={qUrduExplanation}
+                  onChange={(e) => setQUrduExplanation(e.target.value)}
+                  placeholder="اردو وضاحت (اختیاری)"
+                  className="bb-input text-sm"
+                />
+              </div>
             </div>
 
             {qError && <p className="text-xs font-bold text-rose-500">{qError}</p>}
@@ -1209,6 +1404,324 @@ export const ManagePage: React.FC = () => {
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* TAB 5: STUDY RESOURCES + FIREBASE STORAGE UPLOAD */}
+      {tab === 'resources' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <form onSubmit={handleAddStudyResource} className="bb-panel a lg:col-span-6 space-y-3.5">
+            <h2 className="text-xl font-extrabold m-0">Publish Study Resource / Notes</h2>
+            <div>
+              <label className="block text-xs font-bold mb-1">Resource Title</label>
+              <input
+                type="text"
+                value={rTitle}
+                onChange={(e) => setRTitle(e.target.value)}
+                placeholder="e.g. FSc Part I Physics Thermodynamics Formula Sheet"
+                className="bb-input text-sm"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs font-bold mb-1">Board</label>
+                <select value={rBoard} onChange={(e) => setRBoard(e.target.value)} className="bb-input text-sm">
+                  {BOARDS.map((b) => (
+                    <option key={b.name} value={b.name}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Grade</label>
+                <select value={rGrade} onChange={(e) => setRGrade(e.target.value)} className="bb-input text-sm">
+                  {getGradesForBoard(rBoard).map((g) => (
+                    <option key={g} value={g}>
+                      {g}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Subject</label>
+                <select value={rSubject} onChange={(e) => setRSubject(e.target.value)} className="bb-input text-sm">
+                  {SUBJECTS.map((s) => (
+                    <option key={s.name} value={s.name}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs font-bold mb-1">Type</label>
+                <select
+                  value={rType}
+                  onChange={(e) => setRType(e.target.value as ResourceType)}
+                  className="bb-input text-sm"
+                >
+                  <option value="Notes">Notes</option>
+                  <option value="Study Guide">Study Guide</option>
+                  <option value="Formula Sheet">Formula Sheet</option>
+                  <option value="Past Paper">Past Paper</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Language</label>
+                <select
+                  value={rLanguage}
+                  onChange={(e) => setRLanguage(e.target.value as QuestionLanguage)}
+                  className="bb-input text-sm"
+                >
+                  <option value="English">English</option>
+                  <option value="Urdu">Urdu</option>
+                  <option value="Bilingual">Bilingual</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Chapter (optional)</label>
+                <input
+                  type="text"
+                  value={rChapter}
+                  onChange={(e) => setRChapter(e.target.value)}
+                  placeholder="Chapter name"
+                  className="bb-input text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold mb-1">Notes / Study Content</label>
+              <textarea
+                rows={5}
+                value={rContent}
+                onChange={(e) => setRContent(e.target.value)}
+                placeholder="Write concise notes, definitions, formulas, or exam tips..."
+                className="bb-input text-sm"
+              />
+            </div>
+
+            <div className="p-3.5 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-2">
+              <label className="flex items-center gap-2 text-xs font-bold">
+                <FileUp className="w-4 h-4 text-[var(--te)]" />
+                <span>Optional PDF / Document Attachment (Firebase Storage, max 10 MB)</span>
+              </label>
+              <input
+                type="file"
+                accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"
+                onChange={handleResourceUpload}
+                disabled={rUploading}
+                className="text-xs block w-full"
+              />
+              {rFileName && (
+                <div className="text-xs font-bold text-emerald-500">Attached: {rFileName}</div>
+              )}
+            </div>
+
+            {rMsg && <p className="text-xs font-bold text-[var(--te)] m-0">{rMsg}</p>}
+
+            <button type="submit" disabled={rSaving || rUploading} className="bb-btn sm">
+              <Plus className="w-4 h-4" />
+              <span>{rSaving ? 'Publishing...' : 'Publish Study Resource'}</span>
+            </button>
+          </form>
+
+          <div className="bb-panel a lg:col-span-6 space-y-3 max-h-[760px] overflow-y-auto">
+            <h2 className="text-xl font-extrabold m-0">Study Resources ({studyResources.length})</h2>
+            {studyResources.map((r) => (
+              <div
+                key={r.id}
+                className="p-3.5 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] flex items-start justify-between gap-3"
+              >
+                <div>
+                  <div className="text-xs font-semibold text-[var(--mut)]">
+                    <span className="text-[var(--co)] font-bold">{r.resourceType}</span> · {r.board} · {r.grade} ·{' '}
+                    {r.subject}
+                  </div>
+                  <div className="font-bold text-sm mt-0.5">{r.title}</div>
+                </div>
+                {!r.id.startsWith('res_') && (
+                  <button
+                    type="button"
+                    onClick={() => deleteStudyResource(r.id)}
+                    aria-label="Delete study resource"
+                    className="p-2 rounded-xl bg-rose-500/15 text-rose-500 border-0 cursor-pointer shrink-0"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 6: EDUCATIONAL BLOG & ANNOUNCEMENTS */}
+      {tab === 'blog' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <form onSubmit={handleAddBlogPost} className="bb-panel a lg:col-span-6 space-y-3.5">
+            <div className="flex items-center gap-2">
+              <Newspaper className="w-5 h-5 text-[var(--co)]" />
+              <h2 className="text-xl font-extrabold m-0">Publish Educational Article</h2>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold mb-1">Article Title</label>
+              <input
+                type="text"
+                value={bTitle}
+                onChange={(e) => setBTitle(e.target.value)}
+                placeholder="e.g. Federal Board 2026 Mathematics Paper Pattern Tips"
+                className="bb-input text-sm"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold mb-1">Category</label>
+                <select
+                  value={bCategory}
+                  onChange={(e) => setBCategory(e.target.value as BlogCategory)}
+                  className="bb-input text-sm"
+                >
+                  <option value="Study Guide">Study Guide</option>
+                  <option value="Exam Alert">Exam Alert</option>
+                  <option value="Syllabus Update">Syllabus Update</option>
+                  <option value="Success Tips">Success Tips</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Language</label>
+                <select
+                  value={bLanguage}
+                  onChange={(e) => setBLanguage(e.target.value as QuestionLanguage)}
+                  className="bb-input text-sm"
+                >
+                  <option value="English">English</option>
+                  <option value="Urdu">Urdu</option>
+                  <option value="Bilingual">Bilingual</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold mb-1">Summary</label>
+              <input
+                type="text"
+                value={bSummary}
+                onChange={(e) => setBSummary(e.target.value)}
+                placeholder="Short 1–2 sentence preview..."
+                className="bb-input text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold mb-1">Full Article Body</label>
+              <textarea
+                rows={6}
+                value={bContent}
+                onChange={(e) => setBContent(e.target.value)}
+                placeholder="Write the full educational article or announcement..."
+                className="bb-input text-sm"
+              />
+            </div>
+
+            {bMsg && <p className="text-xs font-bold text-[var(--te)] m-0">{bMsg}</p>}
+
+            <button type="submit" disabled={bSaving} className="bb-btn sm">
+              <Plus className="w-4 h-4" />
+              <span>{bSaving ? 'Publishing...' : 'Publish Article'}</span>
+            </button>
+          </form>
+
+          <div className="bb-panel a lg:col-span-6 space-y-3 max-h-[760px] overflow-y-auto">
+            <h2 className="text-xl font-extrabold m-0">Published Blog Articles ({blogPosts.length})</h2>
+            {blogPosts.map((post) => (
+              <div
+                key={post.id}
+                className="p-3.5 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] flex items-start justify-between gap-3"
+              >
+                <div>
+                  <div className="text-xs font-semibold text-[var(--mut)]">
+                    <span className="text-[var(--co)] font-bold">{post.category}</span> · {post.language} ·{' '}
+                    {post.authorName}
+                  </div>
+                  <div className="font-bold text-sm mt-0.5">{post.title}</div>
+                </div>
+                {!post.id.startsWith('blog_') && (
+                  <button
+                    type="button"
+                    onClick={() => deleteBlogPost(post.id)}
+                    aria-label="Delete blog post"
+                    className="p-2 rounded-xl bg-rose-500/15 text-rose-500 border-0 cursor-pointer shrink-0"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 7: ADMIN — CONTACT US MESSAGES INBOX */}
+      {tab === 'inbox' && isAdmin && (
+        <div className="bb-panel a space-y-4">
+          <div className="flex items-center gap-2">
+            <Inbox className="w-5 h-5 text-[var(--co)]" />
+            <h2 className="text-xl font-extrabold m-0">
+              Student Support &amp; Contact Inbox ({contactMessages.length})
+            </h2>
+          </div>
+
+          {contactMessages.length === 0 ? (
+            <p className="text-sm text-[var(--mut)] m-0">
+              No student contact messages received yet. Submissions from the Contact Us form appear here automatically.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {contactMessages.map((msg) => (
+                <div
+                  key={msg.id}
+                  className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] flex flex-wrap items-start justify-between gap-4"
+                >
+                  <div className="space-y-1 flex-1 min-w-[240px]">
+                    <div className="text-xs font-bold text-[var(--mut)]">
+                      <span className={msg.status === 'new' ? 'text-[var(--co)]' : 'text-[var(--te)]'}>
+                        {msg.status === 'new' ? 'New Inquiry' : 'Reviewed'}
+                      </span>{' '}
+                      · {msg.topic} · {msg.name} ({msg.email})
+                    </div>
+                    <p className="text-sm text-[var(--ink)] m-0 leading-relaxed">{msg.message}</p>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateContactMessageStatus(msg.id, msg.status === 'new' ? 'reviewed' : 'new')
+                      }
+                      className="bb-btn gh sm"
+                    >
+                      {msg.status === 'new' ? 'Mark Reviewed' : 'Reopen'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteContactMessage(msg.id)}
+                      aria-label="Delete message"
+                      className="p-2 rounded-xl bg-rose-500/15 text-rose-500 border-0 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </section>

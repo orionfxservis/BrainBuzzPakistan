@@ -1,5 +1,6 @@
 import React from 'react';
 import { ExternalLink, ShieldAlert } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import type { PageRoute } from '../types';
 
 interface FooterProps {
@@ -7,11 +8,13 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+  const { t } = useLanguage();
+
   return (
     <footer className="border-t border-[var(--ln)] bg-[var(--surface)] mt-14">
-      <div className="w-full px-4 sm:px-6 lg:px-10 py-10 space-y-8">
+      <div className="w-full px-4 sm:px-6 lg:px-10 py-10 space-y-8 text-start">
         {/* Top Columns */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
           <div className="lg:col-span-2 space-y-3">
             <button
               type="button"
@@ -24,29 +27,33 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <span>BrainBuzzPakistan</span>
             </button>
             <p className="text-sm text-[var(--mut)] leading-relaxed max-w-md m-0">
-              Free MCQ practice, timed mock tests, board past papers, instant automated scoring, PDF reports, and
-              performance analytics for Sindh, Federal, Punjab, O &amp; A Level, AKU-EB, CSS &amp; NCCIA learners.
+              {t(
+                'Free bilingual English & Urdu MCQ practice, timed mock tests, board past papers, study notes, daily learning streaks, PDF reports, and performance analytics for Sindh, Federal, Punjab, O & A Level, AKU-EB, CSS & NCCIA learners.',
+                'سندھ، فیڈرل، پنجاب، او/اے لیول، آغا خان بورڈ، CSS اور NCCIA کے طلباء کے لیے انگریزی و اردو میں مفت MCQs پریکٹس، ٹائمڈ ماک ٹیسٹ، پرانے پرچے، اسٹڈی نوٹس اور PDF رپورٹس۔'
+              )}
             </p>
           </div>
 
           <div className="space-y-2.5">
-            <h3 className="text-sm font-extrabold uppercase tracking-wider text-[var(--ink)]">Study Sections</h3>
+            <h3 className="text-sm font-extrabold uppercase tracking-wider text-[var(--ink)]">
+              {t('Academic Pathways', 'تعلیمی راستے')}
+            </h3>
             <ul className="space-y-1.5 text-sm list-none p-0 m-0">
               {(
                 [
-                  ['mcqs', 'MCQs Bank'],
-                  ['quiz', 'Practice & Mock Quiz'],
-                  ['papers', 'Past Papers & Syllabi'],
-                  ['css-prep', 'CSS Prep'],
-                  ['nccia-prep', 'NCCIA Prep'],
-                  ['whats-new', "What's New"],
+                  ['classes', t('Classes (9–12 & CAIE)', 'جماعتیں (9 تا 12 و کیمبرج)')],
+                  ['boards', t('Education Boards', 'تعلیمی بورڈز')],
+                  ['subjects', t('Subjects & Chapters', 'مضامین و ابواب')],
+                  ['study-resources', t('Study Resources', 'اسٹڈی نوٹس')],
+                  ['daily-challenge', t('Daily Challenge', 'ڈیلی چیلنج')],
+                  ['leaderboard', t('Leaderboard', 'لیڈربورڈ')],
                 ] as Array<[PageRoute, string]>
               ).map(([route, label]) => (
                 <li key={route}>
                   <button
                     type="button"
                     onClick={() => onNavigate(route)}
-                    className="text-[var(--mut)] hover:text-[var(--co)] font-semibold bg-transparent border-0 p-0 cursor-pointer transition-colors"
+                    className="text-[var(--mut)] hover:text-[var(--co)] font-semibold bg-transparent border-0 p-0 cursor-pointer transition-colors text-start"
                   >
                     {label}
                   </button>
@@ -56,7 +63,38 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
 
           <div className="space-y-2.5">
-            <h3 className="text-sm font-extrabold uppercase tracking-wider text-[var(--ink)]">Official Portals</h3>
+            <h3 className="text-sm font-extrabold uppercase tracking-wider text-[var(--ink)]">
+              {t('Exams & Hub', 'امتحانات و معلومات')}
+            </h3>
+            <ul className="space-y-1.5 text-sm list-none p-0 m-0">
+              {(
+                [
+                  ['mcqs', t('MCQs Bank', 'MCQs بینک')],
+                  ['quiz', t('Online Tests & Quiz', 'آن لائن ٹیسٹ و کوئز')],
+                  ['papers', t('Past Papers PDF', 'پرانے پرچے PDF')],
+                  ['css-prep', t('CSS Prep', 'CSS تیاری')],
+                  ['nccia-prep', t('NCCIA Prep', 'NCCIA تیاری')],
+                  ['blog', t('Blog & Announcements', 'بلاگ و اعلانات')],
+                  ['about', t('About Us', 'ہمارا تعارف')],
+                ] as Array<[PageRoute, string]>
+              ).map(([route, label]) => (
+                <li key={route}>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(route)}
+                    className="text-[var(--mut)] hover:text-[var(--co)] font-semibold bg-transparent border-0 p-0 cursor-pointer transition-colors text-start"
+                  >
+                    {label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="space-y-2.5">
+            <h3 className="text-sm font-extrabold uppercase tracking-wider text-[var(--ink)]">
+              {t('Official Portals', 'سرکاری ویب سائٹس')}
+            </h3>
             <ul className="space-y-1.5 text-sm list-none p-0 m-0">
               {[
                 { label: 'FPSC Official (fpsc.gov.pk)', href: 'https://www.fpsc.gov.pk' },
@@ -80,7 +118,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        {/* Official Disclaimer Box */}
+        {/* Official Disclaimer Box (Exact wording preserved) */}
         <div className="p-4 sm:p-5 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] flex items-start gap-3">
           <ShieldAlert className="w-5 h-5 text-[var(--co)] shrink-0 mt-0.5" />
           <p className="text-xs sm:text-sm text-[var(--mut)] leading-relaxed m-0">
@@ -101,21 +139,21 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               onClick={() => onNavigate('privacy')}
               className="text-[var(--mut)] hover:text-[var(--ink)] font-semibold bg-transparent border-0 p-0 cursor-pointer transition-colors"
             >
-              Privacy Policy
+              {t('Privacy Policy', 'پرائیویسی پالیسی')}
             </button>
             <button
               type="button"
               onClick={() => onNavigate('terms')}
               className="text-[var(--mut)] hover:text-[var(--ink)] font-semibold bg-transparent border-0 p-0 cursor-pointer transition-colors"
             >
-              Terms of Service
+              {t('Terms of Service', 'سروس کی شرائط')}
             </button>
             <button
               type="button"
               onClick={() => onNavigate('delete-account')}
               className="text-rose-500 hover:text-rose-400 font-semibold bg-transparent border-0 p-0 cursor-pointer transition-colors"
             >
-              Delete My Account
+              {t('Delete My Account', 'میرا اکاؤنٹ حذف کریں')}
             </button>
           </div>
         </div>
