@@ -1,0 +1,6 @@
+{
+  "name": "BrainBuzz – MCQ Practice & Board Exam Assessment",
+  "description": "Interactive MCQ quiz platform, board class papers (Sindh, Federal, Punjab, O & A Level, AKU-EB), automated scoring, instant analytics, PDF reports, and parent email notifications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

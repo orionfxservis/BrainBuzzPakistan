@@ -1,0 +1,444 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User account profile with role-based access control, board preference, and parent contact settings.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 256
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "teacher", "admin"],
+          "maxLength": 20
+        },
+        "board": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "grade": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "parentEmail": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "parentName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "notifyParent": {
+          "type": "boolean"
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "board", "grade", "createdAt", "updatedAt"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "MCQ item tagged by educational board, grade, subject, options, and detailed explanation.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "board": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "grade": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Easy", "Medium", "Hard"],
+          "maxLength": 20
+        },
+        "language": {
+          "type": "string",
+          "enum": ["English", "Urdu", "Bilingual"],
+          "maxLength": 20
+        },
+        "questionText": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 1500
+        },
+        "options": {
+          "type": "array",
+          "description": "Array of 2 to 5 option objects with text and isCorrect boolean."
+        },
+        "explanation": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "marks": {
+          "type": "number"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "board",
+        "grade",
+        "subject",
+        "difficulty",
+        "questionText",
+        "options",
+        "explanation",
+        "marks",
+        "isPublished",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClassPaper": {
+      "title": "ClassPaper",
+      "description": "Board-aligned class past/model paper with sections for online viewing and PDF download.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "board": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "grade": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "year": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20
+        },
+        "paperType": {
+          "type": "string",
+          "enum": ["Past Paper", "Model Paper", "Guess Paper", "Syllabus Guide"],
+          "maxLength": 40
+        },
+        "durationMinutes": {
+          "type": "number"
+        },
+        "totalMarks": {
+          "type": "number"
+        },
+        "sections": {
+          "type": "array",
+          "description": "Bounded array of paper sections and sample prompts."
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "board",
+        "grade",
+        "subject",
+        "year",
+        "paperType",
+        "durationMinutes",
+        "totalMarks",
+        "sections",
+        "authorId",
+        "isPublished",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Automated student quiz attempt with detailed answer breakdown and optional teacher review/grading.",
+      "type": "object",
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "studentEmail": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "parentEmail": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "board": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "grade": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "totalQuestions": {
+          "type": "number"
+        },
+        "correctCount": {
+          "type": "number"
+        },
+        "autoScore": {
+          "type": "number"
+        },
+        "maxScore": {
+          "type": "number"
+        },
+        "percentage": {
+          "type": "number"
+        },
+        "durationSeconds": {
+          "type": "number"
+        },
+        "teacherReviewed": {
+          "type": "boolean"
+        },
+        "teacherMarks": {
+          "type": "number"
+        },
+        "teacherFeedback": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "gradedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "gradedByName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "parentNotified": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["auto_graded", "teacher_reviewed"],
+          "maxLength": 30
+        },
+        "items": {
+          "type": "array",
+          "description": "Per-question attempt record with selected options, correct options, and explanations."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "studentId",
+        "studentName",
+        "title",
+        "board",
+        "grade",
+        "subject",
+        "totalQuestions",
+        "correctCount",
+        "autoScore",
+        "maxScore",
+        "percentage",
+        "durationSeconds",
+        "teacherReviewed",
+        "teacherMarks",
+        "teacherFeedback",
+        "parentNotified",
+        "status",
+        "items",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ParentNotification": {
+      "title": "ParentNotification",
+      "description": "Audit log of grade notification emails sent to parents.",
+      "type": "object",
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "parentEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 256
+        },
+        "attemptId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "quizTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "scoreText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "teacherFeedback": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "deliveryStatus": {
+          "type": "string",
+          "enum": ["sent_smtp", "logged_no_smtp", "failed"],
+          "maxLength": 30
+        },
+        "sentByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "studentId",
+        "studentName",
+        "parentEmail",
+        "attemptId",
+        "quizTitle",
+        "scoreText",
+        "deliveryStatus",
+        "sentByUid",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles with role, assigned standards, board/grade preference, and parent email notification preferences."
+    },
+    "/teacher_accounts/{teacherEmail}": {
+      "schema": { "$ref": "#/entities/TeacherAccount" },
+      "description": "Admin-created teacher invitations/accounts with assigned standards."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Published and draft MCQ items across all supported Pakistani and international boards."
+    },
+    "/class_papers/{paperId}": {
+      "schema": { "$ref": "#/entities/ClassPaper" },
+      "description": "Downloadable and online-viewable class past papers, model papers, and syllabi guides."
+    },
+    "/quiz_attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Student quiz submissions, automated score breakdowns, and teacher grading records."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/ParentNotification" },
+      "description": "Parent email grade notification records."
+    }
+  }
+}
