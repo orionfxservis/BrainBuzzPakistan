@@ -7,6 +7,7 @@ interface SectionHeaderProps {
   subtitle?: string;
   actionLabel?: string;
   onAction?: () => void;
+  headingAs?: 'h2' | 'h3';
 }
 
 export const SectionHeader: React.FC<SectionHeaderProps> = ({
@@ -16,7 +17,9 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   subtitle,
   actionLabel,
   onAction,
+  headingAs = 'h2',
 }) => {
+  const HeadingTag = headingAs;
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
       <div className="space-y-1 text-start">
@@ -28,12 +31,12 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
             {eyebrow}
           </div>
         )}
-        <h2
+        <HeadingTag
           className="a text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight m-0"
           style={{ textWrap: 'balance' }}
         >
           {title}
-        </h2>
+        </HeadingTag>
         {subtitle && <p className="a text-sm sm:text-base text-[var(--mut)] m-0 max-w-2xl">{subtitle}</p>}
       </div>
       {actionLabel && onAction && (

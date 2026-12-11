@@ -1,13 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, FileText, Layers, Play } from 'lucide-react';
 import { BOARDS } from '../data/syllabusData';
+import { getBoardPath } from '../data/seoCatalog';
 import { useData } from '../context/DataContext';
 import { useLanguage } from '../context/LanguageContext';
+import { toHref } from '../lib/router';
 import type { BoardName, PageRoute } from '../types';
 import type { ActiveQuizConfig } from './QuizPage';
 
 interface BoardsPageProps {
   onNavigate: (route: PageRoute) => void;
+  onOpenPath?: (path: string) => void;
   onStartQuiz: (config: ActiveQuizConfig) => void;
   onOpenMcqs: (queryText: string, boardName?: string, gradeName?: string) => void;
 }
@@ -29,6 +32,7 @@ const BOARD_NOTES: Record<BoardName, string> = {
 
 export const BoardsPage: React.FC<BoardsPageProps> = ({
   onNavigate,
+  onOpenPath,
   onStartQuiz,
   onOpenMcqs,
 }) => {
@@ -101,7 +105,20 @@ export const BoardsPage: React.FC<BoardsPageProps> = ({
                   <div className="flex items-center gap-3">
                     <span className="text-3xl">{board.icon}</span>
                     <div>
-                      <h2 className="text-xl font-extrabold m-0">{board.name}</h2>
+                      <h2 className="text-xl font-extrabold m-0">
+                        <a
+                          href={toHref(getBoardPath(board.name))}
+                          onClick={(e) => {
+                            if (onOpenPath) {
+                              e.preventDefault();
+                              onOpenPath(getBoardPath(board.name));
+                            }
+                          }}
+                          className="text-[var(--ink)] hover:text-[var(--co)] no-underline"
+                        >
+                          {board.name}
+                        </a>
+                      </h2>
                       <div className="text-xs font-bold text-[var(--co)]">
                         {board.shortName} · {board.subtitle}
                       </div>
@@ -155,21 +172,26 @@ export const BoardsPage: React.FC<BoardsPageProps> = ({
               </div>
 
               <div className="flex flex-wrap gap-2 pt-3 border-t border-[var(--ln)]">
+                <a
+                  href={toHref(getBoardPath(board.name))}
+                  onClick={(e) => {
+                    if (onOpenPath) {
+                      e.preventDefault();
+                      onOpenPath(getBoardPath(board.name));
+                    }
+                  }}
+                  className="bb-btn gh sm no-underline"
+                >
+                  <BookOpen className="w-4 h-4" />
+                  <span>{t('Board Hub', 'بورڈ صفحہ')}</span>
+                </a>
                 <button
                   type="button"
                   onClick={() => onOpenMcqs('', board.name, activeGrade)}
                   className="bb-btn gh sm"
                 >
-                  <BookOpen className="w-4 h-4" />
-                  <span>{t('Explore MCQs', 'MCQs دیکھیں')}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('study-resources')}
-                  className="bb-btn gh sm"
-                >
                   <FileText className="w-4 h-4" />
-                  <span>{t('Study Notes', 'اسٹڈی نوٹس')}</span>
+                  <span>{t('MCQs Bank', 'MCQs بینک')}</span>
                 </button>
                 <button
                   type="button"

@@ -1,19 +1,23 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, CheckCircle2, FileText, Play, Search } from 'lucide-react';
 import { CHAPTERS_BY_SUBJECT, SUBJECTS } from '../data/syllabusData';
+import { getSubjectPath } from '../data/seoCatalog';
 import { useData } from '../context/DataContext';
 import { useLanguage } from '../context/LanguageContext';
+import { toHref } from '../lib/router';
 import type { PageRoute } from '../types';
 import type { ActiveQuizConfig } from './QuizPage';
 
 interface SubjectsPageProps {
   onNavigate: (route: PageRoute) => void;
+  onOpenPath?: (path: string) => void;
   onStartQuiz: (config: ActiveQuizConfig) => void;
-  onOpenMcqs: (queryText: string, boardName?: string, gradeName?: string) => void;
+  onOpenMcqs: (queryText: string, boardName?: string, gradeName?: string, subjectName?: string) => void;
 }
 
 export const SubjectsPage: React.FC<SubjectsPageProps> = ({
   onNavigate,
+  onOpenPath,
   onStartQuiz,
   onOpenMcqs,
 }) => {
@@ -104,14 +108,19 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => onOpenMcqs(activeSubjectMeta.name)}
-                className="bb-btn gh sm"
+              <a
+                href={toHref(getSubjectPath(activeSubjectMeta.name))}
+                onClick={(e) => {
+                  if (onOpenPath) {
+                    e.preventDefault();
+                    onOpenPath(getSubjectPath(activeSubjectMeta.name));
+                  }
+                }}
+                className="bb-btn gh sm no-underline"
               >
                 <BookOpen className="w-4 h-4" />
-                <span>{t('Open MCQ Bank', 'MCQs بینک کھولیں')}</span>
-              </button>
+                <span>{t('Open Subject Page', 'مضمون کا صفحہ')}</span>
+              </a>
               <button
                 type="button"
                 onClick={() => onNavigate('study-resources')}
@@ -182,7 +191,20 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({
                     {sub.chapters.length} Chapters
                   </span>
                 </div>
-                <h3 className="text-lg font-extrabold m-0">{sub.name}</h3>
+                <h3 className="text-lg font-extrabold m-0">
+                  <a
+                    href={toHref(getSubjectPath(sub.name))}
+                    onClick={(e) => {
+                      if (onOpenPath) {
+                        e.preventDefault();
+                        onOpenPath(getSubjectPath(sub.name));
+                      }
+                    }}
+                    className="text-[var(--ink)] hover:text-[var(--co)] no-underline"
+                  >
+                    {sub.name}
+                  </a>
+                </h3>
                 <div className="text-xs text-[var(--mut)] font-semibold mt-1 tabular-nums">
                   {sub.mcqCount} MCQs · {sub.resourceCount} Notes · {sub.paperCount} Papers
                 </div>

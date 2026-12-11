@@ -1,6 +1,8 @@
 import React from 'react';
 import { ExternalLink, ShieldAlert } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { getDescriptivePathForRoute } from '../data/seoCatalog';
+import { toHref } from '../lib/router';
 import type { PageRoute } from '../types';
 
 interface FooterProps {
@@ -50,13 +52,16 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 ] as Array<[PageRoute, string]>
               ).map(([route, label]) => (
                 <li key={route}>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(route)}
-                    className="text-[var(--mut)] hover:text-[var(--co)] font-semibold bg-transparent border-0 p-0 cursor-pointer transition-colors text-start"
+                  <a
+                    href={toHref(getDescriptivePathForRoute(route))}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(route);
+                    }}
+                    className="text-[var(--mut)] hover:text-[var(--co)] font-semibold no-underline cursor-pointer transition-colors text-start"
                   >
                     {label}
-                  </button>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -79,13 +84,16 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 ] as Array<[PageRoute, string]>
               ).map(([route, label]) => (
                 <li key={route}>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(route)}
-                    className="text-[var(--mut)] hover:text-[var(--co)] font-semibold bg-transparent border-0 p-0 cursor-pointer transition-colors text-start"
+                  <a
+                    href={toHref(getDescriptivePathForRoute(route))}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(route);
+                    }}
+                    className="text-[var(--mut)] hover:text-[var(--co)] font-semibold no-underline cursor-pointer transition-colors text-start"
                   >
                     {label}
-                  </button>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -134,27 +142,36 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           <p className="m-0 font-semibold">© 2026 BrainBuzzPakistan. All rights reserved.</p>
 
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-            <button
-              type="button"
-              onClick={() => onNavigate('privacy')}
-              className="text-[var(--mut)] hover:text-[var(--ink)] font-semibold bg-transparent border-0 p-0 cursor-pointer transition-colors"
+            <a
+              href={toHref(getDescriptivePathForRoute('privacy'))}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('privacy');
+              }}
+              className="text-[var(--mut)] hover:text-[var(--ink)] font-semibold no-underline cursor-pointer transition-colors"
             >
               {t('Privacy Policy', 'پرائیویسی پالیسی')}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('terms')}
-              className="text-[var(--mut)] hover:text-[var(--ink)] font-semibold bg-transparent border-0 p-0 cursor-pointer transition-colors"
+            </a>
+            <a
+              href={toHref(getDescriptivePathForRoute('terms'))}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('terms');
+              }}
+              className="text-[var(--mut)] hover:text-[var(--ink)] font-semibold no-underline cursor-pointer transition-colors"
             >
               {t('Terms of Service', 'سروس کی شرائط')}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('delete-account')}
-              className="text-rose-500 hover:text-rose-400 font-semibold bg-transparent border-0 p-0 cursor-pointer transition-colors"
+            </a>
+            <a
+              href={toHref(getDescriptivePathForRoute('delete-account'))}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('delete-account');
+              }}
+              className="text-rose-500 hover:text-rose-400 font-semibold no-underline cursor-pointer transition-colors"
             >
               {t('Delete My Account', 'میرا اکاؤنٹ حذف کریں')}
-            </button>
+            </a>
           </div>
         </div>
       </div>

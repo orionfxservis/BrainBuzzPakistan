@@ -15,6 +15,8 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
+import { getDescriptivePathForRoute } from '../data/seoCatalog';
+import { toHref } from '../lib/router';
 import type { PageRoute } from '../types';
 
 interface NavbarProps {
@@ -91,16 +93,19 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
     >
       <div className="w-full px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-2 sm:gap-3">
         {/* Zone 1: Brand Mark */}
-        <button
-          type="button"
-          onClick={() => handleNav('home')}
-          className="font-extrabold text-base sm:text-lg xl:text-[21px] flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer bg-transparent border-0 text-[var(--ink)] p-0"
+        <a
+          href={toHref('/')}
+          onClick={(e) => {
+            e.preventDefault();
+            handleNav('home');
+          }}
+          className="font-extrabold text-base sm:text-lg xl:text-[21px] flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer no-underline text-[var(--ink)] p-0"
         >
           <span className="logo-badge text-base" aria-hidden="true">
             🐝
           </span>
           <span>BrainBuzzPakistan</span>
-        </button>
+        </a>
 
         {/* Zone 2: Desktop (xl) + Tablet (md–lg) Single-Row Navigation */}
         <div className="hidden md:flex items-center gap-0.5 xl:gap-1 min-w-0">
@@ -108,18 +113,21 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
             const active = currentRoute === item.route;
             const visibilityClass = item.tabletVisible ? 'inline-flex' : 'hidden xl:inline-flex';
             return (
-              <button
+              <a
                 key={item.route}
-                type="button"
-                onClick={() => handleNav(item.route)}
-                className={`${visibilityClass} items-center px-2 xl:px-2.5 py-1.5 rounded-full text-[13px] xl:text-[14px] font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer border-0 ${
+                href={toHref(getDescriptivePathForRoute(item.route))}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNav(item.route);
+                }}
+                className={`${visibilityClass} items-center px-2 xl:px-2.5 py-1.5 rounded-full text-[13px] xl:text-[14px] font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer no-underline ${
                   active
                     ? 'bg-[var(--ink)] text-[var(--bg)]'
                     : 'bg-transparent text-[var(--mut)] hover:text-[var(--co)] hover:bg-[var(--surface-soft)] hover:-translate-y-0.5'
                 }`}
               >
                 {t(item.en, item.ur)}
-              </button>
+              </a>
             );
           })}
 
@@ -140,35 +148,41 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
             {exploreOpen && (
               <div className="absolute end-0 mt-2 w-52 rounded-2xl border border-[var(--ln)] bg-[var(--surface)] shadow-xl p-1.5 z-50 space-y-1">
                 {EXPLORE_ITEMS.map((item) => (
-                  <button
+                  <a
                     key={item.route}
-                    type="button"
-                    onClick={() => handleNav(item.route)}
-                    className={`w-full text-start px-3 py-2 rounded-xl text-sm font-semibold border-0 cursor-pointer ${
+                    href={toHref(getDescriptivePathForRoute(item.route))}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNav(item.route);
+                    }}
+                    className={`block w-full text-start px-3 py-2 rounded-xl text-sm font-semibold no-underline cursor-pointer ${
                       currentRoute === item.route
                         ? 'bg-[var(--surface-soft)] text-[var(--co)] font-bold'
                         : 'bg-transparent text-[var(--ink)] hover:bg-[var(--surface-soft)]'
                     }`}
                   >
                     {t(item.en, item.ur)}
-                  </button>
+                  </a>
                 ))}
 
                 {/* Tablet-only overflow links so md/lg remains single-row without hiding routes */}
                 <div className="xl:hidden border-t border-[var(--ln)] pt-1 mt-1 space-y-1">
                   {TABLET_OVERFLOW_ITEMS.map((item) => (
-                    <button
+                    <a
                       key={item.route}
-                      type="button"
-                      onClick={() => handleNav(item.route)}
-                      className={`w-full text-start px-3 py-2 rounded-xl text-sm font-semibold border-0 cursor-pointer ${
+                      href={toHref(getDescriptivePathForRoute(item.route))}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNav(item.route);
+                      }}
+                      className={`block w-full text-start px-3 py-2 rounded-xl text-sm font-semibold no-underline cursor-pointer ${
                         currentRoute === item.route
                           ? 'bg-[var(--surface-soft)] text-[var(--co)] font-bold'
                           : 'bg-transparent text-[var(--ink)] hover:bg-[var(--surface-soft)]'
                       }`}
                     >
                       {t(item.en, item.ur)}
-                    </button>
+                    </a>
                   ))}
                 </div>
               </div>

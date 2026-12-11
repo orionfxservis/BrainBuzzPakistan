@@ -13,6 +13,7 @@ import { MetricStrip, PageBanner } from '../components/ui/PlatformUI';
 import { useData } from '../context/DataContext';
 import { useLanguage } from '../context/LanguageContext';
 import { BOARDS, SUBJECTS } from '../data/syllabusData';
+import { assetUrl } from '../lib/router';
 import type { PageRoute } from '../types';
 
 interface AboutPageProps {
@@ -150,7 +151,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         <div className="p-4 sm:p-6 rounded-2xl border border-[var(--ln)] bg-white">
           {!archImageFailed ? (
             <img
-              src="./assets/aistudio/76_a51720d5.png"
+              src={assetUrl('assets/aistudio/76_a51720d5.png')}
               alt="BrainBuzzPakistan Technology Architecture diagram showing BrainBuzz Website, Firebase Services (Authentication, Firestore, Storage, Security Rules), Student Portal, and Admin Console"
               referrerPolicy="no-referrer"
               onError={() => setArchImageFailed(true)}

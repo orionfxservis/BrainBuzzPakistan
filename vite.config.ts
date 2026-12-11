@@ -4,6 +4,36 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+interface SeoManifestItem {
+  path: string;
+  priority: number;
+  inSitemap?: boolean;
+  title: string;
+  description: string;
+  keywords: string;
+  h1: string;
+  intro: string;
+  topics?: string[];
+  faqs?: Array<{q: string; a: string}>;
+}
+
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
 export default defineConfig(() => {
   return {
     base: './',
@@ -11,8 +41,7 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // "/src/assets/images/..." still resolve in production builds.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -28,6 +57,185 @@ export default defineConfig(() => {
           }
         },
       },
+      // Emits dedicated static indexable HTML pages for every descriptive route
+      // along with depth-safe asset links, unique SEO metadata, sitemap.xml, robots.txt, and 404.html.
+      {
+        name: 'generate-seo-static-pages',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) return;
+          const distDir = path.resolve(__dirname, 'dist');
+          const rootIndexPath = path.join(distDir, 'index.html');
+          const manifestPath = path.resolve(__dirname, 'src/data/seoRoutesManifest.json');
+          if (!fs.existsSync(rootIndexPath) || !fs.existsSync(manifestPath)) return;
+
+          const baseHtml = fs.readFileSync(rootIndexPath, 'utf-8');
+          const routes = JSON.parse(fs.readFileSync(manifestPath, 'utf-8')) as SeoManifestItem[];
+          const siteOrigin = (
+            process.env.VITE_SITE_URL || 'https://orionfxservis.github.io/BrainBuzzPakistan'
+          ).replace(/\/+$/, '');
+          const ogImageUrl = `${siteOrigin}/assets/og-brainbuzz.jpg`;
+
+          // Ensure root dist/index.html carries canonical link & crawlable noscript headings
+          const rootNoscript =
+            '<noscript><main style="padding:24px;font-family:sans-serif"><h1>Online MCQ Practice &amp; Examination Preparation in Pakistan</h1><h2>Prepare for Matric &amp; Intermediate Examinations</h2><h2>Explore Pakistani Education Boards</h2><h2>Practise Subject-Wise MCQs</h2><h2>Take Online Mock Examinations</h2><h2>Prepare for CSS, FPSC, NTS &amp; MDCAT</h2><h2>Access Free Study Notes &amp; Past Papers</h2></main></noscript>';
+          const updatedRootHtml = baseHtml
+            .replace(
+              '</head>',
+              `    <link rel="canonical" href="${escapeHtmlAttr(`${siteOrigin}/`)}" />\n  </head>`
+            )
+            .replace('</body>', `    ${rootNoscript}\n  </body>`);
+          fs.writeFileSync(rootIndexPath, updatedRootHtml, 'utf-8');
+
+          for (const item of routes) {
+            if (!item.path || item.path === '/') continue;
+            const cleanSub = item.path.replace(/^\/+|\/+$/g, '');
+            const segments = cleanSub.split('/').filter(Boolean);
+            const depthPrefix = '../'.repeat(segments.length);
+            const targetDir = path.join(distDir, ...segments);
+            fs.mkdirSync(targetDir, {recursive: true});
+
+            const fullPageUrl = `${siteOrigin}${item.path}`;
+
+            let pageHtml = baseHtml
+              // Adjust Vite's ./assets/ relative references for nested directory depth
+              .replace(/(["'])\.\/assets\//g, `$1${depthPrefix}assets/`)
+              .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtmlAttr(item.title)}</title>`)
+              .replace(
+                /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
+                `<meta name="description" content="${escapeHtmlAttr(item.description)}" />`
+              )
+              .replace(
+                /<meta\s+name="keywords"\s+content="[^"]*"\s*\/>/,
+                `<meta name="keywords" content="${escapeHtmlAttr(item.keywords)}" />`
+              )
+              .replace(
+                /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
+                `<meta property="og:title" content="${escapeHtmlAttr(item.title)}" />`
+              )
+              .replace(
+                /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
+                `<meta property="og:description" content="${escapeHtmlAttr(item.description)}" />`
+              )
+              .replace(
+                /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/,
+                `<meta property="og:url" content="${escapeHtmlAttr(fullPageUrl)}" />`
+              )
+              .replace(
+                /<meta\s+property="og:image"\s+content="[^"]*"\s*\/>/,
+                `<meta property="og:image" content="${escapeHtmlAttr(ogImageUrl)}" />`
+              )
+              .replace(
+                /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
+                `<meta name="twitter:title" content="${escapeHtmlAttr(item.title)}" />`
+              )
+              .replace(
+                /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
+                `<meta name="twitter:description" content="${escapeHtmlAttr(item.description)}" />`
+              )
+              .replace(
+                /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/,
+                `<meta name="twitter:image" content="${escapeHtmlAttr(ogImageUrl)}" />`
+              )
+              .replace(
+                '</head>',
+                `    <link rel="canonical" href="${escapeHtmlAttr(fullPageUrl)}" />\n  </head>`
+              );
+
+            const jsonLd: Record<string, unknown> = {
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'WebPage',
+                  name: item.title,
+                  description: item.description,
+                  url: fullPageUrl,
+                },
+                ...(item.faqs && item.faqs.length > 0
+                  ? [
+                      {
+                        '@type': 'FAQPage',
+                        mainEntity: item.faqs.map((faq) => ({
+                          '@type': 'Question',
+                          name: faq.q,
+                          acceptedAnswer: {'@type': 'Answer', text: faq.a},
+                        })),
+                      },
+                    ]
+                  : []),
+              ],
+            };
+
+            pageHtml = pageHtml.replace(
+              /<script id="bb-ld-json" type="application\/ld\+json">[\s\S]*?<\/script>/,
+              `<script id="bb-ld-json" type="application/ld+json">${JSON.stringify(jsonLd)}</script>`
+            );
+
+            const topicsHtml =
+              item.topics && item.topics.length > 0
+                ? `<ul>${item.topics.map((tp) => `<li>${escapeHtmlAttr(tp)}</li>`).join('')}</ul>`
+                : '';
+
+            const faqHtml =
+              item.faqs && item.faqs.length > 0
+                ? `<section>${item.faqs
+                    .map((f) => `<h2>${escapeHtmlAttr(f.q)}</h2><p>${escapeHtmlAttr(f.a)}</p>`)
+                    .join('')}</section>`
+                : '';
+
+            const noscriptSummary = `<noscript><main style="padding:24px;font-family:sans-serif"><h1>${escapeHtmlAttr(
+              item.h1
+            )}</h1><p>${escapeHtmlAttr(item.intro)}</p>${topicsHtml}${faqHtml}</main></noscript>`;
+            pageHtml = pageHtml.replace('</body>', `    ${noscriptSummary}\n  </body>`);
+
+            fs.writeFileSync(path.join(targetDir, 'index.html'), pageHtml, 'utf-8');
+          }
+
+          // Generate GitHub Pages 404 fallback that cleanly maps descriptive/alias URLs to SPA safely
+          const fallback404 = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BrainBuzz Pakistan</title>
+    <script>
+      (function () {
+        var path = window.location.pathname || '/';
+        var known = ['classes','boards','subjects','competitive-exams','mcqs','quiz','past-papers','study-resources','daily-challenge','leaderboard','blog','about','contact','privacy-policy','terms-of-service','delete-account'];
+        var parts = path.split('/').filter(Boolean);
+        var idx = -1;
+        for (var i = 0; i < parts.length; i++) {
+          if (known.indexOf(parts[i].toLowerCase()) !== -1) { idx = i; break; }
+        }
+        var root = idx > 0 ? '/' + parts.slice(0, idx).join('/') + '/' : '/';
+        var target = idx >= 0 ? '/' + parts.slice(idx).join('/') + '/' : '/';
+        target = target
+          .replace(/^\\/classes\\/1st-year\\/$/i, '/classes/first-year/')
+          .replace(/^\\/classes\\/2nd-year\\/$/i, '/classes/second-year/')
+          .replace(/^\\/past-papers\\/$/i, '/study-resources/past-papers/');
+        window.location.replace(root + '#' + target);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>`;
+          fs.writeFileSync(path.join(distDir, '404.html'), fallback404, 'utf-8');
+
+          // Generate sitemap.xml ONLY for verified, populated routes (excluding utility/account-deletion routes)
+          const sitemapEntries = routes
+            .filter((r) => r.inSitemap !== false)
+            .map(
+              (r) =>
+                `  <url>\n    <loc>${escapeXml(`${siteOrigin}${r.path}`)}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>${r.priority.toFixed(2)}</priority>\n  </url>`
+            )
+            .join('\n');
+          const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`;
+          fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
+
+          const robotsTxt = `User-agent: *\nAllow: /\nSitemap: ${siteOrigin}/sitemap.xml\n`;
+          fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt, 'utf-8');
+        },
+      },
     ],
     resolve: {
       alias: {
@@ -35,10 +243,7 @@ export default defineConfig(() => {
       },
     },
     server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
   };

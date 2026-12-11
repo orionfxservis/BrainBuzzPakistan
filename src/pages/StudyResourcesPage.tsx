@@ -3,15 +3,17 @@ import { BookOpen, Download, ExternalLink, FileText, Search, X } from 'lucide-re
 import { ALL_GRADES, BOARDS, SUBJECTS } from '../data/syllabusData';
 import { useData } from '../context/DataContext';
 import { isUrduText, useLanguage } from '../context/LanguageContext';
+import { toHref } from '../lib/router';
 import type { PageRoute, ResourceType, StudyResource } from '../types';
 
 interface StudyResourcesPageProps {
   onNavigate: (route: PageRoute) => void;
+  onOpenPath?: (path: string) => void;
 }
 
 const RESOURCE_TYPES: ResourceType[] = ['Notes', 'Study Guide', 'Formula Sheet', 'Past Paper'];
 
-export const StudyResourcesPage: React.FC<StudyResourcesPageProps> = ({ onNavigate }) => {
+export const StudyResourcesPage: React.FC<StudyResourcesPageProps> = ({ onNavigate, onOpenPath }) => {
   const { studyResources } = useData();
   const { t } = useLanguage();
 
@@ -59,14 +61,48 @@ export const StudyResourcesPage: React.FC<StudyResourcesPageProps> = ({ onNaviga
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onNavigate('papers')}
-          className="bb-btn sm shrink-0"
-        >
-          <Download className="w-4 h-4" />
-          <span>{t('Printable PDF Class Papers', 'پرنٹ ایبل کلاس پیپرز')}</span>
-        </button>
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <a
+            href={toHref('/study-resources/past-papers/')}
+            onClick={(e) => {
+              if (onOpenPath) {
+                e.preventDefault();
+                onOpenPath('/study-resources/past-papers/');
+              } else {
+                e.preventDefault();
+                onNavigate('papers');
+              }
+            }}
+            className="bb-btn sm no-underline"
+          >
+            <Download className="w-4 h-4" />
+            <span>{t('Past Papers', 'پرانے پرچے')}</span>
+          </a>
+          <a
+            href={toHref('/study-resources/notes/')}
+            onClick={(e) => {
+              if (onOpenPath) {
+                e.preventDefault();
+                onOpenPath('/study-resources/notes/');
+              }
+            }}
+            className="bb-btn gh sm no-underline"
+          >
+            <span>{t('Chapter Notes', 'اسٹڈی نوٹس')}</span>
+          </a>
+          <a
+            href={toHref('/study-resources/solved-questions/')}
+            onClick={(e) => {
+              if (onOpenPath) {
+                e.preventDefault();
+                onOpenPath('/study-resources/solved-questions/');
+              }
+            }}
+            className="bb-btn gh sm no-underline"
+          >
+            <span>{t('Solved Questions', 'حل شدہ سوالات')}</span>
+          </a>
+        </div>
       </div>
 
       {/* Filters */}

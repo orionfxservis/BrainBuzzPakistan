@@ -1,19 +1,23 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, CheckCircle2, FileText, GraduationCap, Play } from 'lucide-react';
 import { BOARDS, CLASS_METADATA } from '../data/syllabusData';
+import { getClassPath } from '../data/seoCatalog';
 import { useData } from '../context/DataContext';
 import { useLanguage } from '../context/LanguageContext';
+import { toHref } from '../lib/router';
 import type { PageRoute } from '../types';
 import type { ActiveQuizConfig } from './QuizPage';
 
 interface ClassesPageProps {
   onNavigate: (route: PageRoute) => void;
+  onOpenPath?: (path: string) => void;
   onStartQuiz: (config: ActiveQuizConfig) => void;
   onOpenMcqs: (queryText: string, boardName?: string, gradeName?: string) => void;
 }
 
 export const ClassesPage: React.FC<ClassesPageProps> = ({
   onNavigate,
+  onOpenPath,
   onStartQuiz,
   onOpenMcqs,
 }) => {
@@ -186,7 +190,18 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({
                 </div>
 
                 <h3 className="text-lg font-extrabold m-0">
-                  {isUrdu ? cls.urduTitle : cls.title}
+                  <a
+                    href={toHref(getClassPath(cls.grade))}
+                    onClick={(e) => {
+                      if (onOpenPath) {
+                        e.preventDefault();
+                        onOpenPath(getClassPath(cls.grade));
+                      }
+                    }}
+                    className="text-[var(--ink)] hover:text-[var(--co)] no-underline"
+                  >
+                    {isUrdu ? cls.urduTitle : cls.title}
+                  </a>
                 </h3>
                 <div className="text-xs font-semibold text-[var(--co)] mt-1">{cls.audience}</div>
                 <p className="text-xs sm:text-sm text-[var(--mut)] mt-2 mb-3 leading-relaxed">
@@ -207,17 +222,19 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveGrade(cls.grade);
-                      onOpenMcqs('', selectedBoard, cls.grade);
+                  <a
+                    href={toHref(getClassPath(cls.grade))}
+                    onClick={(e) => {
+                      if (onOpenPath) {
+                        e.preventDefault();
+                        onOpenPath(getClassPath(cls.grade));
+                      }
                     }}
-                    className="bb-btn gh sm flex-1"
+                    className="bb-btn gh sm flex-1 no-underline"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>{t('MCQs', 'سوالات')}</span>
-                  </button>
+                    <span>{t('Open Hub', 'مکمل صفحہ')}</span>
+                  </a>
                   <button
                     type="button"
                     onClick={() => {

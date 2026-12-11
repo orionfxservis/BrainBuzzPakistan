@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ContactSection } from './components/ContactSection';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
@@ -7,6 +7,17 @@ import { AuthProvider } from './context/AuthContext';
 import { DataProvider } from './context/DataContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
+import {
+  getDescriptivePathForRoute,
+  getPageRouteForExtraPath,
+  getSeoEntryByPath,
+  normalizeRoutePath,
+} from './data/seoCatalog';
+import {
+  pushAppPath,
+  resolveCurrentAppPath,
+  syncDocumentSeo,
+} from './lib/router';
 import { AboutPage } from './pages/AboutPage';
 import { BoardsPage } from './pages/BoardsPage';
 import { ClassPapersPage } from './pages/ClassPapersPage';
@@ -24,45 +35,14 @@ import { MockTestsPage } from './pages/MockTestsPage';
 import { NcciaPrepPage } from './pages/NcciaPrepPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { QuizPage, type ActiveQuizConfig } from './pages/QuizPage';
+import { SeoDetailPage } from './pages/SeoDetailPage';
 import { StudyResourcesPage } from './pages/StudyResourcesPage';
 import { SubjectsPage } from './pages/SubjectsPage';
 import { WhatsNewPage } from './pages/WhatsNewPage';
 import type { PageRoute } from './types';
 
-const VALID_ROUTES: PageRoute[] = [
-  'home',
-  'classes',
-  'boards',
-  'subjects',
-  'mcqs',
-  'papers',
-  'study-resources',
-  'quiz',
-  'mock',
-  'css-prep',
-  'nccia-prep',
-  'daily-challenge',
-  'leaderboard',
-  'whats-new',
-  'blog',
-  'dashboard',
-  'profile',
-  'manage',
-  'login',
-  'privacy',
-  'terms',
-  'delete-account',
-  'about',
-  'contact',
-];
-
-function getRouteFromHash(): PageRoute {
-  const raw = window.location.hash.replace('#', '') as PageRoute;
-  return VALID_ROUTES.includes(raw) ? raw : 'home';
-}
-
 function BrainBuzzShell() {
-  const [route, setRoute] = useState<PageRoute>(getRouteFromHash);
+  const [currentPath, setCurrentPath] = useState<string>(resolveCurrentAppPath);
   const [curtainKey, setCurtainKey] = useState(0);
   const [curtainActive, setCurtainActive] = useState(false);
 
@@ -70,6 +50,30 @@ function BrainBuzzShell() {
   const [mcqSearch, setMcqSearch] = useState('');
   const [mcqBoard, setMcqBoard] = useState('');
   const [mcqGrade, setMcqGrade] = useState('');
+  const [mcqSubject, setMcqSubject] = useState('');
+
+  const seoEntry = useMemo(() => getSeoEntryByPath(currentPath), [currentPath]);
+
+  const route: PageRoute = useMemo(() => {
+    if (seoEntry?.route) return seoEntry.route;
+    const extra = getPageRouteForExtraPath(currentPath);
+    if (extra) return extra;
+    if (seoEntry?.kind === 'class') return 'classes';
+    if (seoEntry?.kind === 'board') return 'boards';
+    if (seoEntry?.kind === 'subject') return 'subjects';
+    if (seoEntry?.kind === 'study-sub') return seoEntry.slug === 'past-papers' ? 'papers' : 'study-resources';
+    if (seoEntry?.kind === 'exam') return 'css-prep';
+    return 'home';
+  }, [currentPath, seoEntry]);
+
+  const isDetailSeoPage = Boolean(
+    seoEntry &&
+      (seoEntry.kind === 'class' ||
+        seoEntry.kind === 'board' ||
+        seoEntry.kind === 'subject' ||
+        seoEntry.kind === 'study-sub' ||
+        (seoEntry.kind === 'exam' && !seoEntry.route))
+  );
 
   const scrollToContact = useCallback(() => {
     const el = document.getElementById('bb-contact-section');
@@ -82,20 +86,40 @@ function BrainBuzzShell() {
     }
   }, []);
 
-  const navigateWithCurtain = useCallback(
-    (nextRoute: PageRoute, preserveQuiz = false) => {
-      if (nextRoute === 'contact') {
+  // Keep document title, meta tags, canonical link, and JSON-LD schema synchronized
+  useEffect(() => {
+    syncDocumentSeo(currentPath);
+  }, [currentPath]);
+
+  // Normalize legacy hash URLs on first mount to clean descriptive URLs
+  useEffect(() => {
+    if (window.location.hash) {
+      const resolved = resolveCurrentAppPath();
+      pushAppPath(resolved, true);
+      setCurrentPath(resolved);
+      if (resolved === '/contact/') {
+        setTimeout(scrollToContact, 200);
+      }
+    }
+  }, [scrollToContact]);
+
+  const navigateToPath = useCallback(
+    (targetPath: string, preserveQuiz = false) => {
+      const norm = normalizeRoutePath(targetPath);
+      if (norm === '/contact/') {
+        pushAppPath('/contact/');
+        syncDocumentSeo('/contact/');
         scrollToContact();
         return;
       }
-      if (!preserveQuiz && nextRoute !== 'quiz') {
+      if (!preserveQuiz && norm !== '/quiz/') {
         setActiveQuiz(null);
       }
       setCurtainKey((k) => k + 1);
       setCurtainActive(true);
-      window.location.hash = `#${nextRoute}`;
+      pushAppPath(norm);
       setTimeout(() => {
-        setRoute(nextRoute);
+        setCurrentPath(norm);
         window.scrollTo({ top: 0, behavior: 'auto' });
       }, 340);
       setTimeout(() => {
@@ -105,21 +129,29 @@ function BrainBuzzShell() {
     [scrollToContact]
   );
 
+  const navigateWithCurtain = useCallback(
+    (nextRoute: PageRoute, preserveQuiz = false) => {
+      navigateToPath(getDescriptivePathForRoute(nextRoute), preserveQuiz);
+    },
+    [navigateToPath]
+  );
+
   useEffect(() => {
-    const onHash = () => {
-      const next = getRouteFromHash();
-      if (next === 'contact') {
+    const onPopState = () => {
+      const next = resolveCurrentAppPath();
+      if (next === '/contact/') {
+        syncDocumentSeo('/contact/');
         scrollToContact();
       } else {
-        setRoute(next);
+        setCurrentPath(next);
       }
     };
-    if (getRouteFromHash() === 'contact') {
-      setRoute('home');
-      setTimeout(scrollToContact, 200);
-    }
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    window.addEventListener('popstate', onPopState);
+    window.addEventListener('hashchange', onPopState);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('hashchange', onPopState);
+    };
   }, [scrollToContact]);
 
   useEffect(() => {
@@ -127,7 +159,7 @@ function BrainBuzzShell() {
     nodes.forEach((el, idx) => {
       (el as HTMLElement).style.animationDelay = `${Math.min(idx, 12) * 65}ms`;
     });
-  }, [route]);
+  }, [currentPath]);
 
   const handleStartQuiz = (config: ActiveQuizConfig) => {
     setActiveQuiz(config);
@@ -140,10 +172,16 @@ function BrainBuzzShell() {
     }
   };
 
-  const handleSearchMcqs = (queryText: string, boardName?: string, gradeName?: string) => {
+  const handleSearchMcqs = (
+    queryText: string,
+    boardName?: string,
+    gradeName?: string,
+    subjectName?: string
+  ) => {
     setMcqSearch(queryText);
     setMcqBoard(boardName || '');
     setMcqGrade(gradeName || '');
+    setMcqSubject(subjectName || '');
     navigateWithCurtain('mcqs');
   };
 
@@ -157,93 +195,116 @@ function BrainBuzzShell() {
             setMcqSearch('');
             setMcqBoard('');
             setMcqGrade('');
+            setMcqSubject('');
           }
           navigateWithCurtain(r);
         }}
       />
 
-      <main id="bb-main" key={route} className="flex-1">
-        {route === 'home' && (
-          <HomePage
-            onNavigate={(r) => navigateWithCurtain(r)}
-            onStartQuiz={handleStartQuiz}
-            onSearchMcqs={handleSearchMcqs}
-          />
-        )}
-        {route === 'classes' && (
-          <ClassesPage
+      <main id="bb-main" key={currentPath} className="flex-1">
+        {isDetailSeoPage && seoEntry ? (
+          <SeoDetailPage
+            entry={seoEntry}
+            onOpenPath={(p) => navigateToPath(p)}
             onNavigate={(r) => navigateWithCurtain(r)}
             onStartQuiz={handleStartQuiz}
             onOpenMcqs={handleSearchMcqs}
           />
+        ) : (
+          <>
+            {route === 'home' && (
+              <HomePage
+                onNavigate={(r) => navigateWithCurtain(r)}
+                onOpenPath={(p) => navigateToPath(p)}
+                onStartQuiz={handleStartQuiz}
+                onSearchMcqs={handleSearchMcqs}
+              />
+            )}
+            {route === 'classes' && (
+              <ClassesPage
+                onNavigate={(r) => navigateWithCurtain(r)}
+                onOpenPath={(p) => navigateToPath(p)}
+                onStartQuiz={handleStartQuiz}
+                onOpenMcqs={handleSearchMcqs}
+              />
+            )}
+            {route === 'boards' && (
+              <BoardsPage
+                onNavigate={(r) => navigateWithCurtain(r)}
+                onOpenPath={(p) => navigateToPath(p)}
+                onStartQuiz={handleStartQuiz}
+                onOpenMcqs={handleSearchMcqs}
+              />
+            )}
+            {route === 'subjects' && (
+              <SubjectsPage
+                onNavigate={(r) => navigateWithCurtain(r)}
+                onOpenPath={(p) => navigateToPath(p)}
+                onStartQuiz={handleStartQuiz}
+                onOpenMcqs={handleSearchMcqs}
+              />
+            )}
+            {route === 'mcqs' && (
+              <McqsPage
+                initialSearch={mcqSearch}
+                initialBoard={mcqBoard}
+                initialGrade={mcqGrade}
+                initialSubject={mcqSubject}
+                onStartQuiz={handleStartQuiz}
+              />
+            )}
+            {route === 'papers' && <ClassPapersPage />}
+            {route === 'study-resources' && (
+              <StudyResourcesPage
+                onNavigate={(r) => navigateWithCurtain(r)}
+                onOpenPath={(p) => navigateToPath(p)}
+              />
+            )}
+            {route === 'quiz' && (
+              <QuizPage
+                activeConfig={activeQuiz}
+                onClearConfig={() => setActiveQuiz(null)}
+                onStartQuiz={handleStartQuiz}
+                onNavigate={(r) => navigateWithCurtain(r)}
+              />
+            )}
+            {route === 'mock' && <MockTestsPage onStartQuiz={handleStartQuiz} />}
+            {route === 'css-prep' && (
+              <CssPrepPage
+                onStartQuiz={handleStartQuiz}
+                onNavigate={(r) => navigateWithCurtain(r)}
+              />
+            )}
+            {route === 'nccia-prep' && (
+              <NcciaPrepPage
+                onStartQuiz={handleStartQuiz}
+                onNavigate={(r) => navigateWithCurtain(r)}
+              />
+            )}
+            {route === 'daily-challenge' && (
+              <DailyChallengePage onNavigate={(r) => navigateWithCurtain(r)} />
+            )}
+            {route === 'leaderboard' && (
+              <LeaderboardPage onNavigate={(r) => navigateWithCurtain(r)} />
+            )}
+            {(route === 'whats-new' || route === 'blog') && (
+              <WhatsNewPage
+                onStartQuiz={handleStartQuiz}
+                onNavigate={(r) => navigateWithCurtain(r)}
+              />
+            )}
+            {route === 'dashboard' && <DashboardPage onNavigate={(r) => navigateWithCurtain(r)} />}
+            {route === 'profile' && <ProfilePage onNavigate={(r) => navigateWithCurtain(r)} />}
+            {route === 'manage' && <ManagePage />}
+            {route === 'login' && <LoginPage onNavigate={(r) => navigateWithCurtain(r)} />}
+            {route === 'about' && <AboutPage onNavigate={(r) => navigateWithCurtain(r)} />}
+            {route === 'privacy' && <PrivacyPolicyPage onNavigate={(r) => navigateWithCurtain(r)} />}
+            {route === 'terms' && <TermsOfServicePage onNavigate={(r) => navigateWithCurtain(r)} />}
+            {route === 'delete-account' && (
+              <DeleteAccountPage onNavigate={(r) => navigateWithCurtain(r)} />
+            )}
+          </>
         )}
-        {route === 'boards' && (
-          <BoardsPage
-            onNavigate={(r) => navigateWithCurtain(r)}
-            onStartQuiz={handleStartQuiz}
-            onOpenMcqs={handleSearchMcqs}
-          />
-        )}
-        {route === 'subjects' && (
-          <SubjectsPage
-            onNavigate={(r) => navigateWithCurtain(r)}
-            onStartQuiz={handleStartQuiz}
-            onOpenMcqs={handleSearchMcqs}
-          />
-        )}
-        {route === 'mcqs' && (
-          <McqsPage
-            initialSearch={mcqSearch}
-            initialBoard={mcqBoard}
-            initialGrade={mcqGrade}
-            onStartQuiz={handleStartQuiz}
-          />
-        )}
-        {route === 'papers' && <ClassPapersPage />}
-        {route === 'study-resources' && (
-          <StudyResourcesPage onNavigate={(r) => navigateWithCurtain(r)} />
-        )}
-        {route === 'quiz' && (
-          <QuizPage
-            activeConfig={activeQuiz}
-            onClearConfig={() => setActiveQuiz(null)}
-            onStartQuiz={handleStartQuiz}
-            onNavigate={(r) => navigateWithCurtain(r)}
-          />
-        )}
-        {route === 'mock' && <MockTestsPage onStartQuiz={handleStartQuiz} />}
-        {route === 'css-prep' && (
-          <CssPrepPage
-            onStartQuiz={handleStartQuiz}
-            onNavigate={(r) => navigateWithCurtain(r)}
-          />
-        )}
-        {route === 'nccia-prep' && (
-          <NcciaPrepPage
-            onStartQuiz={handleStartQuiz}
-            onNavigate={(r) => navigateWithCurtain(r)}
-          />
-        )}
-        {route === 'daily-challenge' && (
-          <DailyChallengePage onNavigate={(r) => navigateWithCurtain(r)} />
-        )}
-        {route === 'leaderboard' && (
-          <LeaderboardPage onNavigate={(r) => navigateWithCurtain(r)} />
-        )}
-        {(route === 'whats-new' || route === 'blog') && (
-          <WhatsNewPage
-            onStartQuiz={handleStartQuiz}
-            onNavigate={(r) => navigateWithCurtain(r)}
-          />
-        )}
-        {route === 'dashboard' && <DashboardPage onNavigate={(r) => navigateWithCurtain(r)} />}
-        {route === 'profile' && <ProfilePage onNavigate={(r) => navigateWithCurtain(r)} />}
-        {route === 'manage' && <ManagePage />}
-        {route === 'login' && <LoginPage onNavigate={(r) => navigateWithCurtain(r)} />}
-        {route === 'about' && <AboutPage onNavigate={(r) => navigateWithCurtain(r)} />}
-        {route === 'privacy' && <PrivacyPolicyPage onNavigate={(r) => navigateWithCurtain(r)} />}
-        {route === 'terms' && <TermsOfServicePage onNavigate={(r) => navigateWithCurtain(r)} />}
-        {route === 'delete-account' && <DeleteAccountPage onNavigate={(r) => navigateWithCurtain(r)} />}
       </main>
 
       <ContactSection />
@@ -254,6 +315,7 @@ function BrainBuzzShell() {
             setMcqSearch('');
             setMcqBoard('');
             setMcqGrade('');
+            setMcqSubject('');
           }
           navigateWithCurtain(r);
         }}

@@ -10,6 +10,7 @@ interface McqsPageProps {
   initialSearch?: string;
   initialBoard?: string;
   initialGrade?: string;
+  initialSubject?: string;
   onStartQuiz: (config: { board?: string; subject?: string; grade?: string; count: number; title: string }) => void;
 }
 
@@ -47,6 +48,7 @@ export const McqsPage: React.FC<McqsPageProps> = ({
   initialSearch = '',
   initialBoard = '',
   initialGrade = '',
+  initialSubject = '',
   onStartQuiz,
 }) => {
   const { user } = useAuth();
@@ -56,7 +58,7 @@ export const McqsPage: React.FC<McqsPageProps> = ({
   const [search, setSearch] = useState(initialSearch);
   const [boardScope, setBoardScope] = useState(initialBoard);
   const [gradeScope, setGradeScope] = useState(initialGrade);
-  const [subject, setSubject] = useState('');
+  const [subject, setSubject] = useState(initialSubject);
   const [difficulty, setDifficulty] = useState('');
   const [language, setLanguage] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
@@ -75,6 +77,10 @@ export const McqsPage: React.FC<McqsPageProps> = ({
   useEffect(() => {
     setGradeScope(initialGrade);
   }, [initialGrade]);
+
+  useEffect(() => {
+    setSubject(initialSubject);
+  }, [initialSubject]);
 
   const bookmarkedSet = useMemo(() => {
     return new Set(bookmarks.map((b) => b.questionId));
