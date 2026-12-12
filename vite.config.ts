@@ -40,8 +40,13 @@ function escapeXml(value: string): string {
 }
 
 export default defineConfig(() => {
+  const rawBase = process.env.VITE_BASE_PATH || './';
+  const basePath =
+    rawBase === './'
+      ? './'
+      : `/${rawBase.replace(/^\/+|\/+$/g, '')}/`.replace(/^\/\/$/, '/');
   return {
-    base: './',
+    base: basePath,
     plugins: [
       react(),
       tailwindcss(),
@@ -110,9 +115,12 @@ export default defineConfig(() => {
             const ogDescription = item.ogDescription || item.description;
             const imageAlt = item.imageAlt || item.title;
 
-            let pageHtml = baseHtml
+            let pageHtml = baseHtml;
+            if (basePath === './') {
               // Adjust Vite's ./assets/ relative references for nested directory depth
-              .replace(/(["'])\.\/assets\//g, `$1${depthPrefix}assets/`)
+              pageHtml = pageHtml.replace(/(["'])\.\/assets\//g, `$1${depthPrefix}assets/`);
+            }
+            pageHtml = pageHtml
               .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtmlAttr(item.title)}</title>`)
               .replace(
                 /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
@@ -251,6 +259,7 @@ export default defineConfig(() => {
           }
 
           // Generate GitHub Pages 404 fallback that cleanly maps descriptive/alias URLs to SPA safely
+          const configuredBase = basePath.startsWith('/') ? basePath : '';
           const fallback404 = `<!doctype html>
 <html lang="en">
   <head>
@@ -260,14 +269,32 @@ export default defineConfig(() => {
     <script>
       (function () {
         var path = window.location.pathname || '/';
-        var known = ['classes','boards','subjects','competitive-exams','mcqs','quiz','past-papers','study-resources','daily-challenge','leaderboard','blog','about','contact','privacy-policy','terms-of-service','student-code-of-conduct','code-of-conduct','cookies-policy','delete-account'];
-        var parts = path.split('/').filter(Boolean);
-        var idx = -1;
-        for (var i = 0; i < parts.length; i++) {
-          if (known.indexOf(parts[i].toLowerCase()) !== -1) { idx = i; break; }
+        var configuredBase = ${JSON.stringify(configuredBase)};
+        var known = ['classes','boards','subjects','competitive-exams','mcqs','quiz','mock','past-papers','study-resources','daily-challenge','leaderboard','blog','whats-new','about','contact','privacy-policy','terms-of-service','student-code-of-conduct','code-of-conduct','cookies-policy','delete-account','dashboard','profile','manage','login'];
+        var root = '/';
+        var target = '/';
+        if (configuredBase && configuredBase !== '/' && path.toLowerCase().indexOf(configuredBase.toLowerCase().replace(/\\/$/, '')) === 0) {
+          root = configuredBase;
+          var rel = path.slice(configuredBase.replace(/\\/$/, '').length) || '/';
+          var relParts = rel.split('/').filter(Boolean);
+          target = relParts.length ? '/' + relParts.join('/') + '/' : '/';
+        } else {
+          var parts = path.split('/').filter(Boolean);
+          var idx = -1;
+          for (var i = 0; i < parts.length; i++) {
+            if (known.indexOf(parts[i].toLowerCase()) !== -1) { idx = i; break; }
+          }
+          if (idx > 0) {
+            root = '/' + parts.slice(0, idx).join('/') + '/';
+            target = '/' + parts.slice(idx).join('/') + '/';
+          } else if (idx === 0) {
+            root = '/';
+            target = '/' + parts.join('/') + '/';
+          } else if (window.location.hostname.indexOf('github.io') !== -1 && parts.length > 0) {
+            root = '/' + parts[0] + '/';
+            target = '/';
+          }
         }
-        var root = idx > 0 ? '/' + parts.slice(0, idx).join('/') + '/' : '/';
-        var target = idx >= 0 ? '/' + parts.slice(idx).join('/') + '/' : '/';
         target = target
           .replace(/^\\/classes\\/1st-year\\/$/i, '/classes/first-year/')
           .replace(/^\\/classes\\/2nd-year\\/$/i, '/classes/second-year/')
@@ -280,6 +307,7 @@ export default defineConfig(() => {
   <body></body>
 </html>`;
           fs.writeFileSync(path.join(distDir, '404.html'), fallback404, 'utf-8');
+          fs.writeFileSync(path.join(distDir, '.nojekyll'), '', 'utf-8');
 
           // Generate sitemap.xml ONLY for verified, populated routes (excluding utility/account-deletion routes)
           const sitemapEntries = routes
