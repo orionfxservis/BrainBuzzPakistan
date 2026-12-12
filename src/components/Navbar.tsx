@@ -22,6 +22,7 @@ import type { PageRoute } from '../types';
 interface NavbarProps {
   currentRoute: PageRoute;
   onNavigate: (route: PageRoute) => void;
+  variant?: 'full' | 'legal';
 }
 
 interface NavItemDef {
@@ -54,7 +55,11 @@ const EXPLORE_ITEMS: NavItemDef[] = [
 
 const TABLET_OVERFLOW_ITEMS: NavItemDef[] = PRIMARY_ITEMS.filter((i) => !i.tabletVisible);
 
-export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  currentRoute,
+  onNavigate,
+  variant = 'full',
+}) => {
   const { theme, toggleTheme } = useTheme();
   const { lang, toggleLang, t } = useLanguage();
   const { user, profile, isTeacherOrAdmin, logout } = useAuth();
@@ -85,6 +90,58 @@ export const Navbar: React.FC<NavbarProps> = ({ currentRoute, onNavigate }) => {
   };
 
   const isExploreActive = EXPLORE_ITEMS.some((item) => item.route === currentRoute);
+
+  if (variant === 'legal') {
+    return (
+      <header
+        className="sticky top-0 z-40 border-b border-[var(--ln)] backdrop-blur-md"
+        style={{ backgroundColor: 'var(--nav-bg)' }}
+      >
+        <div className="max-w-[1120px] mx-auto px-[18px] h-16 flex items-center justify-between gap-3">
+          <a
+            href={toHref('/')}
+            onClick={(e) => {
+              e.preventDefault();
+              handleNav('home');
+            }}
+            aria-label="BrainBuzzPakistan Home"
+            className="inline-flex items-center gap-2.5 no-underline text-[var(--ink)] font-extrabold text-[18px] whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <span className="bg-white border border-[var(--ln)] rounded-[10px] px-[5px] py-[3px] inline-flex items-center justify-center shrink-0">
+              <img
+                src={assetUrl('assets/aistudio/BrainBuzz_Pakistan__Learn_Smart__Achieve_Higher_74bd94c8.png')}
+                alt="BrainBuzzPakistan"
+                className="h-7 w-auto block object-contain"
+              />
+            </span>
+            <span>BrainBuzzPakistan</span>
+          </a>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+              className="h-9 px-3.5 rounded-full border border-[var(--ln)] bg-[var(--surface)] text-[var(--ink)] text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all hover:border-[var(--co)] hover:-translate-y-0.5 whitespace-nowrap"
+            >
+              {theme === 'dark' ? '☀ Light' : '☾ Dark'}
+            </button>
+            <a
+              href={toHref('/')}
+              onClick={(e) => {
+                e.preventDefault();
+                handleNav('home');
+              }}
+              className="h-9 px-3.5 rounded-full border border-[var(--ln)] bg-[var(--surface)] text-[var(--ink)] text-[13px] font-bold no-underline inline-flex items-center gap-1.5 cursor-pointer transition-all hover:border-[var(--co)] hover:-translate-y-0.5 whitespace-nowrap"
+            >
+              ← Home
+            </a>
+          </div>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <nav

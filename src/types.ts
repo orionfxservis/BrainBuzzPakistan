@@ -42,6 +42,8 @@ export type PageRoute =
   | 'login'
   | 'privacy'
   | 'terms'
+  | 'code-of-conduct'
+  | 'cookies'
   | 'delete-account'
   | 'about'
   | 'contact';

@@ -26,6 +26,9 @@ const KNOWN_FIRST_SEGMENTS = new Set([
   'contact',
   'privacy-policy',
   'terms-of-service',
+  'student-code-of-conduct',
+  'code-of-conduct',
+  'cookies-policy',
   'delete-account',
   'dashboard',
   'profile',
@@ -176,11 +179,23 @@ function buildStructuredData(entry: SeoRouteEntry, canonicalUrl: string): Record
     segments.forEach((seg, idx) => {
       acc += `/${seg}`;
       const matched = getSeoEntryByPath(`${acc}/`);
+      const label =
+        matched?.path === '/terms-of-service/'
+          ? 'Terms of Service'
+          : matched?.path === '/privacy-policy/'
+            ? 'Privacy Policy'
+            : matched?.path === '/student-code-of-conduct/'
+              ? 'Student Code of Conduct'
+              : matched?.path === '/cookies-policy/'
+                ? 'Cookies Policy'
+                : matched
+                ? matched.eyebrow.split('·')[0].trim() || seg
+                : seg;
       itemListElement.push({
         '@type': 'ListItem',
         position: idx + 2,
-        name: matched ? matched.eyebrow.split('·')[0].trim() || seg : seg,
-        item: `${origin}${toHref(`${acc}/`)}`,
+        name: label,
+        item: matched?.canonicalUrl || `${origin}${toHref(`${acc}/`)}`,
       });
     });
     graph.push({
@@ -212,24 +227,29 @@ function buildStructuredData(entry: SeoRouteEntry, canonicalUrl: string): Record
 export function syncDocumentSeo(descriptivePath: string): void {
   if (typeof document === 'undefined') return;
   const entry = getSeoEntryByPath(descriptivePath) || SEO_ENTRIES[0];
-  const canonicalUrl = `${window.location.origin}${toHref(entry.path)}`;
+  const canonicalUrl = entry.canonicalUrl || `${window.location.origin}${toHref(entry.path)}`;
   const ogImageUrl = `${window.location.origin}${assetUrl('assets/og-brainbuzz.jpg')}`;
+  const ogTitle = entry.ogTitle || entry.title;
+  const ogDescription = entry.ogDescription || entry.description;
+  const imageAlt = entry.imageAlt || entry.title;
 
   document.title = entry.title;
   upsertMeta('name', 'description', entry.description);
   upsertMeta('name', 'keywords', entry.keywords);
   upsertMeta('property', 'og:type', 'website');
   upsertMeta('property', 'og:site_name', 'BrainBuzz Pakistan');
-  upsertMeta('property', 'og:title', entry.title);
-  upsertMeta('property', 'og:description', entry.description);
+  upsertMeta('property', 'og:title', ogTitle);
+  upsertMeta('property', 'og:description', ogDescription);
   upsertMeta('property', 'og:url', canonicalUrl);
   upsertMeta('property', 'og:image', ogImageUrl);
   upsertMeta('property', 'og:image:width', '1200');
   upsertMeta('property', 'og:image:height', '630');
+  upsertMeta('property', 'og:image:alt', imageAlt);
   upsertMeta('name', 'twitter:card', 'summary_large_image');
-  upsertMeta('name', 'twitter:title', entry.title);
-  upsertMeta('name', 'twitter:description', entry.description);
+  upsertMeta('name', 'twitter:title', ogTitle);
+  upsertMeta('name', 'twitter:description', ogDescription);
   upsertMeta('name', 'twitter:image', ogImageUrl);
+  upsertMeta('name', 'twitter:image:alt', imageAlt);
   upsertCanonical(canonicalUrl);
 
   let script = document.getElementById('bb-ld-json') as HTMLScriptElement | null;

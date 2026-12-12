@@ -29,6 +29,10 @@ export interface SeoRouteEntry {
   h1: string;
   eyebrow: string;
   intro: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  imageAlt?: string;
+  canonicalUrl?: string;
   syllabusInfo?: SeoSyllabusInfo;
   topics?: string[];
   faqs: SeoFaqItem[];
@@ -40,6 +44,7 @@ const PATH_ALIASES: Record<string, string> = {
   '/classes/1st-year/': '/classes/first-year/',
   '/classes/2nd-year/': '/classes/second-year/',
   '/past-papers/': '/study-resources/past-papers/',
+  '/code-of-conduct/': '/student-code-of-conduct/',
 };
 
 export function normalizeRoutePath(rawPath: string): string {
@@ -76,6 +81,8 @@ const ROUTE_TO_PATH: Partial<Record<PageRoute, string>> = {
   contact: '/contact/',
   privacy: '/privacy-policy/',
   terms: '/terms-of-service/',
+  'code-of-conduct': '/student-code-of-conduct/',
+  cookies: '/cookies-policy/',
   'delete-account': '/delete-account/',
   dashboard: '/dashboard/',
   profile: '/profile/',

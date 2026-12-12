@@ -27,7 +27,7 @@ import { DailyChallengePage } from './pages/DailyChallengePage';
 import { DashboardPage } from './pages/DashboardPage';
 import { HomePage } from './pages/HomePage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
-import { DeleteAccountPage, PrivacyPolicyPage, TermsOfServicePage } from './pages/LegalPages';
+import { CodeOfConductPage, CookiesPolicyPage, DeleteAccountPage, PrivacyPolicyPage, TermsOfServicePage } from './pages/LegalPages';
 import { LoginPage } from './pages/LoginPage';
 import { ManagePage } from './pages/ManagePage';
 import { McqsPage } from './pages/McqsPage';
@@ -78,7 +78,13 @@ function BrainBuzzShell() {
   );
 
   const isMainHomePage = route === 'home' && !isDetailSeoPage;
-  const hideContactAndFooter = route === 'manage' || route === 'privacy';
+  const isLegalDocumentPage =
+    route === 'privacy' ||
+    route === 'terms' ||
+    route === 'code-of-conduct' ||
+    route === 'cookies';
+  const hideContactSection = route === 'manage' || isLegalDocumentPage;
+  const hideFooter = route === 'manage';
 
   const compactFooterPageName = useMemo(() => {
     if (isDetailSeoPage && seoEntry) return seoEntry.h1;
@@ -119,8 +125,14 @@ function BrainBuzzShell() {
         return t('Sign In', 'سائن ان');
       case 'about':
         return t('About Us', 'ہمارا تعارف');
+      case 'privacy':
+        return t('Privacy Policy', 'پرائیویسی پالیسی');
       case 'terms':
         return t('Terms of Service', 'سروس کی شرائط');
+      case 'code-of-conduct':
+        return t('Student Code of Conduct', 'طلباء کا ضابطہ اخلاق');
+      case 'cookies':
+        return t('Cookies Policy', 'کوکیز پالیسی');
       case 'delete-account':
         return t('Delete My Account', 'میرا اکاؤنٹ حذف کریں');
       default:
@@ -266,6 +278,7 @@ function BrainBuzzShell() {
       {curtainActive && <div key={curtainKey} className="cur go" />}
       <Navbar
         currentRoute={route}
+        variant={isLegalDocumentPage ? 'legal' : 'full'}
         onNavigate={(r) => {
           if (r === 'mcqs') {
             setMcqSearch('');
@@ -376,6 +389,12 @@ function BrainBuzzShell() {
             {route === 'about' && <AboutPage onNavigate={(r) => navigateWithCurtain(r)} />}
             {route === 'privacy' && <PrivacyPolicyPage onNavigate={(r) => navigateWithCurtain(r)} />}
             {route === 'terms' && <TermsOfServicePage onNavigate={(r) => navigateWithCurtain(r)} />}
+            {route === 'code-of-conduct' && (
+              <CodeOfConductPage onNavigate={(r) => navigateWithCurtain(r)} />
+            )}
+            {route === 'cookies' && (
+              <CookiesPolicyPage onNavigate={(r) => navigateWithCurtain(r)} />
+            )}
             {route === 'delete-account' && (
               <DeleteAccountPage onNavigate={(r) => navigateWithCurtain(r)} />
             )}
@@ -383,24 +402,22 @@ function BrainBuzzShell() {
         )}
       </main>
 
-      {!hideContactAndFooter && (
-        <>
-          <ContactSection />
+      {!hideContactSection && <ContactSection />}
 
-          <Footer
-            variant={isMainHomePage ? 'full' : 'compact'}
-            pageName={isMainHomePage ? undefined : compactFooterPageName}
-            onNavigate={(r) => {
-              if (r === 'mcqs') {
-                setMcqSearch('');
-                setMcqBoard('');
-                setMcqGrade('');
-                setMcqSubject('');
-              }
-              navigateWithCurtain(r);
-            }}
-          />
-        </>
+      {!hideFooter && (
+        <Footer
+          variant={isMainHomePage ? 'full' : 'compact'}
+          pageName={isMainHomePage ? undefined : compactFooterPageName}
+          onNavigate={(r) => {
+            if (r === 'mcqs') {
+              setMcqSearch('');
+              setMcqBoard('');
+              setMcqGrade('');
+              setMcqSubject('');
+            }
+            navigateWithCurtain(r);
+          }}
+        />
       )}
     </div>
   );

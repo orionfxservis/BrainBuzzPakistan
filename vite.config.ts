@@ -12,7 +12,12 @@ interface SeoManifestItem {
   description: string;
   keywords: string;
   h1: string;
+  eyebrow?: string;
   intro: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  imageAlt?: string;
+  canonicalUrl?: string;
   topics?: string[];
   faqs?: Array<{q: string; a: string}>;
 }
@@ -55,6 +60,11 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          const pagesDir = path.resolve(__dirname, 'pages');
+          const distPages = path.resolve(distDir, 'pages');
+          if (fs.existsSync(distDir) && fs.existsSync(pagesDir)) {
+            fs.cpSync(pagesDir, distPages, {recursive: true, force: true});
+          }
         },
       },
       // Emits dedicated static indexable HTML pages for every descriptive route
@@ -95,7 +105,10 @@ export default defineConfig(() => {
             const targetDir = path.join(distDir, ...segments);
             fs.mkdirSync(targetDir, {recursive: true});
 
-            const fullPageUrl = `${siteOrigin}${item.path}`;
+            const fullPageUrl = item.canonicalUrl || `${siteOrigin}${item.path}`;
+            const ogTitle = item.ogTitle || item.title;
+            const ogDescription = item.ogDescription || item.description;
+            const imageAlt = item.imageAlt || item.title;
 
             let pageHtml = baseHtml
               // Adjust Vite's ./assets/ relative references for nested directory depth
@@ -111,11 +124,11 @@ export default defineConfig(() => {
               )
               .replace(
                 /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
-                `<meta property="og:title" content="${escapeHtmlAttr(item.title)}" />`
+                `<meta property="og:title" content="${escapeHtmlAttr(ogTitle)}" />`
               )
               .replace(
                 /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
-                `<meta property="og:description" content="${escapeHtmlAttr(item.description)}" />`
+                `<meta property="og:description" content="${escapeHtmlAttr(ogDescription)}" />`
               )
               .replace(
                 /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/,
@@ -126,30 +139,76 @@ export default defineConfig(() => {
                 `<meta property="og:image" content="${escapeHtmlAttr(ogImageUrl)}" />`
               )
               .replace(
+                /<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/>/,
+                `<meta property="og:image:alt" content="${escapeHtmlAttr(imageAlt)}" />`
+              )
+              .replace(
                 /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
-                `<meta name="twitter:title" content="${escapeHtmlAttr(item.title)}" />`
+                `<meta name="twitter:title" content="${escapeHtmlAttr(ogTitle)}" />`
               )
               .replace(
                 /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
-                `<meta name="twitter:description" content="${escapeHtmlAttr(item.description)}" />`
+                `<meta name="twitter:description" content="${escapeHtmlAttr(ogDescription)}" />`
               )
               .replace(
                 /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/,
                 `<meta name="twitter:image" content="${escapeHtmlAttr(ogImageUrl)}" />`
               )
               .replace(
+                /<meta\s+name="twitter:image:alt"\s+content="[^"]*"\s*\/>/,
+                `<meta name="twitter:image:alt" content="${escapeHtmlAttr(imageAlt)}" />`
+              )
+              .replace(
                 '</head>',
                 `    <link rel="canonical" href="${escapeHtmlAttr(fullPageUrl)}" />\n  </head>`
               );
+
+            const breadcrumbItems: Array<Record<string, unknown>> = [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Home',
+                item: `${siteOrigin}/`,
+              },
+            ];
+            let accPath = '';
+            segments.forEach((seg, idx) => {
+              accPath += `/${seg}`;
+              const matched = routes.find((r) => r.path === `${accPath}/`);
+              const crumbName =
+                matched?.path === '/terms-of-service/'
+                  ? 'Terms of Service'
+                  : matched?.path === '/privacy-policy/'
+                    ? 'Privacy Policy'
+                    : matched?.path === '/student-code-of-conduct/'
+                      ? 'Student Code of Conduct'
+                      : matched?.path === '/cookies-policy/'
+                        ? 'Cookies Policy'
+                        : matched?.eyebrow
+                        ? matched.eyebrow.split('·')[0].trim() || seg
+                        : seg;
+              breadcrumbItems.push({
+                '@type': 'ListItem',
+                position: idx + 2,
+                name: crumbName,
+                item: matched?.canonicalUrl || `${siteOrigin}${accPath}/`,
+              });
+            });
 
             const jsonLd: Record<string, unknown> = {
               '@context': 'https://schema.org',
               '@graph': [
                 {
                   '@type': 'WebPage',
+                  '@id': fullPageUrl,
                   name: item.title,
                   description: item.description,
                   url: fullPageUrl,
+                  inLanguage: ['en', 'ur'],
+                },
+                {
+                  '@type': 'BreadcrumbList',
+                  itemListElement: breadcrumbItems,
                 },
                 ...(item.faqs && item.faqs.length > 0
                   ? [
@@ -201,7 +260,7 @@ export default defineConfig(() => {
     <script>
       (function () {
         var path = window.location.pathname || '/';
-        var known = ['classes','boards','subjects','competitive-exams','mcqs','quiz','past-papers','study-resources','daily-challenge','leaderboard','blog','about','contact','privacy-policy','terms-of-service','delete-account'];
+        var known = ['classes','boards','subjects','competitive-exams','mcqs','quiz','past-papers','study-resources','daily-challenge','leaderboard','blog','about','contact','privacy-policy','terms-of-service','student-code-of-conduct','code-of-conduct','cookies-policy','delete-account'];
         var parts = path.split('/').filter(Boolean);
         var idx = -1;
         for (var i = 0; i < parts.length; i++) {
@@ -212,7 +271,8 @@ export default defineConfig(() => {
         target = target
           .replace(/^\\/classes\\/1st-year\\/$/i, '/classes/first-year/')
           .replace(/^\\/classes\\/2nd-year\\/$/i, '/classes/second-year/')
-          .replace(/^\\/past-papers\\/$/i, '/study-resources/past-papers/');
+          .replace(/^\\/past-papers\\/$/i, '/study-resources/past-papers/')
+          .replace(/^\\/code-of-conduct\\/$/i, '/student-code-of-conduct/');
         window.location.replace(root + '#' + target);
       })();
     </script>

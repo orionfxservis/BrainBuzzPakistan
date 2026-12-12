@@ -51,6 +51,26 @@ export const Footer: React.FC<FooterProps> = ({
         {t('Terms of Service', 'سروس کی شرائط')}
       </a>
       <a
+        href={toHref(getDescriptivePathForRoute('code-of-conduct'))}
+        onClick={(e) => {
+          e.preventDefault();
+          onNavigate('code-of-conduct');
+        }}
+        className="text-[var(--mut)] hover:text-[var(--ink)] font-semibold no-underline cursor-pointer transition-colors"
+      >
+        {t('Student Code of Conduct', 'طلباء کا ضابطہ اخلاق')}
+      </a>
+      <a
+        href={toHref(getDescriptivePathForRoute('cookies'))}
+        onClick={(e) => {
+          e.preventDefault();
+          onNavigate('cookies');
+        }}
+        className="text-[var(--mut)] hover:text-[var(--ink)] font-semibold no-underline cursor-pointer transition-colors"
+      >
+        {t('Cookies Policy', 'کوکیز پالیسی')}
+      </a>
+      <a
         href={toHref(getDescriptivePathForRoute('delete-account'))}
         onClick={(e) => {
           e.preventDefault();
@@ -59,6 +79,16 @@ export const Footer: React.FC<FooterProps> = ({
         className="text-rose-500 hover:text-rose-400 font-semibold no-underline cursor-pointer transition-colors"
       >
         {t('Delete My Account', 'میرا اکاؤنٹ حذف کریں')}
+      </a>
+      <a
+        href={toHref(getDescriptivePathForRoute('contact'))}
+        onClick={(e) => {
+          e.preventDefault();
+          onNavigate('contact');
+        }}
+        className="text-[var(--mut)] hover:text-[var(--ink)] font-semibold no-underline cursor-pointer transition-colors"
+      >
+        {t('Contact & Support', 'رابطہ اور سپورٹ')}
       </a>
 
       <button
