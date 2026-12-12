@@ -41,31 +41,19 @@ export const Footer: React.FC<FooterProps> = ({
         {t('Privacy Policy', 'پرائیویسی پالیسی')}
       </a>
       <a
-        href={toHref(getDescriptivePathForRoute('terms'))}
-        onClick={(e) => {
-          e.preventDefault();
-          onNavigate('terms');
-        }}
+        href={assetUrl('pages/terms-of-service.html')}
         className="text-[var(--mut)] hover:text-[var(--ink)] font-semibold no-underline cursor-pointer transition-colors"
       >
         {t('Terms of Service', 'سروس کی شرائط')}
       </a>
       <a
-        href={toHref(getDescriptivePathForRoute('code-of-conduct'))}
-        onClick={(e) => {
-          e.preventDefault();
-          onNavigate('code-of-conduct');
-        }}
+        href={assetUrl('pages/student-code-of-conduct.html')}
         className="text-[var(--mut)] hover:text-[var(--ink)] font-semibold no-underline cursor-pointer transition-colors"
       >
         {t('Student Code of Conduct', 'طلباء کا ضابطہ اخلاق')}
       </a>
       <a
-        href={toHref(getDescriptivePathForRoute('cookies'))}
-        onClick={(e) => {
-          e.preventDefault();
-          onNavigate('cookies');
-        }}
+        href={assetUrl('pages/cookies-policy.html')}
         className="text-[var(--mut)] hover:text-[var(--ink)] font-semibold no-underline cursor-pointer transition-colors"
       >
         {t('Cookies Policy', 'کوکیز پالیسی')}
