@@ -40,7 +40,7 @@ function escapeXml(value: string): string {
 }
 
 export default defineConfig(() => {
-  const rawBase = process.env.VITE_BASE_PATH || './';
+  const rawBase = process.env.VITE_BASE_PATH || '/';
   const basePath =
     rawBase === './'
       ? './'
@@ -117,8 +117,10 @@ export default defineConfig(() => {
 
             let pageHtml = baseHtml;
             if (basePath === './') {
-              // Adjust Vite's ./assets/ relative references for nested directory depth
-              pageHtml = pageHtml.replace(/(["'])\.\/assets\//g, `$1${depthPrefix}assets/`);
+              // Adjust Vite's ./ relative references for nested directory depth
+              pageHtml = pageHtml
+                .replace(/(["'])\.\/assets\//g, `$1${depthPrefix}assets/`)
+                .replace(/(["'])\.\/(favicon\.(?:svg|png)|apple-touch-icon\.png)/g, `$1${depthPrefix}$2`);
             }
             pageHtml = pageHtml
               .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtmlAttr(item.title)}</title>`)
@@ -260,11 +262,15 @@ export default defineConfig(() => {
 
           // Generate GitHub Pages 404 fallback that cleanly maps descriptive/alias URLs to SPA safely
           const configuredBase = basePath.startsWith('/') ? basePath : '';
+          const iconPrefix = configuredBase || '/';
           const fallback404 = `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="${escapeHtmlAttr(`${iconPrefix}favicon.svg`)}" />
+    <link rel="icon" type="image/png" sizes="64x64" href="${escapeHtmlAttr(`${iconPrefix}favicon.png`)}" />
+    <link rel="apple-touch-icon" sizes="180x180" href="${escapeHtmlAttr(`${iconPrefix}apple-touch-icon.png`)}" />
     <title>BrainBuzz Pakistan</title>
     <script>
       (function () {

@@ -38,6 +38,11 @@ const KNOWN_FIRST_SEGMENTS = new Set([
 
 function computeAppBasePrefix(): string {
   if (typeof window === 'undefined') return '';
+  const viteBase = (import.meta.env.BASE_URL || '/').trim();
+  if (viteBase.startsWith('/') && viteBase !== '/') {
+    return viteBase.replace(/\/+$/, '');
+  }
+
   const pathname = window.location.pathname || '/';
   const cleaned = pathname.replace(/\/index\.html$/i, '/');
   const segments = cleaned.split('/').filter(Boolean);
@@ -48,8 +53,10 @@ function computeAppBasePrefix(): string {
     }
   }
 
-  if (segments.length === 0) return '';
-  return `/${segments.join('/')}`.replace(/\/+$/, '');
+  if (window.location.hostname.endsWith('.github.io') && segments.length > 0) {
+    return `/${segments[0]}`;
+  }
+  return '';
 }
 
 const APP_BASE_PREFIX = computeAppBasePrefix();
@@ -133,6 +140,21 @@ function upsertCanonical(href: string): void {
   if (!link) {
     link = document.createElement('link');
     link.setAttribute('rel', 'canonical');
+    document.head.appendChild(link);
+  }
+  link.setAttribute('href', href);
+}
+
+function upsertFavicon(rel: string, type: string | null, href: string): void {
+  if (typeof document === 'undefined') return;
+  const selector = type
+    ? `link[rel="${rel}"][type="${type}"]`
+    : `link[rel="${rel}"]`;
+  let link = document.querySelector(selector) as HTMLLinkElement | null;
+  if (!link) {
+    link = document.createElement('link');
+    link.setAttribute('rel', rel);
+    if (type) link.setAttribute('type', type);
     document.head.appendChild(link);
   }
   link.setAttribute('href', href);
@@ -251,6 +273,9 @@ export function syncDocumentSeo(descriptivePath: string): void {
   upsertMeta('name', 'twitter:image', ogImageUrl);
   upsertMeta('name', 'twitter:image:alt', imageAlt);
   upsertCanonical(canonicalUrl);
+  upsertFavicon('icon', 'image/svg+xml', assetUrl('favicon.svg'));
+  upsertFavicon('icon', 'image/png', assetUrl('favicon.png'));
+  upsertFavicon('apple-touch-icon', null, assetUrl('apple-touch-icon.png'));
 
   let script = document.getElementById('bb-ld-json') as HTMLScriptElement | null;
   if (!script) {
