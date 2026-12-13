@@ -16,16 +16,19 @@ import { ALL_GRADES, BOARDS, CHAPTERS_BY_SUBJECT, SUBJECTS, getGradesForBoard } 
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { exportAttemptReportPdf } from '../lib/pdfExport';
-import type {
-  BlogCategory,
-  Difficulty,
-  PaperType,
-  QuestionLanguage,
-  QuizAttempt,
-  QuizAttemptItem,
-  ResourceType,
-  TeacherAccount,
-  UserRole,
+import {
+  ALL_TEACHER_SECTIONS,
+  TEACHER_SECTION_OPTIONS,
+  type BlogCategory,
+  type Difficulty,
+  type PaperType,
+  type QuestionLanguage,
+  type QuizAttempt,
+  type QuizAttemptItem,
+  type ResourceType,
+  type TeacherAccount,
+  type TeacherSection,
+  type UserRole,
 } from '../types';
 
 type ManageTab = 'questions' | 'papers' | 'resources' | 'blog' | 'grading' | 'teachers' | 'inbox';
@@ -76,12 +79,68 @@ export const ManagePage: React.FC = () => {
 
   const [tab, setTab] = useState<ManageTab>('questions');
 
-  // Available standards for the current user (Admin = all, Teacher = assigned standards)
+  // Available standards, boards, and studio sections for the current user
   const permittedGrades = useMemo(() => {
     if (isAdmin) return ALL_GRADES;
     const assigned = profile?.allowedStandards || [];
     return assigned.length > 0 ? assigned : [];
   }, [isAdmin, profile]);
+
+  const permittedBoards = useMemo(() => {
+    if (isAdmin) return BOARDS.map((b) => b.name);
+    const assigned = profile?.allowedBoards;
+    if (!assigned || assigned.length === 0 || assigned.includes('All Boards')) {
+      return BOARDS.map((b) => b.name);
+    }
+    return BOARDS.map((b) => b.name).filter((name) => assigned.includes(name));
+  }, [isAdmin, profile]);
+
+  const permittedSections = useMemo<TeacherSection[]>(() => {
+    if (isAdmin) return ALL_TEACHER_SECTIONS;
+    if (profile?.allowedSections === undefined) return ALL_TEACHER_SECTIONS;
+    return profile.allowedSections;
+  }, [isAdmin, profile]);
+
+  const visibleTabs = useMemo<Array<[ManageTab, string]>>(() => {
+    const base: Array<[ManageTab, string]> = [];
+    if (isAdmin || permittedSections.includes('questions')) {
+      base.push(['questions', 'Question Bank']);
+    }
+    if (isAdmin || permittedSections.includes('papers')) {
+      base.push(['papers', 'Class Papers']);
+    }
+    if (isAdmin || permittedSections.includes('resources')) {
+      base.push(['resources', `Study Resources (${studyResources.length})`]);
+    }
+    if (isAdmin || permittedSections.includes('blog')) {
+      base.push(['blog', `Blog (${blogPosts.length})`]);
+    }
+    if (isAdmin || permittedSections.includes('grading')) {
+      base.push(['grading', `Mark Answers (${attempts.length})`]);
+    }
+    if (isAdmin) {
+      base.push(['teachers', `Teachers & Standards (${teacherAccounts.length})`]);
+      base.push([
+        'inbox',
+        `Contact Inbox (${contactMessages.filter((m) => m.status === 'new').length})`,
+      ]);
+    }
+    return base;
+  }, [
+    isAdmin,
+    permittedSections,
+    studyResources.length,
+    blogPosts.length,
+    attempts.length,
+    teacherAccounts.length,
+    contactMessages,
+  ]);
+
+  useEffect(() => {
+    if (visibleTabs.length > 0 && !visibleTabs.some(([k]) => k === tab)) {
+      setTab(visibleTabs[0][0]);
+    }
+  }, [visibleTabs, tab]);
 
   // Question form state
   const [qBoard, setQBoard] = useState('Federal Board');
@@ -169,6 +228,7 @@ export const ManagePage: React.FC = () => {
   const [tEmail, setTEmail] = useState('');
   const [tStandards, setTStandards] = useState<string[]>(['Grade 9', 'Grade 10']);
   const [tBoards, setTBoards] = useState<string[]>(['Federal Board', 'Sindh Board', 'Punjab Board']);
+  const [tSections, setTSections] = useState<TeacherSection[]>([...ALL_TEACHER_SECTIONS]);
   const [tMsg, setTMsg] = useState('');
   const [tError, setTError] = useState('');
   const [tSaving, setTSaving] = useState(false);
@@ -176,6 +236,9 @@ export const ManagePage: React.FC = () => {
   // Admin: Edit existing teacher standards modal/inline state
   const [editingTeacher, setEditingTeacher] = useState<TeacherAccount | null>(null);
   const [editStandards, setEditStandards] = useState<string[]>([]);
+  const [editTeacherSections, setEditTeacherSections] = useState<TeacherSection[]>([
+    ...ALL_TEACHER_SECTIONS,
+  ]);
 
   if (!isTeacherOrAdmin) {
     return (
@@ -464,9 +527,10 @@ export const ManagePage: React.FC = () => {
         displayName: tName,
         allowedStandards: tStandards,
         allowedBoards: tBoards,
+        allowedSections: tSections,
       });
       setTMsg(
-        `✓ Teacher account created for ${tEmail.trim().toLowerCase()} with access to ${tStandards.join(', ')}. They can now sign in with Google and enter questions for those standards.`
+        `✓ Teacher account created for ${tEmail.trim().toLowerCase()} with access to ${tStandards.join(', ')}. They can now sign in and manage their assigned sections.`
       );
       setTName('');
       setTEmail('');
@@ -484,10 +548,11 @@ export const ManagePage: React.FC = () => {
       displayName: editingTeacher.displayName,
       allowedStandards: editStandards,
       allowedBoards: editingTeacher.allowedBoards,
+      allowedSections: editTeacherSections,
       active: editingTeacher.active,
     });
     setEditingTeacher(null);
-    setTMsg(`✓ Updated assigned standards for ${editingTeacher.displayName}.`);
+    setTMsg(`✓ Updated assigned standards & sections for ${editingTeacher.displayName}.`);
   };
 
   const handleRoleChange = async (uid: string, role: UserRole) => {
@@ -511,21 +576,7 @@ export const ManagePage: React.FC = () => {
 
         {/* Segmented Tabs */}
         <div className="inline-flex flex-wrap gap-1 p-1.5 rounded-full" style={{ background: 'var(--track)' }}>
-          {(
-            [
-              ['questions', 'Question Bank'],
-              ['papers', 'Class Papers'],
-              ['resources', `Study Resources (${studyResources.length})`],
-              ['blog', `Blog (${blogPosts.length})`],
-              ['grading', `Mark Answers (${attempts.length})`],
-              ...(isAdmin
-                ? [
-                    ['teachers', `Teachers & Standards (${teacherAccounts.length})`],
-                    ['inbox', `Contact Inbox (${contactMessages.filter((m) => m.status === 'new').length})`],
-                  ]
-                : []),
-            ] as Array<[ManageTab, string]>
-          ).map(([key, label]) => (
+          {visibleTabs.map(([key, label]) => (
             <button
               key={key}
               type="button"
@@ -541,6 +592,15 @@ export const ManagePage: React.FC = () => {
           ))}
         </div>
       </div>
+
+      {!isAdmin && visibleTabs.length === 0 && (
+        <div className="bb-panel a text-center space-y-2 py-8">
+          <h2 className="text-xl font-extrabold m-0">No Studio Sections Assigned Yet</h2>
+          <p className="text-sm text-[var(--mut)] m-0">
+            Ask an administrator to assign your permitted sections in Profile &amp; Language → Manage Users.
+          </p>
+        </div>
+      )}
 
       {/* TAB 1: QUESTION BANK (5 CHECKBOX ANSWER OPTIONS + ENABLE MARKING) */}
       {tab === 'questions' && (
@@ -580,7 +640,7 @@ export const ManagePage: React.FC = () => {
                   }}
                   className="bb-input text-sm"
                 >
-                  {BOARDS.map((b) => (
+                  {BOARDS.filter((b) => permittedBoards.includes(b.name)).map((b) => (
                     <option key={b.name} value={b.name}>
                       {b.name}
                     </option>
@@ -1259,6 +1319,29 @@ export const ManagePage: React.FC = () => {
                 </div>
               </div>
 
+              <div>
+                <label className="block text-xs font-bold mb-1.5">Allowed Studio Sections ({tSections.length}/5)</label>
+                <div className="flex flex-wrap gap-2">
+                  {TEACHER_SECTION_OPTIONS.map((sec) => {
+                    const checked = tSections.includes(sec.id);
+                    return (
+                      <label
+                        key={sec.id}
+                        className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] cursor-pointer"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleStandardSelection(sec.id, tSections, (next) => setTSections(next as TeacherSection[]))}
+                          className="w-3.5 h-3.5 accent-[var(--co)]"
+                        />
+                        <span>{sec.label}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
               {tError && <p className="text-xs font-bold text-rose-500">{tError}</p>}
               {tMsg && <p className="text-xs font-bold text-emerald-500">{tMsg}</p>}
 
@@ -1293,10 +1376,13 @@ export const ManagePage: React.FC = () => {
                             onClick={() => {
                               setEditingTeacher(t);
                               setEditStandards([...t.allowedStandards]);
+                              setEditTeacherSections(
+                                t.allowedSections?.length ? [...t.allowedSections] : [...ALL_TEACHER_SECTIONS]
+                              );
                             }}
                             className="bb-btn gh sm text-xs py-1 px-3"
                           >
-                            Edit Standards
+                            Edit Rights
                           </button>
                           <button
                             type="button"
@@ -1310,6 +1396,7 @@ export const ManagePage: React.FC = () => {
                       </div>
                       <div className="text-xs text-[var(--te)] font-semibold">
                         Standards: {t.allowedStandards.join(', ')}
+                        {t.allowedSections?.length ? ` · Sections: ${t.allowedSections.join(', ')}` : ''}
                       </div>
                     </div>
                   ))}
@@ -1319,7 +1406,24 @@ export const ManagePage: React.FC = () => {
               {editingTeacher && (
                 <div className="p-4 rounded-2xl border border-[var(--co)] bg-[var(--surface)] space-y-3">
                   <div className="font-bold text-sm">
-                    Edit Standards for {editingTeacher.displayName}
+                    Edit Rights &amp; Standards for {editingTeacher.displayName}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {TEACHER_SECTION_OPTIONS.map((sec) => (
+                      <label key={sec.id} className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={editTeacherSections.includes(sec.id)}
+                          onChange={() =>
+                            toggleStandardSelection(sec.id, editTeacherSections, (next) =>
+                              setEditTeacherSections(next as TeacherSection[])
+                            )
+                          }
+                          className="w-3.5 h-3.5 accent-[var(--te)]"
+                        />
+                        <span>{sec.label}</span>
+                      </label>
+                    ))}
                   </div>
                   <div className="grid grid-cols-2 gap-2 max-h-[160px] overflow-y-auto">
                     {ALL_GRADES.map((std) => (
@@ -1336,7 +1440,7 @@ export const ManagePage: React.FC = () => {
                   </div>
                   <div className="flex gap-2">
                     <button type="button" onClick={handleSaveEditedTeacher} className="bb-btn sm">
-                      Save Standards
+                      Save Rights
                     </button>
                     <button type="button" onClick={() => setEditingTeacher(null)} className="bb-btn gh sm">
                       Cancel
@@ -1373,6 +1477,7 @@ export const ManagePage: React.FC = () => {
                     >
                       <option value="student">Student</option>
                       <option value="teacher">Teacher</option>
+                      <option value="parent">Parent</option>
                       <option value="admin">Admin</option>
                     </select>
                   </div>

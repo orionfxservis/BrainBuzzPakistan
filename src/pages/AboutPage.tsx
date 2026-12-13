@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Award,
   BarChart3,
@@ -13,7 +13,6 @@ import { MetricStrip, PageBanner } from '../components/ui/PlatformUI';
 import { useData } from '../context/DataContext';
 import { useLanguage } from '../context/LanguageContext';
 import { BOARDS, SUBJECTS } from '../data/syllabusData';
-import { assetUrl } from '../lib/router';
 import type { PageRoute } from '../types';
 
 interface AboutPageProps {
@@ -23,7 +22,6 @@ interface AboutPageProps {
 export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
   const { questions, papers, studyResources } = useData();
   const { t } = useLanguage();
-  const [archImageFailed, setArchImageFailed] = useState(false);
 
   return (
     <section className="w-full px-4 sm:px-6 lg:px-10 py-9 space-y-8 text-start">
@@ -125,60 +123,6 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
           },
         ]}
       />
-
-      {/* Technology Architecture Section with Confirmed Diagram */}
-      <div className="bb-panel a space-y-5">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--te)]">
-              {t('System Design & Cloud Security', 'سسٹم ڈیزائن اور کلاؤڈ سیکیورٹی')}
-            </div>
-            <h2 className="text-2xl font-extrabold m-0 mt-1">
-              {t('Technology Architecture', 'ٹیکنالوجی آرکیٹیکچر')}
-            </h2>
-            <p className="text-sm text-[var(--mut)] mt-1 mb-0 max-w-3xl">
-              {t(
-                'BrainBuzzPakistan runs on Google Firebase (Authentication, Cloud Firestore, Firebase Storage, and strict server-enforced Security Rules) separating the Student Portal from role-verified Teacher & Admin management.',
-                'BrainBuzzPakistan گوگل فائربیس (Authentication، Cloud Firestore، Storage اور سخت سیکیورٹی رولز) پر کام کرتا ہے جو اسٹوڈنٹ پورٹل اور ایڈمن/ٹیچر کنسول کو مکمل طور پر محفوظ رکھتا ہے۔'
-              )}
-            </p>
-          </div>
-          <button type="button" onClick={() => onNavigate('privacy')} className="bb-btn gh sm shrink-0">
-            {t('Privacy & Data Protection', 'پرائیویسی اور ڈیٹا تحفظ')}
-          </button>
-        </div>
-
-        <div className="p-4 sm:p-6 rounded-2xl border border-[var(--ln)] bg-white">
-          {!archImageFailed ? (
-            <img
-              src={assetUrl('assets/aistudio/76_a51720d5.png')}
-              alt="BrainBuzzPakistan Technology Architecture diagram showing BrainBuzz Website, Firebase Services (Authentication, Firestore, Storage, Security Rules), Student Portal, and Admin Console"
-              referrerPolicy="no-referrer"
-              onError={() => setArchImageFailed(true)}
-              className="w-full max-w-5xl mx-auto block h-auto rounded-xl"
-            />
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-slate-900">
-              <div className="md:col-span-2 p-4 rounded-xl bg-sky-50 border border-sky-200 text-center">
-                <div className="font-extrabold">BrainBuzzPakistan Website</div>
-                <div className="text-xs text-slate-600">HTML · CSS · TypeScript · Responsive Bilingual UI</div>
-              </div>
-              <div className="md:col-span-2 p-4 rounded-xl bg-sky-50 border border-sky-200 text-center">
-                <div className="font-extrabold">Firebase Services</div>
-                <div className="text-xs text-slate-600">Authentication · Cloud Firestore · Storage · Security Rules</div>
-              </div>
-              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
-                <div className="font-extrabold">Student Portal</div>
-                <div className="text-xs text-slate-600">Classes, MCQs, Tests, Daily Challenge &amp; Leaderboard</div>
-              </div>
-              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
-                <div className="font-extrabold">Admin Console</div>
-                <div className="text-xs text-slate-600">Role-Verified Content, Grading &amp; User Management</div>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
 
       {/* What We Offer */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

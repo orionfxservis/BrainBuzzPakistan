@@ -10,7 +10,7 @@ interface DashboardPageProps {
 }
 
 export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
-  const { user, profile } = useAuth();
+  const { user, profile, accountStatus, isAccountApproved, logout } = useAuth();
   const { attempts, notifications, bookmarks, leaderboard, questions, toggleBookmark, sendParentNotification } = useData();
   const [selectedAttempt, setSelectedAttempt] = useState<QuizAttempt | null>(null);
   const [alertFeedback, setAlertFeedback] = useState<Record<string, string>>({});
@@ -79,12 +79,39 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
       <section className="w-full px-4 sm:px-6 lg:px-10 py-12">
         <div className="bb-panel a max-w-lg mx-auto text-center space-y-4">
           <div className="text-4xl">📊</div>
-          <h1 className="text-2xl font-extrabold">Sign In for Your Student Dashboard</h1>
+          <h1 className="text-2xl font-extrabold">Sign In for Your Dashboard</h1>
           <p className="text-sm text-[var(--mut)]">
             Track your automated scores, subject mastery analytics, teacher remarks, PDF reports, and parent alerts.
           </p>
           <button type="button" onClick={() => onNavigate('login')} className="bb-btn">
-            Sign In with Google →
+            Sign In / Sign Up →
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  if (!isAccountApproved) {
+    return (
+      <section className="w-full px-4 sm:px-6 lg:px-10 py-12">
+        <div className="bb-panel a max-w-lg mx-auto text-center space-y-4">
+          <h1 className="text-2xl font-extrabold">
+            {accountStatus === 'hold' ? 'Account Currently On Hold' : 'Pending Administrator Approval'}
+          </h1>
+          <p className="text-sm text-[var(--mut)]">
+            {accountStatus === 'hold'
+              ? 'Your access has been placed on hold by an administrator. Contact support or your administrator.'
+              : 'Your account is verified and awaiting administrator approval in Manage Users.'}
+          </p>
+          <button
+            type="button"
+            onClick={async () => {
+              await logout();
+              onNavigate('home');
+            }}
+            className="bb-btn gh sm"
+          >
+            Sign Out
           </button>
         </div>
       </section>

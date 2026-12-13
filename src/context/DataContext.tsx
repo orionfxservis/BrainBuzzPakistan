@@ -22,27 +22,30 @@ import {
   SEED_QUESTIONS,
   SEED_STUDY_RESOURCES,
 } from '../data/syllabusData';
-import type {
-  BlogCategory,
-  BlogPost,
-  Bookmark,
-  ClassPaper,
-  ContactMessage,
-  Difficulty,
-  LeaderboardEntry,
-  McqOption,
-  PaperSection,
-  PaperType,
-  ParentNotification,
-  Question,
-  QuestionLanguage,
-  QuizAttempt,
-  QuizAttemptItem,
-  ResourceType,
-  StudyResource,
-  TeacherAccount,
-  UserProfile,
-  UserRole,
+import {
+  ALL_TEACHER_SECTIONS,
+  type AccountStatus,
+  type BlogCategory,
+  type BlogPost,
+  type Bookmark,
+  type ClassPaper,
+  type ContactMessage,
+  type Difficulty,
+  type LeaderboardEntry,
+  type McqOption,
+  type PaperSection,
+  type PaperType,
+  type ParentNotification,
+  type Question,
+  type QuestionLanguage,
+  type QuizAttempt,
+  type QuizAttemptItem,
+  type ResourceType,
+  type StudyResource,
+  type TeacherAccount,
+  type TeacherSection,
+  type UserProfile,
+  type UserRole,
 } from '../types';
 import { useAuth } from './AuthContext';
 
@@ -155,17 +158,28 @@ interface DataContextValue {
     customFeedback?: string;
   }) => Promise<{ deliveryStatus: string; message: string }>;
   updateUserRole: (uid: string, role: UserRole, allowedStandards?: string[]) => Promise<void>;
+  updateUserManagement: (input: {
+    uid: string;
+    role: UserRole;
+    status: AccountStatus;
+    allowedStandards?: string[];
+    allowedBoards?: string[];
+    allowedSections?: TeacherSection[];
+  }) => Promise<void>;
+  deleteManagedUser: (targetUser: UserProfile) => Promise<void>;
   createTeacherAccount: (input: {
     email: string;
     displayName: string;
     allowedStandards: string[];
     allowedBoards: string[];
+    allowedSections?: TeacherSection[];
   }) => Promise<void>;
   updateTeacherAccount: (input: {
     email: string;
     displayName: string;
     allowedStandards: string[];
     allowedBoards: string[];
+    allowedSections?: TeacherSection[];
     active: boolean;
   }) => Promise<void>;
   deleteTeacherAccount: (email: string) => Promise<void>;
@@ -203,6 +217,8 @@ const DataContext = createContext<DataContextValue>({
   gradeAttempt: async () => ({}),
   sendParentNotification: async () => ({ deliveryStatus: 'logged_no_smtp', message: '' }),
   updateUserRole: async () => {},
+  updateUserManagement: async () => {},
+  deleteManagedUser: async () => {},
   createTeacherAccount: async () => {},
   updateTeacherAccount: async () => {},
   deleteTeacherAccount: async () => {},
@@ -259,7 +275,7 @@ function computeBadges(entry: {
 }
 
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, profile, authReady, isAdmin, isTeacherOrAdmin } = useAuth();
+  const { user, profile, authReady, isAccountApproved, isAdmin, isTeacherOrAdmin } = useAuth();
   const [liveQuestions, setLiveQuestions] = useState<Question[]>([]);
   const [livePapers, setLivePapers] = useState<ClassPaper[]>([]);
   const [liveStudyResources, setLiveStudyResources] = useState<StudyResource[]>([]);
@@ -343,8 +359,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         handleFirestoreError(err, OperationType.LIST, 'leaderboard');
       }
 
-      // 6. Authenticated collections
-      if (user) {
+      // 6. Authenticated collections (only when verified & approved)
+      if (user && user.emailVerified && profile && isAccountApproved) {
         try {
           const aQuery = isTeacherOrAdmin
             ? query(collection(db, 'quiz_attempts'), limit(100))
@@ -369,17 +385,13 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
           handleFirestoreError(err, OperationType.LIST, 'notifications');
         }
 
-        if (profile) {
-          try {
-            const bmSnap = await getDocs(query(collection(db, 'users', user.uid, 'bookmarks'), limit(120)));
-            const bmRows = bmSnap.docs.map((d) => ({ ...(d.data() as Omit<Bookmark, 'id'>), id: d.id }));
-            bmRows.sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
-            setBookmarks(bmRows);
-          } catch (err) {
-            handleFirestoreError(err, OperationType.LIST, `users/${user.uid}/bookmarks`);
-          }
-        } else {
-          setBookmarks([]);
+        try {
+          const bmSnap = await getDocs(query(collection(db, 'users', user.uid, 'bookmarks'), limit(120)));
+          const bmRows = bmSnap.docs.map((d) => ({ ...(d.data() as Omit<Bookmark, 'id'>), id: d.id }));
+          bmRows.sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+          setBookmarks(bmRows);
+        } catch (err) {
+          handleFirestoreError(err, OperationType.LIST, `users/${user.uid}/bookmarks`);
         }
 
         if (isAdmin) {
@@ -423,7 +435,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } finally {
       setLoadingData(false);
     }
-  }, [user, profile, isAdmin, isTeacherOrAdmin]);
+  }, [user, profile, isAccountApproved, isAdmin, isTeacherOrAdmin]);
 
   useEffect(() => {
     if (!authReady) return;
@@ -1007,11 +1019,152 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const updateUserManagement = async (input: {
+    uid: string;
+    role: UserRole;
+    status: AccountStatus;
+    allowedStandards?: string[];
+    allowedBoards?: string[];
+    allowedSections?: TeacherSection[];
+  }) => {
+    if (!user || !isAdmin) throw new Error('Administrator privileges required.');
+    const path = `users/${input.uid}`;
+    const targetUser = allUsers.find((u) => u.uid === input.uid);
+
+    const nextStandards =
+      input.role === 'teacher'
+        ? (input.allowedStandards?.length ? input.allowedStandards : ['Grade 9', 'Grade 10']).slice(0, 20)
+        : (input.allowedStandards || []).slice(0, 20);
+    const nextBoards =
+      input.role === 'teacher'
+        ? (input.allowedBoards?.length ? input.allowedBoards : ['All Boards']).slice(0, 10)
+        : (input.allowedBoards || []).slice(0, 10);
+    const nextSections =
+      input.role === 'teacher'
+        ? (input.allowedSections?.length ? input.allowedSections : ALL_TEACHER_SECTIONS).slice(0, 5)
+        : (input.allowedSections || []).slice(0, 5);
+
+    const updates: Record<string, unknown> = {
+      role: input.role,
+      status: input.status,
+      allowedStandards: nextStandards,
+      allowedBoards: nextBoards,
+      allowedSections: nextSections,
+      updatedAt: serverTimestamp(),
+    };
+
+    try {
+      await updateDoc(doc(db, 'users', input.uid), updates);
+
+      // Keep teacher_accounts synchronized when promoting/updating/holding a teacher
+      if (targetUser?.email) {
+        const normalizedEmail = targetUser.email.trim().toLowerCase().slice(0, 254);
+        const tRef = doc(db, 'teacher_accounts', normalizedEmail);
+        const existingTeacher = teacherAccounts.find((t) => t.email.toLowerCase() === normalizedEmail);
+        if (input.role === 'teacher') {
+          if (existingTeacher) {
+            await updateDoc(tRef, {
+              displayName: targetUser.displayName.slice(0, 120),
+              allowedStandards: nextStandards,
+              allowedBoards: nextBoards,
+              allowedSections: nextSections,
+              active: input.status === 'approved',
+              updatedAt: serverTimestamp(),
+            });
+          } else {
+            await setDoc(tRef, {
+              email: normalizedEmail,
+              displayName: targetUser.displayName.slice(0, 120) || 'Teacher',
+              allowedStandards: nextStandards,
+              allowedBoards: nextBoards,
+              allowedSections: nextSections,
+              active: input.status === 'approved',
+              createdBy: user.uid,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp(),
+            });
+          }
+        } else if (existingTeacher) {
+          await updateDoc(tRef, {
+            active: false,
+            updatedAt: serverTimestamp(),
+          });
+        }
+      }
+
+      setAllUsers((prev) =>
+        prev.map((u) =>
+          u.uid === input.uid
+            ? {
+                ...u,
+                role: input.role,
+                status: input.status,
+                allowedStandards: nextStandards,
+                allowedBoards: nextBoards,
+                allowedSections: nextSections,
+              }
+            : u
+        )
+      );
+      await refreshData();
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, path);
+    }
+  };
+
+  const deleteManagedUser = async (targetUser: UserProfile) => {
+    if (!user || !isAdmin) throw new Error('Administrator privileges required.');
+    if (targetUser.uid === user.uid) {
+      throw new Error('You cannot delete your own active administrator account here.');
+    }
+
+    try {
+      const bmSnap = await getDocs(collection(db, 'users', targetUser.uid, 'bookmarks'));
+      await Promise.all(bmSnap.docs.map((d) => deleteDoc(d.ref)));
+    } catch {
+      // Ignore if bookmarks subcollection does not exist
+    }
+
+    try {
+      const attSnap = await getDocs(
+        query(collection(db, 'quiz_attempts'), where('studentId', '==', targetUser.uid), limit(100))
+      );
+      await Promise.all(attSnap.docs.map((d) => deleteDoc(d.ref)));
+    } catch {
+      // Ignore if attempts do not exist
+    }
+
+    try {
+      await deleteDoc(doc(db, 'leaderboard', targetUser.uid));
+    } catch {
+      // Ignore if leaderboard doc does not exist
+    }
+
+    if (targetUser.email) {
+      try {
+        await deleteDoc(doc(db, 'teacher_accounts', targetUser.email.trim().toLowerCase()));
+      } catch {
+        // Ignore if teacher invite does not exist
+      }
+    }
+
+    try {
+      await deleteDoc(doc(db, 'users', targetUser.uid));
+      setAllUsers((prev) => prev.filter((u) => u.uid !== targetUser.uid));
+      setTeacherAccounts((prev) =>
+        prev.filter((t) => t.email.toLowerCase() !== (targetUser.email || '').trim().toLowerCase())
+      );
+    } catch (err) {
+      handleFirestoreError(err, OperationType.DELETE, `users/${targetUser.uid}`);
+    }
+  };
+
   const createTeacherAccount = async (input: {
     email: string;
     displayName: string;
     allowedStandards: string[];
     allowedBoards: string[];
+    allowedSections?: TeacherSection[];
   }) => {
     if (!user) throw new Error('Admin sign in required.');
     const normalizedEmail = input.email.trim().toLowerCase().slice(0, 254);
@@ -1022,11 +1175,16 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       throw new Error('Assign at least one Standard / Grade for this teacher.');
     }
 
+    const sections = (
+      input.allowedSections?.length ? input.allowedSections : ALL_TEACHER_SECTIONS
+    ).slice(0, 5);
+
     const payload = {
       email: normalizedEmail,
       displayName: input.displayName.trim().slice(0, 120) || 'Teacher',
       allowedStandards: input.allowedStandards.slice(0, 20),
       allowedBoards: (input.allowedBoards.length ? input.allowedBoards : ['All Boards']).slice(0, 10),
+      allowedSections: sections,
       active: true,
       createdBy: user.uid,
       createdAt: serverTimestamp(),
@@ -1039,7 +1197,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (matchingUser && matchingUser.role !== 'admin') {
         await updateDoc(doc(db, 'users', matchingUser.uid), {
           role: 'teacher',
+          status: 'approved',
           allowedStandards: payload.allowedStandards,
+          allowedBoards: payload.allowedBoards,
+          allowedSections: payload.allowedSections,
           updatedAt: serverTimestamp(),
         });
       }
@@ -1054,15 +1215,20 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     displayName: string;
     allowedStandards: string[];
     allowedBoards: string[];
+    allowedSections?: TeacherSection[];
     active: boolean;
   }) => {
     const normalizedEmail = input.email.trim().toLowerCase();
     const path = `teacher_accounts/${normalizedEmail}`;
+    const sections = (
+      input.allowedSections?.length ? input.allowedSections : ALL_TEACHER_SECTIONS
+    ).slice(0, 5);
     try {
       await updateDoc(doc(db, 'teacher_accounts', normalizedEmail), {
         displayName: input.displayName.trim().slice(0, 120),
         allowedStandards: input.allowedStandards.slice(0, 20),
         allowedBoards: input.allowedBoards.slice(0, 10),
+        allowedSections: sections,
         active: Boolean(input.active),
         updatedAt: serverTimestamp(),
       });
@@ -1070,7 +1236,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (matchingUser && matchingUser.role !== 'admin') {
         await updateDoc(doc(db, 'users', matchingUser.uid), {
           role: input.active ? 'teacher' : 'student',
+          status: input.active ? 'approved' : (matchingUser.status || 'approved'),
           allowedStandards: input.allowedStandards.slice(0, 20),
+          allowedBoards: input.allowedBoards.slice(0, 10),
+          allowedSections: sections,
           updatedAt: serverTimestamp(),
         });
       }
@@ -1124,6 +1293,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         gradeAttempt,
         sendParentNotification,
         updateUserRole,
+        updateUserManagement,
+        deleteManagedUser,
         createTeacherAccount,
         updateTeacherAccount,
         deleteTeacherAccount,

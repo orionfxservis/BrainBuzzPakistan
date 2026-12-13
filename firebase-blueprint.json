@@ -23,7 +23,17 @@
         },
         "role": {
           "type": "string",
-          "enum": ["student", "teacher", "admin"],
+          "enum": ["student", "teacher", "parent", "admin"],
+          "maxLength": 20
+        },
+        "requestedRole": {
+          "type": "string",
+          "enum": ["student", "teacher", "parent", "admin"],
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "hold"],
           "maxLength": 20
         },
         "board": {
@@ -58,6 +68,14 @@
           "type": "array",
           "description": "Bounded list of up to 20 grade/standard strings assigned to a teacher."
         },
+        "allowedBoards": {
+          "type": "array",
+          "description": "Bounded list of up to 10 board names assigned to a teacher."
+        },
+        "allowedSections": {
+          "type": "array",
+          "description": "Bounded list of up to 5 studio section IDs assigned to a teacher."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -71,7 +89,7 @@
     },
     "TeacherAccount": {
       "title": "TeacherAccount",
-      "description": "Admin-managed teacher invitation/account record defining allowed teaching standards and boards.",
+      "description": "Admin-managed teacher invitation/account record defining allowed teaching standards, boards, and studio sections.",
       "type": "object",
       "properties": {
         "email": {
@@ -91,6 +109,10 @@
         "allowedBoards": {
           "type": "array",
           "description": "Bounded list of assigned boards."
+        },
+        "allowedSections": {
+          "type": "array",
+          "description": "Bounded list of assigned studio sections."
         },
         "active": {
           "type": "boolean"

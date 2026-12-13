@@ -17,14 +17,17 @@ interface FirebaseConfigFile {
 }
 
 function loadFirebaseApiKey(): string {
+  if (process.env.FIREBASE_WEB_API_KEY) {
+    return process.env.FIREBASE_WEB_API_KEY;
+  }
   try {
     const configPath = path.resolve(__dirname, 'firebase-applet-config.json');
     if (fs.existsSync(configPath)) {
       const parsed = JSON.parse(fs.readFileSync(configPath, 'utf-8')) as FirebaseConfigFile;
-      return parsed.apiKey || '';
+      if (parsed.apiKey) return parsed.apiKey;
     }
   } catch (err) {
-    console.error('Failed to read firebase-applet-config.json:', err);
+    console.warn('Unable to read firebase-applet-config.json:', err);
   }
   return '';
 }

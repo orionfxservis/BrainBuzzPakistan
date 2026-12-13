@@ -1,4 +1,48 @@
-export type UserRole = 'student' | 'teacher' | 'admin';
+export type UserRole = 'student' | 'teacher' | 'parent' | 'admin';
+
+export type AccountStatus = 'pending' | 'approved' | 'hold';
+
+export type TeacherSection = 'questions' | 'papers' | 'resources' | 'blog' | 'grading';
+
+export const TEACHER_SECTION_OPTIONS: Array<{
+  id: TeacherSection;
+  label: string;
+  description: string;
+}> = [
+  {
+    id: 'questions',
+    label: 'Question Bank (MCQs)',
+    description: 'Create and manage MCQs for assigned boards and classes',
+  },
+  {
+    id: 'papers',
+    label: 'Class & Past Papers',
+    description: 'Publish past papers, model papers, and syllabus guides',
+  },
+  {
+    id: 'resources',
+    label: 'Study Resources & PDFs',
+    description: 'Upload study notes, formula sheets, and PDF attachments',
+  },
+  {
+    id: 'blog',
+    label: 'Blog & Announcements',
+    description: 'Publish educational articles, guides, and exam alerts',
+  },
+  {
+    id: 'grading',
+    label: 'Mark Answers & Grading',
+    description: 'Grade student quiz attempts and send parent remarks',
+  },
+];
+
+export const ALL_TEACHER_SECTIONS: TeacherSection[] = [
+  'questions',
+  'papers',
+  'resources',
+  'blog',
+  'grading',
+];
 
 export type UiLanguage = 'en' | 'ur';
 
@@ -53,10 +97,14 @@ export interface UserProfile {
   email: string;
   displayName: string;
   role: UserRole;
+  requestedRole?: UserRole;
+  status?: AccountStatus;
   board: string;
   grade: string;
   preferredLanguage?: 'English' | 'Urdu';
   allowedStandards?: string[];
+  allowedBoards?: string[];
+  allowedSections?: TeacherSection[];
   parentEmail?: string;
   parentName?: string;
   notifyParent?: boolean;
@@ -81,6 +129,7 @@ export interface TeacherAccount {
   displayName: string;
   allowedStandards: string[];
   allowedBoards: string[];
+  allowedSections?: TeacherSection[];
   active: boolean;
   createdBy: string;
   createdAt?: unknown;

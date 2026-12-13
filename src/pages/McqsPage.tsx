@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Bookmark, Eye, EyeOff, Play, RotateCcw, Search, X } from 'lucide-react';
+import { AlertCircle, Bookmark, CheckCircle2, Eye, EyeOff, Flag, Play, RotateCcw, Search, X } from 'lucide-react';
 import { ALL_GRADES, BOARDS, SUBJECTS } from '../data/syllabusData';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
@@ -51,8 +51,8 @@ export const McqsPage: React.FC<McqsPageProps> = ({
   initialSubject = '',
   onStartQuiz,
 }) => {
-  const { user } = useAuth();
-  const { questions, bookmarks, toggleBookmark } = useData();
+  const { user, profile, loginWithGoogle } = useAuth();
+  const { questions, bookmarks, toggleBookmark, submitContactMessage } = useData();
   const { t, isUrdu } = useLanguage();
 
   const [search, setSearch] = useState(initialSearch);
@@ -65,6 +65,16 @@ export const McqsPage: React.FC<McqsPageProps> = ({
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   const [revealAll, setRevealAll] = useState(false);
   const [bookmarkNote, setBookmarkNote] = useState('');
+
+  const [reportingItem, setReportingItem] = useState<{ question: Question; number: number } | null>(null);
+  const [reportReasons, setReportReasons] = useState<string[]>([]);
+  const [showReportNote, setShowReportNote] = useState(false);
+  const [reportDetails, setReportDetails] = useState('');
+  const [reportName, setReportName] = useState('');
+  const [reportEmail, setReportEmail] = useState('');
+  const [reportSubmitting, setReportSubmitting] = useState(false);
+  const [reportError, setReportError] = useState('');
+  const [reportSuccess, setReportSuccess] = useState('');
 
   useEffect(() => {
     setSearch(initialSearch);
@@ -177,6 +187,80 @@ export const McqsPage: React.FC<McqsPageProps> = ({
       setBookmarkNote(added ? 'Saved to your Dashboard Bookmarks.' : 'Removed from Bookmarks.');
     } catch (err) {
       setBookmarkNote(err instanceof Error ? err.message : 'Unable to update bookmark.');
+    }
+  };
+
+  const REPORT_REASON_OPTIONS = [
+    { key: 'Question is wrong', ur: 'سوال غلط ہے' },
+    { key: 'Wrong answer', ur: 'جواب غلط ہے' },
+    { key: 'Wrong explanation', ur: 'وضاحت غلط ہے' },
+    { key: 'Confusing options', ur: 'مبہم آپشنز' },
+    { key: 'Duplicate', ur: 'دوہرا سوال' },
+    { key: 'Outdated', ur: 'پرانا نصاب' },
+    { key: 'Other', ur: 'دیگر' },
+  ];
+
+  const openReportModal = (question: Question, number: number) => {
+    setReportingItem({ question, number });
+    setReportReasons([]);
+    setShowReportNote(false);
+    setReportDetails('');
+    setReportName(profile?.displayName || user?.displayName || '');
+    setReportEmail(user?.email || '');
+    setReportError('');
+    setReportSuccess('');
+  };
+
+  const toggleReportReason = (reason: string) => {
+    setReportReasons((prev) =>
+      prev.includes(reason) ? prev.filter((r) => r !== reason) : [...prev, reason]
+    );
+  };
+
+  const handleSubmitReport = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reportingItem || reportReasons.length === 0) return;
+    setReportError('');
+    setReportSubmitting(true);
+
+    const { question, number } = reportingItem;
+    const reporterName =
+      (reportName.trim() || profile?.displayName || user?.displayName || 'Guest Student').slice(0, 120);
+    const reporterEmail =
+      (reportEmail.trim() || user?.email || 'guest@brainbuzzpakistan.app').slice(0, 254);
+    if (reporterEmail.length < 3 || !reporterEmail.includes('@')) {
+      setReportError(t('Please enter a valid email address or leave it blank.', 'براہ کرم درست ای میل درج کریں یا خالی چھوڑ دیں۔'));
+      setReportSubmitting(false);
+      return;
+    }
+
+    const composedMessage = [
+      `MCQ #${number} (ID: ${question.id})`,
+      `Section: ${question.board} · ${question.grade} · ${question.subject}${question.chapter ? ` · ${question.chapter}` : ''}`,
+      `Issues: ${reportReasons.join(', ')}`,
+      `Question: ${question.questionText.slice(0, 350)}`,
+      reportDetails.trim() ? `Note: ${reportDetails.trim()}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n')
+      .slice(0, 2000);
+
+    try {
+      await submitContactMessage({
+        name: reporterName,
+        email: reporterEmail,
+        topic: 'MCQ Problem Report',
+        message: composedMessage,
+      });
+      setReportSuccess(t('Thank you! Your report has been sent for review.', 'شکریہ! آپ کی رپورٹ جائزے کے لیے ارسال کر دی گئی ہے۔'));
+      setTimeout(() => {
+        setReportingItem(null);
+        setReportSuccess('');
+      }, 1400);
+    } catch (err) {
+      setReportError(err instanceof Error ? err.message : t('Unable to submit report right now.', 'اس وقت رپورٹ ارسال نہیں ہو سکی۔'));
+    } finally {
+      setReportSubmitting(false);
     }
   };
 
@@ -414,7 +498,7 @@ export const McqsPage: React.FC<McqsPageProps> = ({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
           {filtered.map((q, idx) => {
             const revealed = revealAll || Boolean(revealedIds[q.id]);
             const boardColor = BOARDS.find((b) => b.name === q.board)?.color || '#0fb5a8';
@@ -427,11 +511,11 @@ export const McqsPage: React.FC<McqsPageProps> = ({
             return (
               <div
                 key={q.id}
-                className="bb-card a"
-                style={{ '--c': boardColor, padding: '20px 24px' } as React.CSSProperties}
+                className="bb-card a flex flex-col"
+                style={{ '--c': boardColor, padding: '18px 20px' } as React.CSSProperties}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--mut)] mb-2.5">
-                  <div className="flex flex-wrap items-center gap-1.5 font-semibold">
+                <div className="flex flex-wrap items-start justify-between gap-2 text-xs text-[var(--mut)] mb-2.5">
+                  <div className="flex flex-wrap items-center gap-1.5 font-semibold min-w-0">
                     <span className="font-bold" style={{ color: boardColor }}>
                       {q.board}
                     </span>
@@ -454,12 +538,12 @@ export const McqsPage: React.FC<McqsPageProps> = ({
                       {q.marks} mark{q.marks > 1 ? 's' : ''}
                     </span>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center justify-end gap-x-2.5 gap-y-1 shrink-0">
                     <button
                       type="button"
                       onClick={() => handleBookmark(q)}
                       aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark question'}
-                      className={`inline-flex items-center gap-1 text-xs font-bold bg-transparent border-0 cursor-pointer ${
+                      className={`inline-flex items-center gap-1 text-xs font-bold bg-transparent border-0 cursor-pointer whitespace-nowrap ${
                         isBookmarked ? 'text-[var(--co)]' : 'text-[var(--mut)] hover:text-[var(--ink)]'
                       }`}
                     >
@@ -469,10 +553,19 @@ export const McqsPage: React.FC<McqsPageProps> = ({
                     <button
                       type="button"
                       onClick={() => toggleReveal(q.id)}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--te)] bg-transparent border-0 cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[var(--te)] bg-transparent border-0 cursor-pointer whitespace-nowrap"
                     >
                       {revealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                       <span>{revealed ? 'Hide Answer' : 'Show Answer & Explanation'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openReportModal(q, idx + 1)}
+                      aria-label={t('Report Problem', 'مسئلہ رپورٹ کریں')}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-rose-500 hover:text-rose-400 bg-transparent border-0 cursor-pointer whitespace-nowrap"
+                    >
+                      <Flag className="w-3.5 h-3.5" />
+                      <span>{t('Report Problem', 'مسئلہ رپورٹ کریں')}</span>
                     </button>
                   </div>
                 </div>
@@ -515,6 +608,216 @@ export const McqsPage: React.FC<McqsPageProps> = ({
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* Report a Problem Modal */}
+      {reportingItem && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="mcq-report-title"
+          onClick={() => !reportSubmitting && setReportingItem(null)}
+        >
+          <div
+            className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-[var(--ln)] bg-[var(--surface)] text-[var(--ink)] shadow-2xl p-5 sm:p-6 space-y-5 text-start"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between gap-3">
+              <h2
+                id="mcq-report-title"
+                className="text-xl font-extrabold m-0 text-[var(--te)]"
+              >
+                {t('Report a problem', 'مسئلہ رپورٹ کریں')}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setReportingItem(null)}
+                disabled={reportSubmitting}
+                aria-label={t('Close', 'بند کریں')}
+                className="w-8 h-8 rounded-full border-0 bg-transparent hover:bg-[var(--surface-alt)] flex items-center justify-center cursor-pointer text-[var(--mut)] hover:text-[var(--ink)] transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Reporting Question Preview */}
+            <div className="p-3.5 rounded-xl bg-[var(--surface-alt)] border border-[var(--ln)] border-s-4 border-s-[var(--co)] space-y-1">
+              <div className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--mut)]">
+                {t('REPORTING THIS QUESTION', 'اس سوال کی رپورٹ')}
+              </div>
+              <div className="text-sm font-bold text-[var(--ink)] leading-snug">
+                {isUrdu && reportingItem.question.urduQuestionText
+                  ? reportingItem.question.urduQuestionText
+                  : reportingItem.question.questionText}
+              </div>
+            </div>
+
+            <form onSubmit={handleSubmitReport} className="space-y-4">
+              {/* Multi-select Reasons */}
+              <div className="space-y-2.5">
+                <div className="text-sm">
+                  <strong className="font-extrabold text-[var(--ink)]">
+                    {t("What's wrong?", 'کیا مسئلہ ہے؟')}
+                  </strong>{' '}
+                  <span className="text-[var(--mut)]">
+                    {t('Select all that apply', 'جو لاگو ہوں منتخب کریں')}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {REPORT_REASON_OPTIONS.map((opt) => {
+                    const active = reportReasons.includes(opt.key);
+                    return (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        onClick={() => toggleReportReason(opt.key)}
+                        aria-pressed={active}
+                        className={`px-4 py-2 rounded-full text-sm font-semibold border transition-colors cursor-pointer ${
+                          active
+                            ? 'border-[var(--te)] bg-[var(--te)]/15 text-[var(--te)] font-bold'
+                            : 'border-[var(--ln)] bg-[var(--surface-alt)] text-[var(--ink)] hover:border-[var(--te)]/60'
+                        }`}
+                      >
+                        {t(opt.key, opt.ur)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Optional Expandable Note */}
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => setShowReportNote((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--te)] hover:underline bg-transparent border-0 p-0 cursor-pointer"
+                >
+                  <span>{showReportNote ? '−' : '+'}</span>
+                  <span>
+                    {showReportNote
+                      ? t('Hide note', 'نوٹ چھپائیں')
+                      : t('Add a note (optional)', 'نوٹ شامل کریں (اختیاری)')}
+                  </span>
+                </button>
+                {showReportNote && (
+                  <textarea
+                    id="report-details"
+                    rows={3}
+                    maxLength={1000}
+                    value={reportDetails}
+                    onChange={(e) => setReportDetails(e.target.value)}
+                    placeholder={t(
+                      'Share the correct answer or explain what needs fixing...',
+                      'درست جواب یا اصلاح کی تفصیل لکھیں...'
+                    )}
+                    className="bb-input text-sm resize-y"
+                  />
+                )}
+              </div>
+
+              {/* Account / Guest Info Box */}
+              <div className="rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)]/50 p-4 space-y-3">
+                <p className="text-sm text-[var(--mut)] m-0 leading-relaxed">
+                  {user ? (
+                    <>
+                      {t('Signed in as', 'سائن ان بطور')}{' '}
+                      <strong className="text-[var(--ink)]">
+                        {profile?.displayName || user.displayName || user.email}
+                      </strong>
+                      :
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => loginWithGoogle()}
+                        className="font-bold text-[var(--te)] hover:underline bg-transparent border-0 p-0 cursor-pointer"
+                      >
+                        {t('Log in', 'لاگ ان کریں')}
+                      </button>{' '}
+                      {t('with your account, or continue as a guest:', 'اپنے اکاؤنٹ سے، یا بطور مہمان جاری رکھیں:')}
+                    </>
+                  )}
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="report-name" className="block text-xs font-extrabold text-[var(--ink)] mb-1">
+                      {t('Name', 'نام')}
+                    </label>
+                    <input
+                      id="report-name"
+                      type="text"
+                      maxLength={120}
+                      value={reportName}
+                      onChange={(e) => setReportName(e.target.value)}
+                      placeholder={t('Your name', 'آپ کا نام')}
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--te)]/60 focus:border-[var(--te)] bg-[var(--surface)] text-sm text-[var(--ink)] outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="report-email" className="block text-xs font-extrabold text-[var(--ink)] mb-1">
+                      {t('Email', 'ای میل')}
+                    </label>
+                    <input
+                      id="report-email"
+                      type="email"
+                      maxLength={254}
+                      value={reportEmail}
+                      onChange={(e) => setReportEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--te)]/60 focus:border-[var(--te)] bg-[var(--surface)] text-sm text-[var(--ink)] outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {reportError && (
+                <div className="flex items-center gap-2 text-xs font-bold text-rose-500">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{reportError}</span>
+                </div>
+              )}
+
+              {reportSuccess && (
+                <div className="flex items-center gap-2 text-xs font-bold text-emerald-500">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>{reportSuccess}</span>
+                </div>
+              )}
+
+              {/* Footer */}
+              <div className="space-y-2 pt-1">
+                {reportReasons.length === 0 && (
+                  <div className="text-xs font-semibold text-[var(--mut)] text-end">
+                    {t('Pick at least one reason', 'کم از کم ایک وجہ منتخب کریں')}
+                  </div>
+                )}
+                <div className="flex items-center justify-end gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setReportingItem(null)}
+                    disabled={reportSubmitting}
+                    className="px-5 py-2.5 rounded-xl border-2 border-[var(--te)]/70 bg-transparent text-[var(--te)] font-bold text-sm cursor-pointer hover:bg-[var(--te)]/10 transition-colors"
+                  >
+                    {t('Cancel', 'منسوخ کریں')}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={reportReasons.length === 0 || reportSubmitting}
+                    className="px-5 py-2.5 rounded-xl border-0 bg-[var(--te)] text-white font-bold text-sm cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed hover:opacity-95 transition-opacity"
+                  >
+                    {reportSubmitting
+                      ? t('Sending...', 'ارسال ہو رہا ہے...')
+                      : t('Send report', 'رپورٹ ارسال کریں')}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </section>

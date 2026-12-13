@@ -83,7 +83,14 @@ function BrainBuzzShell() {
     route === 'terms' ||
     route === 'code-of-conduct' ||
     route === 'cookies';
-  const hideContactSection = route === 'manage' || isLegalDocumentPage;
+  const hideContactSection =
+    route === 'manage' ||
+    route === 'dashboard' ||
+    route === 'profile' ||
+    isLegalDocumentPage ||
+    route === 'quiz' ||
+    route === 'papers' ||
+    route === 'about';
   const hideFooter = route === 'manage';
 
   const compactFooterPageName = useMemo(() => {
