@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { Award, Bookmark, Download, Eye, Flame, Mail, Trash2, Trophy, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
+import { useLanguage } from '../context/LanguageContext';
+import { trBoard, trGrade, trRole, trSubject } from '../lib/i18n';
 import { exportAnalyticsSummaryPdf, exportAttemptReportPdf } from '../lib/pdfExport';
 import type { PageRoute, QuizAttempt } from '../types';
 
@@ -12,6 +14,7 @@ interface DashboardPageProps {
 export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
   const { user, profile, accountStatus, isAccountApproved, logout } = useAuth();
   const { attempts, notifications, bookmarks, leaderboard, questions, toggleBookmark, sendParentNotification } = useData();
+  const { isUrdu, t } = useLanguage();
   const [selectedAttempt, setSelectedAttempt] = useState<QuizAttempt | null>(null);
   const [alertFeedback, setAlertFeedback] = useState<Record<string, string>>({});
 
@@ -79,12 +82,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
       <section className="w-full px-4 sm:px-6 lg:px-10 py-12">
         <div className="bb-panel a max-w-lg mx-auto text-center space-y-4">
           <div className="text-4xl">📊</div>
-          <h1 className="text-2xl font-extrabold">Sign In for Your Dashboard</h1>
+          <h1 className="text-2xl font-extrabold">
+            {t('Sign In for Your Dashboard', 'اپنے ڈیش بورڈ کے لیے سائن ان کریں')}
+          </h1>
           <p className="text-sm text-[var(--mut)]">
-            Track your automated scores, subject mastery analytics, teacher remarks, PDF reports, and parent alerts.
+            {t(
+              'Track your automated scores, subject mastery analytics, teacher remarks, PDF reports, and parent alerts.',
+              'اپنے خودکار اسکورز، مضمون وار کارکردگی، اساتذہ کے ریمارکس، PDF رپورٹس اور والدین کی اطلاعات دیکھیں۔'
+            )}
           </p>
           <button type="button" onClick={() => onNavigate('login')} className="bb-btn">
-            Sign In / Sign Up →
+            {t('Sign In / Sign Up →', 'سائن ان / رجسٹریشن ←')}
           </button>
         </div>
       </section>
@@ -96,12 +104,20 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
       <section className="w-full px-4 sm:px-6 lg:px-10 py-12">
         <div className="bb-panel a max-w-lg mx-auto text-center space-y-4">
           <h1 className="text-2xl font-extrabold">
-            {accountStatus === 'hold' ? 'Account Currently On Hold' : 'Pending Administrator Approval'}
+            {accountStatus === 'hold'
+              ? t('Account Currently On Hold', 'اکاؤنٹ فی الحال ہولڈ پر ہے')
+              : t('Pending Administrator Approval', 'ایڈمن کی منظوری درکار ہے')}
           </h1>
           <p className="text-sm text-[var(--mut)]">
             {accountStatus === 'hold'
-              ? 'Your access has been placed on hold by an administrator. Contact support or your administrator.'
-              : 'Your account is verified and awaiting administrator approval in Manage Users.'}
+              ? t(
+                  'Your access has been placed on hold by an administrator. Contact support or your administrator.',
+                  'آپ کی رسائی ایڈمنسٹریٹر کی جانب سے عارضی طور پر بند کی گئی ہے۔ سپورٹ یا ایڈمن سے رابطہ کریں۔'
+                )
+              : t(
+                  'Your account is verified and awaiting administrator approval in Manage Users.',
+                  'آپ کا اکاؤنٹ تصدیق شدہ ہے اور ایڈمنسٹریٹر کی منظوری کا منتظر ہے۔'
+                )}
           </p>
           <button
             type="button"
@@ -111,7 +127,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             }}
             className="bb-btn gh sm"
           >
-            Sign Out
+            {t('Sign Out', 'لاگ آؤٹ')}
           </button>
         </div>
       </section>
@@ -122,32 +138,33 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
     if (!profile.parentEmail && !attempt.parentEmail) {
       setAlertFeedback((prev) => ({
         ...prev,
-        [attempt.id]: 'Add parent email in Profile first.',
+        [attempt.id]: t('Add parent email in Profile first.', 'پہلے پروفائل میں والدین کا ای میل شامل کریں۔'),
       }));
       return;
     }
-    setAlertFeedback((prev) => ({ ...prev, [attempt.id]: 'Sending...' }));
+    setAlertFeedback((prev) => ({ ...prev, [attempt.id]: t('Sending...', 'بھیجا جا رہا ہے...') }));
     const res = await sendParentNotification({ attempt });
     setAlertFeedback((prev) => ({ ...prev, [attempt.id]: res.message }));
   };
 
   return (
-    <section className="w-full px-4 sm:px-6 lg:px-10 py-9 space-y-7">
+    <section className="w-full px-4 sm:px-6 lg:px-10 py-9 space-y-7 text-start">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="a text-3xl sm:text-4xl font-extrabold tracking-tight">
-            {profile.displayName}&apos;s Dashboard
+            {t(`${profile.displayName}'s Dashboard`, `${profile.displayName} کا ڈیش بورڈ`)}
           </h1>
           <p className="a text-sm text-[var(--mut)] mt-1">
-            Role: <strong className="text-[var(--co)] capitalize">{profile.role}</strong> · {profile.board} ·{' '}
-            {profile.grade}
+            {t('Role:', 'کردار:')}{' '}
+            <strong className="text-[var(--co)]">{trRole(profile.role, isUrdu)}</strong> ·{' '}
+            {trBoard(profile.board, isUrdu)} · {trGrade(profile.grade, isUrdu)}
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2.5">
           <button type="button" onClick={() => onNavigate('quiz')} className="bb-btn sm">
-            New Quiz →
+            {t('New Quiz →', 'نیا کوئز شروع کریں ←')}
           </button>
           <button
             type="button"
@@ -158,7 +175,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             className="bb-btn te sm"
           >
             <Download className="w-4 h-4" />
-            <span>Export Analytics PDF</span>
+            <span>{t('Export Analytics PDF', 'کارکردگی PDF ڈاؤن لوڈ کریں')}</span>
           </button>
         </div>
       </div>
@@ -177,31 +194,43 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             </span>
           </div>
           <div>
-            <div className="text-xs font-semibold text-[var(--mut)]">Average Score</div>
+            <div className="text-xs font-semibold text-[var(--mut)]">
+              {t('Average Score', 'اوسط اسکور')}
+            </div>
             <div className="text-2xl font-extrabold tabular-nums">{analytics.avgPct}%</div>
           </div>
         </div>
 
         <div className="bb-card a" style={{ '--c': '#ff6a3d' } as React.CSSProperties}>
-          <div className="text-xs font-semibold text-[var(--mut)]">Tests Completed</div>
+          <div className="text-xs font-semibold text-[var(--mut)]">
+            {t('Tests Completed', 'مکمل کردہ ٹیسٹ')}
+          </div>
           <div className="text-3xl font-extrabold mt-1 tabular-nums">{analytics.total}</div>
           <div className="text-xs text-[var(--mut)] mt-1 tabular-nums">
-            {analytics.reviewedCount} reviewed by teacher
+            {t(`${analytics.reviewedCount} reviewed by teacher`, `${analytics.reviewedCount} استاد کی طرف سے چیک شدہ`)}
           </div>
         </div>
 
         <div className="bb-card a" style={{ '--c': '#3b82f6' } as React.CSSProperties}>
-          <div className="text-xs font-semibold text-[var(--mut)]">Best Score</div>
+          <div className="text-xs font-semibold text-[var(--mut)]">
+            {t('Best Score', 'بہترین اسکور')}
+          </div>
           <div className="text-3xl font-extrabold mt-1 tabular-nums">{analytics.bestPct}%</div>
-          <div className="text-xs text-[var(--mut)] mt-1">Peak performance</div>
+          <div className="text-xs text-[var(--mut)] mt-1">
+            {t('Peak performance', 'اعلیٰ ترین کارکردگی')}
+          </div>
         </div>
 
         <div className="bb-card a" style={{ '--c': '#16a34a' } as React.CSSProperties}>
-          <div className="text-xs font-semibold text-[var(--mut)]">Questions Mastered</div>
+          <div className="text-xs font-semibold text-[var(--mut)]">
+            {t('Questions Mastered', 'درست حل شدہ سوالات')}
+          </div>
           <div className="text-3xl font-extrabold mt-1 tabular-nums">
             {analytics.totalCorrect} / {analytics.totalQuestions}
           </div>
-          <div className="text-xs text-[var(--mut)] mt-1">Cumulative accuracy</div>
+          <div className="text-xs text-[var(--mut)] mt-1">
+            {t('Cumulative accuracy', 'مجموعی درستگی')}
+          </div>
         </div>
       </div>
 
@@ -210,46 +239,58 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Score Progression Bar Chart */}
           <div className="bb-panel a">
-            <h2 className="text-xl font-extrabold mb-1">Recent Score Progression</h2>
-            <p className="text-xs text-[var(--mut)] mb-5">Last {analytics.recentTrend.length} assessments</p>
+            <h2 className="text-xl font-extrabold mb-1">
+              {t('Recent Score Progression', 'حالیہ اسکور کا رجحان')}
+            </h2>
+            <p className="text-xs text-[var(--mut)] mb-5">
+              {t(`Last ${analytics.recentTrend.length} assessments`, `آخری ${analytics.recentTrend.length} امتحانات`)}
+            </p>
 
             <div className="flex items-end gap-3 h-44 pt-4">
-              {analytics.recentTrend.map((a, idx) => (
-                <div key={a.id || idx} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
-                  <span className="text-xs font-extrabold tabular-nums">{a.percentage}%</span>
-                  <div
-                    className="w-full max-w-[42px] rounded-t-xl transition-all duration-500"
-                    style={{
-                      height: `${Math.max(10, a.percentage)}%`,
-                      background:
-                        a.percentage >= 75
-                          ? 'linear-gradient(180deg, var(--te), #38d9a9)'
-                          : a.percentage >= 50
-                          ? 'linear-gradient(180deg, var(--su), #ff9a3d)'
-                          : 'linear-gradient(180deg, var(--co), var(--pk))',
-                    }}
-                    title={`${a.title}: ${a.percentage}%`}
-                  />
-                  <span className="text-[11px] text-[var(--mut)] truncate max-w-[54px]" title={a.subject}>
-                    {a.subject.slice(0, 6)}
-                  </span>
-                </div>
-              ))}
+              {analytics.recentTrend.map((a, idx) => {
+                const subLabel = trSubject(a.subject, isUrdu);
+                return (
+                  <div key={a.id || idx} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+                    <span className="text-xs font-extrabold tabular-nums">{a.percentage}%</span>
+                    <div
+                      className="w-full max-w-[42px] rounded-t-xl transition-all duration-500"
+                      style={{
+                        height: `${Math.max(10, a.percentage)}%`,
+                        background:
+                          a.percentage >= 75
+                            ? 'linear-gradient(180deg, var(--te), #38d9a9)'
+                            : a.percentage >= 50
+                            ? 'linear-gradient(180deg, var(--su), #ff9a3d)'
+                            : 'linear-gradient(180deg, var(--co), var(--pk))',
+                      }}
+                      title={`${a.title}: ${a.percentage}%`}
+                    />
+                    <span className="text-[11px] text-[var(--mut)] truncate max-w-[54px]" title={subLabel}>
+                      {subLabel.slice(0, 8)}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
           {/* Subject Mastery Breakdown */}
           <div className="bb-panel a">
-            <h2 className="text-xl font-extrabold mb-1">Subject Mastery</h2>
-            <p className="text-xs text-[var(--mut)] mb-5">Instant performance breakdown by subject</p>
+            <h2 className="text-xl font-extrabold mb-1">
+              {t('Subject Mastery', 'مضمون وار مہارت')}
+            </h2>
+            <p className="text-xs text-[var(--mut)] mb-5">
+              {t('Instant performance breakdown by subject', 'ہر مضمون کے لحاظ سے فوری کارکردگی')}
+            </p>
 
             <div className="space-y-3.5">
               {analytics.subjectBreakdown.map((item) => (
                 <div key={item.subject}>
                   <div className="flex items-center justify-between text-sm font-bold mb-1">
-                    <span>{item.subject}</span>
+                    <span>{trSubject(item.subject, isUrdu)}</span>
                     <span className="tabular-nums text-[var(--mut)]">
-                      {item.avg}% ({item.count} test{item.count > 1 ? 's' : ''})
+                      {item.avg}% ({item.count}{' '}
+                      {isUrdu ? 'ٹیسٹ' : `test${item.count > 1 ? 's' : ''}`})
                     </span>
                   </div>
                   <div className="h-2.5 rounded-full overflow-hidden" style={{ background: 'var(--track)' }}>
@@ -270,14 +311,19 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
 
       {/* Attempt History */}
       <div className="bb-panel a">
-        <h2 className="text-xl font-extrabold mb-4">Assessment Reports &amp; Grades</h2>
+        <h2 className="text-xl font-extrabold mb-4">
+          {t('Assessment Reports & Grades', 'امتحانی رپورٹس اور گریڈز')}
+        </h2>
         {myAttempts.length === 0 ? (
           <div className="text-center py-8 space-y-3">
             <p className="text-[var(--mut)] text-sm">
-              You haven&apos;t completed any quizzes yet. Take your first MCQ quiz to unlock instant analytics!
+              {t(
+                "You haven't completed any quizzes yet. Take your first MCQ quiz to unlock instant analytics!",
+                'آپ نے ابھی تک کوئی کوئز مکمل نہیں کیا۔ فوری تجزیہ دیکھنے کے لیے اپنا پہلا کوئز حل کریں!'
+              )}
             </p>
             <button type="button" onClick={() => onNavigate('quiz')} className="bb-btn sm">
-              Start First Quiz →
+              {t('Start First Quiz →', 'پہلا کوئز شروع کریں ←')}
             </button>
           </div>
         ) : (
@@ -290,21 +336,25 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                 <div className="space-y-1">
                   <div className="text-xs font-semibold text-[var(--mut)]">
                     <span className={a.teacherReviewed ? 'text-emerald-500 font-bold' : 'text-[var(--co)] font-bold'}>
-                      {a.teacherReviewed ? '✓ Teacher Reviewed' : 'Auto-Graded'}
+                      {a.teacherReviewed
+                        ? t('✓ Teacher Reviewed', '✓ استاد کا چیک شدہ')
+                        : t('Auto-Graded', 'خودکار جانچ')}
                     </span>
                     <span> · </span>
-                    <span>{a.board}</span>
+                    <span>{trBoard(a.board, isUrdu)}</span>
                     <span> · </span>
-                    <span>{a.subject}</span>
+                    <span>{trSubject(a.subject, isUrdu)}</span>
                   </div>
                   <div className="font-extrabold text-base">{a.title}</div>
                   <div className="text-xs text-[var(--mut)] tabular-nums">
-                    Score: {a.teacherReviewed ? a.teacherMarks : a.autoScore}/{a.maxScore} ({a.percentage}%) ·{' '}
-                    {a.correctCount}/{a.totalQuestions} correct · {a.durationSeconds}s
+                    {t('Score:', 'اسکور:')}{' '}
+                    {a.teacherReviewed ? a.teacherMarks : a.autoScore}/{a.maxScore} ({a.percentage}%) ·{' '}
+                    {a.correctCount}/{a.totalQuestions} {t('correct', 'درست')} · {a.durationSeconds}
+                    {t('s', ' سیکنڈ')}
                   </div>
                   {a.teacherFeedback && (
                     <div className="text-xs text-[var(--te)] font-semibold pt-1">
-                      Teacher Remark: {a.teacherFeedback}
+                      {t('Teacher Remark:', 'استاد کے ریمارکس:')} {a.teacherFeedback}
                     </div>
                   )}
                   {alertFeedback[a.id] && (
@@ -315,7 +365,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={() => setSelectedAttempt(a)} className="bb-btn gh sm">
                     <Eye className="w-4 h-4" />
-                    <span>Explanations</span>
+                    <span>{t('Explanations', 'وضاحتیں')}</span>
                   </button>
                   <button type="button" onClick={() => exportAttemptReportPdf(a)} className="bb-btn te sm">
                     <Download className="w-4 h-4" />
@@ -323,7 +373,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                   </button>
                   <button type="button" onClick={() => handleSendParentAlert(a)} className="bb-btn sm">
                     <Mail className="w-4 h-4" />
-                    <span>{a.parentNotified ? 'Resend Alert' : 'Notify Parent'}</span>
+                    <span>
+                      {a.parentNotified
+                        ? t('Resend Alert', 'دوبارہ اطلاع بھیجیں')
+                        : t('Notify Parent', 'والدین کو اطلاع دیں')}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -338,32 +392,40 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
           <div className="flex flex-wrap items-center gap-4 text-sm font-extrabold">
             <span className="inline-flex items-center gap-1.5 text-[var(--co)]">
               <Flame className="w-4 h-4" />
-              <span className="tabular-nums">{myStanding?.currentStreak ?? 0} Day Streak</span>
+              <span className="tabular-nums">
+                {myStanding?.currentStreak ?? 0} {t('Day Streak', 'دن کا تسلسل')}
+              </span>
             </span>
             <span className="inline-flex items-center gap-1.5 text-[var(--te)]">
               <Trophy className="w-4 h-4" />
-              <span className="tabular-nums">{myStanding?.totalPoints ?? 0} Points</span>
+              <span className="tabular-nums">
+                {myStanding?.totalPoints ?? 0} {t('Points', 'پوائنٹس')}
+              </span>
             </span>
             <span className="inline-flex items-center gap-1.5 text-[var(--sk)]">
               <Award className="w-4 h-4" />
               <span>
                 {myStanding && myStanding.badges.length > 0
                   ? myStanding.badges.join(' · ')
-                  : 'Complete quizzes & daily sprint to unlock badges'}
+                  : t(
+                      'Complete quizzes & daily sprint to unlock badges',
+                      'بیجز حاصل کرنے کے لیے کوئز اور ڈیلی چیلنج مکمل کریں'
+                    )}
               </span>
             </span>
           </div>
           <p className="text-xs text-[var(--mut)] m-0 tabular-nums">
-            Best Streak: {myStanding?.bestStreak ?? 0} days · Saved Bookmarks: {bookmarks.length}
+            {t('Best Streak:', 'بہترین تسلسل:')} {myStanding?.bestStreak ?? 0}{' '}
+            {t('days', 'دن')} · {t('Saved Bookmarks:', 'محفوظ بُک مارکس:')} {bookmarks.length}
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2 shrink-0">
           <button type="button" onClick={() => onNavigate('daily-challenge')} className="bb-btn sm">
-            Daily Challenge
+            {t('Daily Challenge', 'ڈیلی چیلنج')}
           </button>
           <button type="button" onClick={() => onNavigate('leaderboard')} className="bb-btn gh sm">
-            Leaderboard
+            {t('Leaderboard', 'لیڈربورڈ')}
           </button>
         </div>
       </div>
@@ -373,16 +435,21 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2">
             <Bookmark className="w-5 h-5 text-[var(--co)]" />
-            <h2 className="text-xl font-extrabold m-0">Saved Question Bookmarks ({bookmarks.length})</h2>
+            <h2 className="text-xl font-extrabold m-0">
+              {t(`Saved Question Bookmarks (${bookmarks.length})`, `محفوظ سوالات (${bookmarks.length})`)}
+            </h2>
           </div>
           <button type="button" onClick={() => onNavigate('mcqs')} className="bb-btn gh sm">
-            Browse MCQs Bank
+            {t('Browse MCQs Bank', 'MCQs بینک دیکھیں')}
           </button>
         </div>
 
         {bookmarks.length === 0 ? (
           <p className="text-sm text-[var(--mut)] m-0">
-            No saved bookmarks yet. Click &ldquo;Save&rdquo; on any MCQ in the MCQs Bank to review tricky questions here.
+            {t(
+              'No saved bookmarks yet. Click "Save" on any MCQ in the MCQs Bank to review tricky questions here.',
+              'ابھی کوئی سوال محفوظ نہیں ہے۔ مشکل سوالات یہاں محفوظ کرنے کے لیے MCQs بینک میں "محفوظ کریں" پر کلک کریں۔'
+            )}
           </p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -397,13 +464,16 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="text-xs font-bold text-[var(--co)]">
-                      {bm.board} · {bm.grade} · {bm.subject}
+                      {trBoard(bm.board, isUrdu)} · {trGrade(bm.grade, isUrdu)} ·{' '}
+                      {trSubject(bm.subject, isUrdu)}
                     </div>
-                    <div className="text-sm font-bold leading-snug line-clamp-2">{bm.questionText}</div>
+                    <div className="text-sm font-bold leading-snug line-clamp-2" dir="auto">
+                      {bm.questionText}
+                    </div>
                   </div>
                   <button
                     type="button"
-                    aria-label="Remove bookmark"
+                    aria-label={t('Remove bookmark', 'بُک مارک ہٹائیں')}
                     onClick={() => {
                       if (matchedQuestion) {
                         void toggleBookmark(matchedQuestion);
@@ -438,7 +508,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
       {/* Parent Notification Log */}
       {notifications.length > 0 && (
         <div className="bb-panel a">
-          <h2 className="text-xl font-extrabold mb-3">Parent Email Notification Log</h2>
+          <h2 className="text-xl font-extrabold mb-3">
+            {t('Parent Email Notification Log', 'والدین کو بھیجی گئی ای میلز کا ریکارڈ')}
+          </h2>
           <div className="space-y-2">
             {notifications.slice(0, 10).map((n) => (
               <div
@@ -446,14 +518,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                 className="p-3 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] flex flex-wrap items-center justify-between gap-2 text-xs"
               >
                 <div>
-                  <strong>{n.quizTitle}</strong> → {n.parentEmail} · <span className="tabular-nums">{n.scoreText}</span>
+                  <strong>{n.quizTitle}</strong> → <span dir="ltr">{n.parentEmail}</span> ·{' '}
+                  <span className="tabular-nums">{n.scoreText}</span>
                 </div>
                 <span className="font-bold text-[var(--te)]">
                   {n.deliveryStatus === 'sent_smtp'
-                    ? 'Delivered via Email'
+                    ? t('Delivered via Email', 'ای میل کے ذریعے موصول')
                     : n.deliveryStatus === 'logged_no_smtp'
-                    ? 'Logged (SMTP not configured)'
-                    : 'Delivery Failed'}
+                    ? t('Logged (SMTP not configured)', 'ریکارڈ محفوظ (SMTP ترتیب نہیں دیا گیا)')
+                    : t('Delivery Failed', 'ترسیل ناکام')}
                 </span>
               </div>
             ))}
@@ -464,17 +537,19 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
       {/* Explanations Review Modal */}
       {selectedAttempt && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bb-panel max-w-3xl w-full max-h-[88vh] overflow-y-auto">
+          <div className="bb-panel max-w-3xl w-full max-h-[88vh] overflow-y-auto text-start">
             <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--ln)]">
               <div>
                 <h2 className="text-xl font-extrabold">{selectedAttempt.title}</h2>
                 <p className="text-xs text-[var(--mut)] mt-1 tabular-nums">
-                  {selectedAttempt.board} · {selectedAttempt.subject} · Score: {selectedAttempt.percentage}%
+                  {trBoard(selectedAttempt.board, isUrdu)} · {trSubject(selectedAttempt.subject, isUrdu)} ·{' '}
+                  {t('Score:', 'اسکور:')} {selectedAttempt.percentage}%
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedAttempt(null)}
+                aria-label={t('Close', 'بند کریں')}
                 className="w-9 h-9 rounded-full border border-[var(--ln)] grid place-items-center bg-[var(--surface-alt)] text-[var(--ink)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -484,7 +559,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             <div className="py-4 space-y-4">
               {selectedAttempt.items.map((item, idx) => (
                 <div key={idx} className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-2">
-                  <div className="font-bold text-sm">
+                  <div className="font-bold text-sm" dir="auto">
                     {idx + 1}. {item.questionText}
                   </div>
                   <div className="space-y-1">
@@ -493,6 +568,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                       return (
                         <div
                           key={oIdx}
+                          dir="auto"
                           className={`bb-opt ${opt.isCorrect ? 'ok' : sel ? 'bad' : ''} py-2 px-3 mb-0 text-xs cursor-default`}
                         >
                           <span>{sel ? '✓' : '○'}</span>
@@ -502,8 +578,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                     })}
                   </div>
                   {item.explanation && (
-                    <p className="text-xs text-[var(--mut)] m-0">
-                      💡 <strong className="text-[var(--ink)]">Explanation:</strong> {item.explanation}
+                    <p className="text-xs text-[var(--mut)] m-0" dir="auto">
+                      💡 <strong className="text-[var(--ink)]">{t('Explanation:', 'وضاحت:')}</strong>{' '}
+                      {item.explanation}
                     </p>
                   )}
                 </div>
@@ -513,10 +590,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             <div className="pt-3 border-t border-[var(--ln)] flex justify-end gap-2">
               <button type="button" onClick={() => exportAttemptReportPdf(selectedAttempt)} className="bb-btn te sm">
                 <Download className="w-4 h-4" />
-                <span>Download PDF</span>
+                <span>{t('Download PDF', 'PDF ڈاؤن لوڈ')}</span>
               </button>
               <button type="button" onClick={() => setSelectedAttempt(null)} className="bb-btn gh sm">
-                Close
+                {t('Close', 'بند کریں')}
               </button>
             </div>
           </div>

@@ -3,6 +3,7 @@ import { Award, Calendar, CheckCircle2, Flame, RotateCcw, Sparkles, Trophy, XCir
 import { useAuth } from '../context/AuthContext';
 import { getPakistanDateKey, useData } from '../context/DataContext';
 import { useLanguage } from '../context/LanguageContext';
+import { trBoard, trDifficulty, trGrade, trSubject } from '../lib/i18n';
 import type { PageRoute, Question } from '../types';
 
 interface DailyChallengePageProps {
@@ -112,9 +113,11 @@ export const DailyChallengePage: React.FC<DailyChallengePageProps> = ({ onNaviga
   };
 
   const answeredCount = Object.keys(answers).length;
+  const currentStreakVal = myEntry?.currentStreak ?? (alreadyCompletedToday ? 1 : 0);
+  const bestStreakVal = myEntry?.bestStreak ?? (alreadyCompletedToday ? 1 : 0);
 
   return (
-    <div className="w-full px-4 sm:px-6 lg:px-10 pt-8 pb-8 space-y-6">
+    <div className="w-full px-4 sm:px-6 lg:px-10 pt-8 pb-8 space-y-6 text-start">
       {/* Header & Streak Banner */}
       <div className="bb-panel a flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2 max-w-3xl">
@@ -133,20 +136,28 @@ export const DailyChallengePage: React.FC<DailyChallengePageProps> = ({ onNaviga
           <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-[var(--mut)] pt-1">
             <span className="inline-flex items-center gap-1.5">
               <Calendar className="w-4 h-4 text-[var(--te)]" />
-              <span>Today (PKT): {todayKey}</span>
+              <span>
+                {t('Today (PKT):', 'آج (پاکستان وقت):')} {todayKey}
+              </span>
             </span>
             <span>·</span>
             <span className="inline-flex items-center gap-1.5">
               <Flame className="w-4 h-4 text-[var(--co)]" />
               <span className="tabular-nums">
-                Current Streak: {myEntry?.currentStreak ?? (alreadyCompletedToday ? 1 : 0)} days
+                {t(
+                  `Current Streak: ${currentStreakVal} days`,
+                  `موجودہ اسٹرک: ${currentStreakVal} دن`
+                )}
               </span>
             </span>
             <span>·</span>
             <span className="inline-flex items-center gap-1.5">
               <Award className="w-4 h-4 text-[var(--sk)]" />
               <span className="tabular-nums">
-                Best Streak: {myEntry?.bestStreak ?? (alreadyCompletedToday ? 1 : 0)} days
+                {t(
+                  `Best Streak: ${bestStreakVal} days`,
+                  `بہترین اسٹرک: ${bestStreakVal} دن`
+                )}
               </span>
             </span>
           </div>
@@ -192,13 +203,13 @@ export const DailyChallengePage: React.FC<DailyChallengePageProps> = ({ onNaviga
               {t('Daily Challenge Complete', 'ڈیلی چیلنج مکمل')}
             </div>
             <h2 className="text-2xl font-extrabold m-0 tabular-nums">
-              Score: {correctCount}/{dailyQuestions.length} (
+              {t('Score:', 'اسکور:')} {correctCount}/{dailyQuestions.length} (
               {Math.round((correctCount / Math.max(1, dailyQuestions.length)) * 100)}%)
             </h2>
             <p className="text-sm text-[var(--mut)] m-0">
               {earnedPoints !== null && (
                 <span className="font-bold text-[var(--co)]">
-                  +{earnedPoints} points earned!{' '}
+                  {t(`+${earnedPoints} points earned! `, `+${earnedPoints} پوائنٹس حاصل ہوئے! `)}
                 </span>
               )}
               {user
@@ -236,15 +247,19 @@ export const DailyChallengePage: React.FC<DailyChallengePageProps> = ({ onNaviga
             <div key={q.id} className="bb-panel a space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[var(--mut)]">
                 <span className="tabular-nums text-[var(--co)]">
-                  Question {idx + 1} of {dailyQuestions.length}
+                  {t(
+                    `Question ${idx + 1} of ${dailyQuestions.length}`,
+                    `سوال ${idx + 1} از ${dailyQuestions.length}`
+                  )}
                 </span>
                 <span>
-                  {q.board} · {q.grade} · {q.subject} · {q.difficulty}
+                  {trBoard(q.board, isUrdu)} · {trGrade(q.grade, isUrdu)} ·{' '}
+                  {trSubject(q.subject, isUrdu)} · {trDifficulty(q.difficulty, isUrdu)}
                 </span>
               </div>
 
               <h3
-                dir={showUrdu ? 'rtl' : 'ltr'}
+                dir={showUrdu ? 'rtl' : 'auto'}
                 className="text-lg font-bold leading-relaxed m-0"
               >
                 {promptText}
@@ -274,7 +289,9 @@ export const DailyChallengePage: React.FC<DailyChallengePageProps> = ({ onNaviga
                       <span className="w-7 h-7 rounded-full border border-[var(--ln)] grid place-items-center text-xs font-extrabold shrink-0">
                         {String.fromCharCode(65 + optIdx)}
                       </span>
-                      <span className="flex-1">{opt.text}</span>
+                      <span dir="auto" className="flex-1">
+                        {opt.text}
+                      </span>
                       {submitted && opt.isCorrect && (
                         <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                       )}
@@ -286,8 +303,11 @@ export const DailyChallengePage: React.FC<DailyChallengePageProps> = ({ onNaviga
                 })}
               </div>
 
-              {submitted && q.explanation && (
-                <div className="p-3.5 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] text-xs sm:text-sm text-[var(--mut)] leading-relaxed">
+              {submitted && (q.explanation || q.urduExplanation) && (
+                <div
+                  dir="auto"
+                  className="p-3.5 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] text-xs sm:text-sm text-[var(--mut)] leading-relaxed"
+                >
                   <strong className="text-[var(--ink)]">{t('Explanation:', 'وضاحت:')} </strong>
                   {isUrdu && q.urduExplanation ? q.urduExplanation : q.explanation}
                 </div>
@@ -301,7 +321,10 @@ export const DailyChallengePage: React.FC<DailyChallengePageProps> = ({ onNaviga
       {!submitted && dailyQuestions.length > 0 && (
         <div className="bb-panel a flex flex-wrap items-center justify-between gap-4">
           <div className="text-sm font-bold text-[var(--mut)] tabular-nums">
-            Answered {answeredCount} of {dailyQuestions.length} questions
+            {t(
+              `Answered ${answeredCount} of ${dailyQuestions.length} questions`,
+              `${dailyQuestions.length} میں سے ${answeredCount} سوالات کے جواب دیے گئے`
+            )}
           </div>
           <button
             type="button"

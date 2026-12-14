@@ -13,6 +13,7 @@ import { MetricStrip, PageBanner } from '../components/ui/PlatformUI';
 import { useData } from '../context/DataContext';
 import { useLanguage } from '../context/LanguageContext';
 import { BOARDS, SUBJECTS } from '../data/syllabusData';
+import { trBoard, trBoardSub } from '../lib/i18n';
 import type { PageRoute } from '../types';
 
 interface AboutPageProps {
@@ -21,7 +22,7 @@ interface AboutPageProps {
 
 export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
   const { questions, papers, studyResources } = useData();
-  const { t } = useLanguage();
+  const { t, isUrdu } = useLanguage();
 
   return (
     <section className="w-full px-4 sm:px-6 lg:px-10 py-9 space-y-8 text-start">
@@ -215,8 +216,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             >
               <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" style={{ color: b.color }} />
               <div>
-                <div className="font-extrabold text-sm">{b.name}</div>
-                <div className="text-xs text-[var(--mut)]">{b.subtitle}</div>
+                <div className="font-extrabold text-sm">{trBoard(b.name, isUrdu)}</div>
+                <div className="text-xs text-[var(--mut)]">{trBoardSub(b.name, b.subtitle, isUrdu)}</div>
               </div>
             </div>
           ))}

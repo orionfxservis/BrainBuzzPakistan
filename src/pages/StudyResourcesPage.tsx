@@ -3,6 +3,13 @@ import { BookOpen, Download, ExternalLink, FileText, Search, X } from 'lucide-re
 import { ALL_GRADES, BOARDS, SUBJECTS } from '../data/syllabusData';
 import { useData } from '../context/DataContext';
 import { isUrduText, useLanguage } from '../context/LanguageContext';
+import {
+  trBoard,
+  trGrade,
+  trQuestionLang,
+  trResourceType,
+  trSubject,
+} from '../lib/i18n';
 import { toHref } from '../lib/router';
 import type { PageRoute, ResourceType, StudyResource } from '../types';
 
@@ -15,7 +22,7 @@ const RESOURCE_TYPES: ResourceType[] = ['Notes', 'Study Guide', 'Formula Sheet',
 
 export const StudyResourcesPage: React.FC<StudyResourcesPageProps> = ({ onNavigate, onOpenPath }) => {
   const { studyResources } = useData();
-  const { t } = useLanguage();
+  const { t, isUrdu } = useLanguage();
 
   const [search, setSearch] = useState('');
   const [board, setBoard] = useState('');
@@ -43,7 +50,7 @@ export const StudyResourcesPage: React.FC<StudyResourcesPageProps> = ({ onNaviga
   }, [studyResources, search, board, grade, subject, resourceType, language]);
 
   return (
-    <section className="w-full px-4 sm:px-6 lg:px-10 py-9 space-y-6">
+    <section className="w-full px-4 sm:px-6 lg:px-10 py-9 space-y-6 text-start">
       {/* Header */}
       <div className="bb-panel a flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="max-w-3xl">
@@ -117,52 +124,69 @@ export const StudyResourcesPage: React.FC<StudyResourcesPageProps> = ({ onNaviga
             className="bb-input ps-10 text-sm"
           />
         </div>
-        <select value={board} onChange={(e) => setBoard(e.target.value)} className="bb-input text-sm">
-          <option value="">All Boards</option>
+        <select
+          aria-label={t('Filter by board', 'بورڈ کے لحاظ سے فلٹر')}
+          value={board}
+          onChange={(e) => setBoard(e.target.value)}
+          className="bb-input text-sm"
+        >
+          <option value="">{t('All Boards', 'تمام بورڈز')}</option>
           {BOARDS.map((b) => (
             <option key={b.name} value={b.name}>
-              {b.name}
+              {trBoard(b.name, isUrdu)}
             </option>
           ))}
         </select>
-        <select value={grade} onChange={(e) => setGrade(e.target.value)} className="bb-input text-sm">
-          <option value="">All Classes</option>
+        <select
+          aria-label={t('Filter by class', 'جماعت کے لحاظ سے فلٹر')}
+          value={grade}
+          onChange={(e) => setGrade(e.target.value)}
+          className="bb-input text-sm"
+        >
+          <option value="">{t('All Classes', 'تمام جماعتیں')}</option>
           {ALL_GRADES.map((g) => (
             <option key={g} value={g}>
-              {g}
+              {trGrade(g, isUrdu)}
             </option>
           ))}
         </select>
-        <select value={subject} onChange={(e) => setSubject(e.target.value)} className="bb-input text-sm">
-          <option value="">All Subjects</option>
+        <select
+          aria-label={t('Filter by subject', 'مضمون کے لحاظ سے فلٹر')}
+          value={subject}
+          onChange={(e) => setSubject(e.target.value)}
+          className="bb-input text-sm"
+        >
+          <option value="">{t('All Subjects', 'تمام مضامین')}</option>
           {SUBJECTS.map((s) => (
             <option key={s.name} value={s.name}>
-              {s.name}
+              {trSubject(s.name, isUrdu)}
             </option>
           ))}
         </select>
         <div className="grid grid-cols-2 gap-2">
           <select
+            aria-label={t('Filter by resource type', 'قسم کے لحاظ سے فلٹر')}
             value={resourceType}
             onChange={(e) => setResourceType(e.target.value)}
             className="bb-input text-xs"
           >
-            <option value="">All Types</option>
+            <option value="">{t('All Types', 'تمام اقسام')}</option>
             {RESOURCE_TYPES.map((rt) => (
               <option key={rt} value={rt}>
-                {rt}
+                {trResourceType(rt, isUrdu)}
               </option>
             ))}
           </select>
           <select
+            aria-label={t('Filter by language', 'زبان کے لحاظ سے فلٹر')}
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
             className="bb-input text-xs"
           >
-            <option value="">Lang</option>
-            <option value="English">English</option>
-            <option value="Urdu">Urdu</option>
-            <option value="Bilingual">Bilingual</option>
+            <option value="">{t('Lang', 'زبان')}</option>
+            <option value="English">{trQuestionLang('English', isUrdu)}</option>
+            <option value="Urdu">{trQuestionLang('Urdu', isUrdu)}</option>
+            <option value="Bilingual">{trQuestionLang('Bilingual', isUrdu)}</option>
           </select>
         </div>
       </div>
@@ -171,9 +195,17 @@ export const StudyResourcesPage: React.FC<StudyResourcesPageProps> = ({ onNaviga
       {filtered.length === 0 ? (
         <div className="bb-panel a text-center py-10 space-y-2">
           <FileText className="w-8 h-8 text-[var(--co)] mx-auto" />
-          <p className="font-bold text-base m-0">No study resources match those filters yet.</p>
+          <p className="font-bold text-base m-0">
+            {t(
+              'No study resources match those filters yet.',
+              'ان فلٹرز کے تحت فی الحال کوئی اسٹڈی ریسورس موجود نہیں۔'
+            )}
+          </p>
           <p className="text-xs text-[var(--mut)] m-0">
-            Try clearing a filter or check Printable Class Papers for full board model papers.
+            {t(
+              'Try clearing a filter or check Printable Class Papers for full board model papers.',
+              'کوئی فلٹر ہٹا کر دوبارہ دیکھیں یا مکمل بورڈ ماڈل پیپرز کے لیے پرانے پرچوں کا صفحہ کھولیں۔'
+            )}
           </p>
         </div>
       ) : (
@@ -196,14 +228,15 @@ export const StudyResourcesPage: React.FC<StudyResourcesPageProps> = ({ onNaviga
               >
                 <div>
                   <div className="text-xs font-bold text-[var(--mut)] mb-2">
-                    <span style={{ color: accent }}>{res.resourceType}</span> · {res.board} · {res.grade} ·{' '}
-                    {res.language}
+                    <span style={{ color: accent }}>{trResourceType(res.resourceType, isUrdu)}</span> ·{' '}
+                    {trBoard(res.board, isUrdu)} · {trGrade(res.grade, isUrdu)} ·{' '}
+                    {trQuestionLang(res.language, isUrdu)}
                   </div>
                   <h2 dir={rtl ? 'rtl' : 'ltr'} className="text-lg font-extrabold leading-snug m-0">
                     {res.title}
                   </h2>
                   <div className="text-xs font-semibold text-[var(--co)] mt-1">
-                    {res.subject}
+                    {trSubject(res.subject, isUrdu)}
                     {res.chapter ? ` · ${res.chapter}` : ''}
                   </div>
                   <p
@@ -231,7 +264,7 @@ export const StudyResourcesPage: React.FC<StudyResourcesPageProps> = ({ onNaviga
                       className="bb-btn te sm no-underline"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
-                      <span>{res.fileName || 'Attachment'}</span>
+                      <span>{res.fileName || t('Attachment', 'فائل')}</span>
                     </a>
                   )}
                 </div>
@@ -248,8 +281,10 @@ export const StudyResourcesPage: React.FC<StudyResourcesPageProps> = ({ onNaviga
             <div className="flex items-start justify-between gap-4 pb-3 border-b border-[var(--ln)]">
               <div>
                 <div className="text-xs font-bold text-[var(--co)]">
-                  {activeResource.resourceType} · {activeResource.board} · {activeResource.grade} ·{' '}
-                  {activeResource.subject} · {activeResource.language}
+                  {trResourceType(activeResource.resourceType, isUrdu)} ·{' '}
+                  {trBoard(activeResource.board, isUrdu)} · {trGrade(activeResource.grade, isUrdu)} ·{' '}
+                  {trSubject(activeResource.subject, isUrdu)} ·{' '}
+                  {trQuestionLang(activeResource.language, isUrdu)}
                 </div>
                 <h2
                   dir={isUrduText(activeResource.title) ? 'rtl' : 'ltr'}
@@ -259,12 +294,13 @@ export const StudyResourcesPage: React.FC<StudyResourcesPageProps> = ({ onNaviga
                 </h2>
                 {activeResource.chapter && (
                   <div className="text-xs text-[var(--mut)] mt-1">
-                    Chapter: {activeResource.chapter}
+                    {t('Chapter:', 'باب:')} {activeResource.chapter}
                   </div>
                 )}
               </div>
               <button
                 type="button"
+                aria-label={t('Close', 'بند کریں')}
                 onClick={() => setActiveResource(null)}
                 className="w-9 h-9 rounded-full border border-[var(--ln)] grid place-items-center bg-[var(--surface-alt)] text-[var(--ink)] cursor-pointer shrink-0"
               >
@@ -281,7 +317,7 @@ export const StudyResourcesPage: React.FC<StudyResourcesPageProps> = ({ onNaviga
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--ln)]">
               <span className="text-xs text-[var(--mut)]">
-                Prepared by {activeResource.authorName}
+                {t('Prepared by', 'تیار کردہ:')} {activeResource.authorName}
               </span>
               <div className="flex gap-2">
                 {activeResource.fileUrl && (
@@ -292,7 +328,7 @@ export const StudyResourcesPage: React.FC<StudyResourcesPageProps> = ({ onNaviga
                     className="bb-btn te sm no-underline"
                   >
                     <Download className="w-4 h-4" />
-                    <span>Download File</span>
+                    <span>{t('Download File', 'فائل ڈاؤن لوڈ کریں')}</span>
                   </a>
                 )}
                 <button
@@ -300,7 +336,7 @@ export const StudyResourcesPage: React.FC<StudyResourcesPageProps> = ({ onNaviga
                   onClick={() => setActiveResource(null)}
                   className="bb-btn gh sm"
                 >
-                  Close
+                  {t('Close', 'بند کریں')}
                 </button>
               </div>
             </div>

@@ -28,6 +28,15 @@ import {
   type SeoRouteEntry,
 } from '../data/seoCatalog';
 import { BOARDS, CHAPTERS_BY_SUBJECT, CLASS_METADATA, SUBJECTS } from '../data/syllabusData';
+import {
+  trBoard,
+  trDifficulty,
+  trGrade,
+  trPaperType,
+  trQuestionLang,
+  trResourceType,
+  trSubject,
+} from '../lib/i18n';
 import { exportClassPaperPdf } from '../lib/pdfExport';
 import { toHref } from '../lib/router';
 import type { ClassPaper, PageRoute, Question, StudyResource } from '../types';
@@ -135,14 +144,14 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
   }, [entry.kind, t]);
 
   const shortTitle = useMemo(() => {
-    if (entry.grade) return entry.grade;
-    if (entry.board) return entry.board;
-    if (entry.subject) return entry.subject;
-    if (entry.slug === 'past-papers') return 'Past Papers';
-    if (entry.slug === 'notes') return 'Study Notes';
-    if (entry.slug === 'solved-questions') return 'Solved Questions';
+    if (entry.grade) return trGrade(entry.grade, isUrdu);
+    if (entry.board) return trBoard(entry.board, isUrdu);
+    if (entry.subject) return trSubject(entry.subject, isUrdu);
+    if (entry.slug === 'past-papers') return t('Past Papers', 'پرانے پرچے');
+    if (entry.slug === 'notes') return t('Study Notes', 'اسٹڈی نوٹس');
+    if (entry.slug === 'solved-questions') return t('Solved Questions', 'حل شدہ سوالات');
     return entry.slug?.toUpperCase() || entry.h1;
-  }, [entry]);
+  }, [entry, isUrdu, t]);
 
   const subjectCards = useMemo(() => {
     const focusSubjects = scopeGrade
@@ -458,7 +467,7 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
               title={t('Board Past Papers & Model Papers', 'بورڈ کے پرانے اور ماڈل پرچے')}
             />
             <select
-              aria-label="Filter past papers by board"
+              aria-label={t('Filter past papers by board', 'بورڈ کے لحاظ سے پرانے پرچے فلٹر کریں')}
               value={subFilterBoard}
               onChange={(e) => setSubFilterBoard(e.target.value)}
               className="bb-input text-sm sm:w-56"
@@ -466,7 +475,7 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
               <option value="">{t('All Boards & Exams', 'تمام تعلیمی بورڈز')}</option>
               {BOARDS.map((b) => (
                 <option key={b.name} value={b.name}>
-                  {b.name}
+                  {trBoard(b.name, isUrdu)}
                 </option>
               ))}
             </select>
@@ -483,11 +492,14 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
                 >
                   <div>
                     <div className="text-xs font-bold mb-1" style={{ color }}>
-                      {paper.board} · {paper.grade}
+                      {trBoard(paper.board, isUrdu)} · {trGrade(paper.grade, isUrdu)}
                     </div>
-                    <h3 className="text-base sm:text-lg font-extrabold leading-snug mb-1.5">{paper.title}</h3>
+                    <h3 dir="auto" className="text-base sm:text-lg font-extrabold leading-snug mb-1.5">
+                      {paper.title}
+                    </h3>
                     <div className="text-xs text-[var(--mut)] tabular-nums">
-                      {paper.subject} · {paper.paperType} · {paper.year} · {paper.totalMarks} Marks
+                      {trSubject(paper.subject, isUrdu)} · {trPaperType(paper.paperType, isUrdu)} ·{' '}
+                      {paper.year} · {paper.totalMarks} {t('Marks', 'نمبر')}
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2 pt-2 border-t border-[var(--ln)]">
@@ -525,7 +537,7 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
               title={t('Read Chapter Study Notes & Guides', 'ابواب کے اسٹڈی نوٹس اور گائیڈز پڑھیں')}
             />
             <select
-              aria-label="Filter notes by subject"
+              aria-label={t('Filter notes by subject', 'مضمون کے لحاظ سے نوٹس فلٹر کریں')}
               value={subFilterSubject}
               onChange={(e) => setSubFilterSubject(e.target.value)}
               className="bb-input text-sm sm:w-56"
@@ -533,7 +545,7 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
               <option value="">{t('All Subjects', 'تمام مضامین')}</option>
               {SUBJECTS.map((s) => (
                 <option key={s.name} value={s.name}>
-                  {s.name}
+                  {trSubject(s.name, isUrdu)}
                 </option>
               ))}
             </select>
@@ -550,13 +562,14 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
                 >
                   <div>
                     <div className="text-xs font-extrabold text-[var(--ok)] mb-1">
-                      {res.resourceType} · {res.board} · {res.grade} · {res.language}
+                      {trResourceType(res.resourceType, isUrdu)} · {trBoard(res.board, isUrdu)} ·{' '}
+                      {trGrade(res.grade, isUrdu)} · {trQuestionLang(res.language, isUrdu)}
                     </div>
                     <h3 dir={rtl ? 'rtl' : 'ltr'} className="text-base sm:text-lg font-extrabold leading-snug m-0">
                       {res.title}
                     </h3>
                     <div className="text-xs font-semibold text-[var(--co)] mt-1">
-                      {res.subject}
+                      {trSubject(res.subject, isUrdu)}
                       {res.chapter ? ` · ${res.chapter}` : ''}
                     </div>
                     <p dir={rtl ? 'rtl' : 'ltr'} className="text-xs text-[var(--mut)] mt-2 mb-0 line-clamp-3">
@@ -584,7 +597,7 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
           <SectionHeader
             eyebrow={t('Classes in This Board', 'اس بورڈ کی جماعتیں')}
             eyebrowColor="var(--te)"
-            title={t(`${boardMeta.name} Classes & Standards`, `${boardMeta.name} کی جماعتیں`)}
+            title={t(`${boardMeta.name} Classes & Standards`, `${trBoard(boardMeta.name, true)} کی جماعتیں`)}
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {boardMeta.grades.map((grade) => {
@@ -605,8 +618,10 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
                     <div className="text-xs font-extrabold uppercase tracking-wider" style={{ color: boardMeta.color }}>
                       {boardMeta.shortName}
                     </div>
-                    <h3 className="text-lg font-extrabold mt-1 mb-0.5">{grade}</h3>
-                    <div className="text-xs text-[var(--mut)] tabular-nums">{gCount} MCQs</div>
+                    <h3 className="text-lg font-extrabold mt-1 mb-0.5">{trGrade(grade, isUrdu)}</h3>
+                    <div className="text-xs text-[var(--mut)] tabular-nums">
+                      {gCount} {t('MCQs', 'سوالات')}
+                    </div>
                   </div>
                   <span className="text-xs font-bold mt-3 inline-flex items-center gap-1" style={{ color: boardMeta.color }}>
                     <span>{t('Open Class Hub', 'کلاس پیج کھولیں')}</span>
@@ -640,10 +655,10 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-2xl">{sub.icon}</span>
                       <span className="text-xs font-bold text-[var(--mut)] tabular-nums">
-                        {sub.count} MCQs
+                        {sub.count} {t('MCQs', 'سوالات')}
                       </span>
                     </div>
-                    <h3 className="text-base font-extrabold m-0">{sub.name}</h3>
+                    <h3 className="text-base font-extrabold m-0">{trSubject(sub.name, isUrdu)}</h3>
                   </div>
 
                   <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--ln)]">
@@ -696,7 +711,7 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
           <div className="flex flex-wrap items-center gap-2 mb-6">
             {entry.slug === 'solved-questions' && (
               <select
-                aria-label="Filter solved questions by subject"
+                aria-label={t('Filter solved questions by subject', 'مضمون کے لحاظ سے حل شدہ سوالات فلٹر کریں')}
                 value={subFilterSubject}
                 onChange={(e) => setSubFilterSubject(e.target.value)}
                 className="bb-input text-xs sm:w-44"
@@ -704,7 +719,7 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
                 <option value="">{t('All Subjects', 'تمام مضامین')}</option>
                 {SUBJECTS.map((s) => (
                   <option key={s.name} value={s.name}>
-                    {s.name}
+                    {trSubject(s.name, isUrdu)}
                   </option>
                 ))}
               </select>
@@ -743,7 +758,11 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
                 <div key={q.id} className="bb-panel p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="text-xs font-bold text-[var(--mut)]">
-                      <span className="text-[var(--co)] font-extrabold tabular-nums">Q{idx + 1}</span> · {q.board} · {q.grade} · {q.subject} · {q.difficulty}
+                      <span className="text-[var(--co)] font-extrabold tabular-nums">
+                        {t(`Q${idx + 1}`, `سوال ${idx + 1}`)}
+                      </span>{' '}
+                      · {trBoard(q.board, isUrdu)} · {trGrade(q.grade, isUrdu)} ·{' '}
+                      {trSubject(q.subject, isUrdu)} · {trDifficulty(q.difficulty, isUrdu)}
                     </div>
                     <button
                       type="button"
@@ -806,14 +825,15 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
                           <span className="font-bold">{correctOpt.text}</span>
                         </div>
                       )}
-                      {q.explanation && (
+                      {(q.explanation || q.urduExplanation) && (
                         <div>
                           <strong className="text-[var(--te)]">{t('Explanation:', 'وضاحت:')} </strong>
-                          {q.explanation}
+                          {isUrdu && q.urduExplanation ? q.urduExplanation : q.explanation}
                         </div>
                       )}
                       <div className="text-[11px] font-bold text-[var(--mut)] pt-1">
-                        {t('Answer Reference:', 'نصاب حوالہ:')} {q.board} · {q.grade} · {q.subject} Curriculum ({q.authorName})
+                        {t('Answer Reference:', 'نصاب حوالہ:')} {trBoard(q.board, isUrdu)} ·{' '}
+                        {trGrade(q.grade, isUrdu)} · {trSubject(q.subject, isUrdu)} ({q.authorName})
                       </div>
                     </div>
                   )}
@@ -845,9 +865,10 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
                   className="w-full text-start p-3 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] hover:border-[var(--ok)] cursor-pointer transition-colors"
                 >
                   <div className="text-[11px] font-extrabold text-[var(--ok)]">
-                    {res.resourceType} · {res.language} · {res.grade}
+                    {trResourceType(res.resourceType, isUrdu)} · {trQuestionLang(res.language, isUrdu)} ·{' '}
+                    {trGrade(res.grade, isUrdu)}
                   </div>
-                  <div className="text-sm font-bold mt-0.5 text-[var(--ink)]">{res.title}</div>
+                  <div dir="auto" className="text-sm font-bold mt-0.5 text-[var(--ink)]">{res.title}</div>
                 </button>
               ))}
             </div>
@@ -883,9 +904,9 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
                   className="w-full text-start p-3 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] hover:border-[var(--co)] cursor-pointer transition-colors"
                 >
                   <div className="text-[11px] font-extrabold text-[var(--co)]">
-                    {p.paperType} · {p.year} · {p.board}
+                    {trPaperType(p.paperType, isUrdu)} · {p.year} · {trBoard(p.board, isUrdu)}
                   </div>
-                  <div className="text-sm font-bold mt-0.5 text-[var(--ink)]">{p.title}</div>
+                  <div dir="auto" className="text-sm font-bold mt-0.5 text-[var(--ink)]">{p.title}</div>
                 </button>
               ))}
             </div>
@@ -941,15 +962,15 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
             </a>
           ))}
           {[
-            { path: '/boards/punjab-board/', label: 'Punjab Board' },
-            { path: '/boards/aga-khan-board/', label: 'Aga Khan Board' },
-            { path: '/subjects/biology/', label: 'Biology MCQs' },
-            { path: '/subjects/mathematics/', label: 'Mathematics MCQs' },
-            { path: '/competitive-exams/fpsc/', label: 'FPSC & PPSC Prep' },
-            { path: '/competitive-exams/nts/', label: 'NTS NAT & GAT' },
-            { path: '/study-resources/past-papers/', label: 'Solved Past Papers' },
-            { path: '/study-resources/notes/', label: 'Study Notes' },
-            { path: '/study-resources/solved-questions/', label: 'Solved Questions' },
+            { path: '/boards/punjab-board/', label: t('Punjab Board', 'پنجاب بورڈ') },
+            { path: '/boards/aga-khan-board/', label: t('Aga Khan Board', 'آغا خان بورڈ') },
+            { path: '/subjects/biology/', label: t('Biology MCQs', 'بائیولوجی MCQs') },
+            { path: '/subjects/mathematics/', label: t('Mathematics MCQs', 'ریاضی MCQs') },
+            { path: '/competitive-exams/fpsc/', label: t('FPSC & PPSC Prep', 'FPSC اور PPSC تیاری') },
+            { path: '/competitive-exams/nts/', label: t('NTS NAT & GAT', 'NTS NAT اور GAT') },
+            { path: '/study-resources/past-papers/', label: t('Solved Past Papers', 'حل شدہ پرانے پرچے') },
+            { path: '/study-resources/notes/', label: t('Study Notes', 'اسٹڈی نوٹس') },
+            { path: '/study-resources/solved-questions/', label: t('Solved Questions', 'حل شدہ سوالات') },
           ]
             .filter((item) => item.path !== entry.path)
             .map((item) => (
@@ -975,17 +996,19 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
             <div className="flex items-start justify-between gap-4 pb-3 border-b border-[var(--ln)]">
               <div>
                 <div className="text-xs font-bold text-[var(--co)]">
-                  {activePaper.board} · {activePaper.grade} · {activePaper.subject} ({activePaper.year})
+                  {trBoard(activePaper.board, isUrdu)} · {trGrade(activePaper.grade, isUrdu)} ·{' '}
+                  {trSubject(activePaper.subject, isUrdu)} ({activePaper.year})
                 </div>
-                <h2 className="text-xl sm:text-2xl font-extrabold mt-1 m-0">{activePaper.title}</h2>
+                <h2 dir="auto" className="text-xl sm:text-2xl font-extrabold mt-1 m-0">{activePaper.title}</h2>
                 <div className="text-xs text-[var(--mut)] mt-1 tabular-nums">
-                  {activePaper.paperType} · {activePaper.durationMinutes} minutes · {activePaper.totalMarks} marks
+                  {trPaperType(activePaper.paperType, isUrdu)} · {activePaper.durationMinutes}{' '}
+                  {t('minutes', 'منٹ')} · {activePaper.totalMarks} {t('marks', 'نمبر')}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setActivePaper(null)}
-                aria-label="Close paper viewer"
+                aria-label={t('Close paper viewer', 'پرچہ بند کریں')}
                 className="w-9 h-9 rounded-full border border-[var(--ln)] grid place-items-center bg-[var(--surface-alt)] text-[var(--ink)] cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
@@ -995,11 +1018,11 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
             <div className="space-y-5">
               {activePaper.sections.map((sec, idx) => (
                 <div key={idx} className="space-y-2">
-                  <div className="font-extrabold text-sm sm:text-base text-[var(--te)]">{sec.heading}</div>
-                  {sec.instructions && <p className="text-xs italic text-[var(--mut)] m-0">{sec.instructions}</p>}
+                  <div dir="auto" className="font-extrabold text-sm sm:text-base text-[var(--te)]">{sec.heading}</div>
+                  {sec.instructions && <p dir="auto" className="text-xs italic text-[var(--mut)] m-0">{sec.instructions}</p>}
                   <div className="space-y-2">
                     {sec.items.map((item, iIdx) => (
-                      <div key={iIdx} className="p-3 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] text-sm leading-relaxed">
+                      <div key={iIdx} dir="auto" className="p-3 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] text-sm leading-relaxed">
                         {item}
                       </div>
                     ))}
@@ -1010,11 +1033,11 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
 
             <div className="pt-3 border-t border-[var(--ln)] flex flex-wrap justify-end gap-2">
               <button type="button" onClick={() => setActivePaper(null)} className="bb-btn gh sm">
-                Close
+                {t('Close', 'بند کریں')}
               </button>
               <button type="button" onClick={() => exportClassPaperPdf(activePaper)} className="bb-btn sm">
                 <Download className="w-4 h-4" />
-                <span>Download Paper PDF</span>
+                <span>{t('Download Paper PDF', 'پرچہ PDF ڈاؤن لوڈ کریں')}</span>
               </button>
             </div>
           </div>
@@ -1028,7 +1051,9 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
             <div className="flex items-start justify-between gap-4 pb-3 border-b border-[var(--ln)]">
               <div>
                 <div className="text-xs font-bold text-[var(--co)]">
-                  {activeResource.resourceType} · {activeResource.board} · {activeResource.grade} · {activeResource.subject}
+                  {trResourceType(activeResource.resourceType, isUrdu)} ·{' '}
+                  {trBoard(activeResource.board, isUrdu)} · {trGrade(activeResource.grade, isUrdu)} ·{' '}
+                  {trSubject(activeResource.subject, isUrdu)}
                 </div>
                 <h2 dir={isUrduText(activeResource.title) ? 'rtl' : 'ltr'} className="text-xl sm:text-2xl font-extrabold mt-1 m-0">
                   {activeResource.title}
@@ -1037,7 +1062,7 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveResource(null)}
-                aria-label="Close study note"
+                aria-label={t('Close study note', 'اسٹڈی نوٹ بند کریں')}
                 className="w-9 h-9 rounded-full border border-[var(--ln)] grid place-items-center bg-[var(--surface-alt)] text-[var(--ink)] cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
@@ -1051,7 +1076,7 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
             </div>
             <div className="flex justify-end pt-2 border-t border-[var(--ln)]">
               <button type="button" onClick={() => setActiveResource(null)} className="bb-btn gh sm">
-                Close
+                {t('Close', 'بند کریں')}
               </button>
             </div>
           </div>

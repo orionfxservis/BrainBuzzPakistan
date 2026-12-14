@@ -11,44 +11,51 @@ interface LegalPageProps {
 }
 
 export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
+  const { t } = useLanguage();
   return (
     <section className="w-full px-4 sm:px-6 lg:px-10 py-9 space-y-6 text-start">
       <div className="max-w-[960px] mx-auto space-y-6">
         <PageBanner
-          eyebrow="Legal & Privacy"
+          eyebrow={t('Legal & Privacy', 'قانونی اور رازداری')}
           eyebrowColor="var(--te)"
           icon={<ShieldCheck className="w-4 h-4" />}
-          title="Privacy Policy – BrainBuzz Pakistan"
-          description="Effective Date: 12 December 2026 · Last Updated: 12 December 2026 · Designed & Developed By: Orion Fx"
+          title={t('Privacy Policy – BrainBuzz Pakistan', 'پرائیویسی پالیسی – BrainBuzz Pakistan')}
+          description={t(
+            'Effective Date: 12 December 2026 · Last Updated: 12 December 2026 · Designed & Developed By: Orion Fx',
+            'موثر تاریخ: 12 دسمبر 2026 · آخری اپڈیٹ: 12 دسمبر 2026 · ڈیزائن و تیاری: Orion Fx'
+          )}
         />
 
         <div className="bb-panel a grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs sm:text-sm text-[var(--mut)]">
           <div>
-            <strong className="text-[var(--ink)]">Effective Date:</strong> 12 December 2026
+            <strong className="text-[var(--ink)]">{t('Effective Date:', 'موثر تاریخ:')}</strong>{' '}
+            {t('12 December 2026', '12 دسمبر 2026')}
           </div>
           <div>
-            <strong className="text-[var(--ink)]">Last Updated:</strong> 12 December 2026
+            <strong className="text-[var(--ink)]">{t('Last Updated:', 'آخری اپڈیٹ:')}</strong>{' '}
+            {t('12 December 2026', '12 دسمبر 2026')}
           </div>
           <div>
-            <strong className="text-[var(--ink)]">Platform:</strong> BrainBuzz Pakistan
+            <strong className="text-[var(--ink)]">{t('Platform:', 'پلیٹ فارم:')}</strong> BrainBuzz Pakistan
           </div>
           <div className="sm:col-span-2">
-            <strong className="text-[var(--ink)]">Website:</strong>{' '}
+            <strong className="text-[var(--ink)]">{t('Website:', 'ویب سائٹ:')}</strong>{' '}
             <a
               href="https://orionfxservis.github.io/BrainBuzzPakistan/"
               target="_blank"
               rel="noopener noreferrer"
+              dir="ltr"
               className="text-[var(--co)] font-bold underline break-all"
             >
               https://orionfxservis.github.io/BrainBuzzPakistan/
             </a>
           </div>
           <div>
-            <strong className="text-[var(--ink)]">Designed &amp; Developed By:</strong> Orion Fx
+            <strong className="text-[var(--ink)]">{t('Designed & Developed By:', 'ڈیزائن و تیاری:')}</strong> Orion Fx
           </div>
         </div>
 
-        <article className="bb-panel a space-y-7 text-sm text-[var(--mut)] leading-relaxed">
+        <article dir="ltr" className="bb-panel a space-y-7 text-sm text-[var(--mut)] leading-relaxed text-left">
           <div className="space-y-2.5">
             <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">1. Introduction</h2>
             <p className="m-0">
@@ -780,33 +787,40 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
 };
 
 export const TermsOfServicePage: React.FC<LegalPageProps> = ({ onNavigate }) => {
+  const { t } = useLanguage();
   return (
     <section className="w-full px-4 sm:px-6 lg:px-10 py-9 space-y-6 text-start">
       <div className="max-w-[960px] mx-auto space-y-6">
         <PageBanner
-          eyebrow="Platform Terms"
+          eyebrow={t('Platform Terms', 'پلیٹ فارم کی شرائط')}
           eyebrowColor="var(--co)"
           icon={<FileText className="w-4 h-4" />}
-          title="Terms of Service – BrainBuzz Pakistan"
-          description="Effective Date: 12 December 2026 · Last Updated: 12 December 2026 · Operated By: Orion Fx"
+          title={t('Terms of Service – BrainBuzz Pakistan', 'شرائطِ خدمت – BrainBuzz Pakistan')}
+          description={t(
+            'Effective Date: 12 December 2026 · Last Updated: 12 December 2026 · Operated By: Orion Fx',
+            'موثر تاریخ: 12 دسمبر 2026 · آخری اپڈیٹ: 12 دسمبر 2026 · منتظم: Orion Fx'
+          )}
         />
 
         <div className="bb-panel a grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm text-[var(--mut)]">
           <div>
-            <strong className="text-[var(--ink)]">Effective Date:</strong> 12 December 2026
+            <strong className="text-[var(--ink)]">{t('Effective Date:', 'موثر تاریخ:')}</strong>{' '}
+            {t('12 December 2026', '12 دسمبر 2026')}
           </div>
           <div>
-            <strong className="text-[var(--ink)]">Last Updated:</strong> 12 December 2026
+            <strong className="text-[var(--ink)]">{t('Last Updated:', 'آخری اپڈیٹ:')}</strong>{' '}
+            {t('12 December 2026', '12 دسمبر 2026')}
           </div>
           <div>
-            <strong className="text-[var(--ink)]">Operated By:</strong> Orion Fx
+            <strong className="text-[var(--ink)]">{t('Operated By:', 'منتظم:')}</strong> Orion Fx
           </div>
           <div className="sm:col-span-2 lg:col-span-4">
-            <strong className="text-[var(--ink)]">Website:</strong>{' '}
+            <strong className="text-[var(--ink)]">{t('Website:', 'ویب سائٹ:')}</strong>{' '}
             <a
               href="https://orionfxservis.github.io/BrainBuzzPakistan/"
               target="_blank"
               rel="noopener noreferrer"
+              dir="ltr"
               className="text-[var(--co)] font-bold underline break-all"
             >
               https://orionfxservis.github.io/BrainBuzzPakistan/
@@ -814,7 +828,7 @@ export const TermsOfServicePage: React.FC<LegalPageProps> = ({ onNavigate }) => 
           </div>
         </div>
 
-        <article className="bb-panel a space-y-7 text-sm text-[var(--mut)] leading-relaxed">
+        <article dir="ltr" className="bb-panel a space-y-7 text-sm text-[var(--mut)] leading-relaxed text-left">
           <div className="space-y-2.5">
             <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">1. Introduction and Acceptance</h2>
             <p className="m-0">
@@ -1408,10 +1422,10 @@ export const TermsOfServicePage: React.FC<LegalPageProps> = ({ onNavigate }) => 
 
           <div className="pt-1 flex flex-wrap gap-3">
             <a href={assetUrl('pages/policy.html')} className="bb-btn gh sm no-underline">
-              Read Privacy Policy
+              {t('Read Privacy Policy', 'پرائیویسی پالیسی پڑھیں')}
             </a>
             <button type="button" onClick={() => onNavigate('about')} className="bb-btn gh sm">
-              About BrainBuzzPakistan
+              {t('About BrainBuzzPakistan', 'BrainBuzzPakistan کا تعارف')}
             </button>
           </div>
         </article>
@@ -1421,33 +1435,40 @@ export const TermsOfServicePage: React.FC<LegalPageProps> = ({ onNavigate }) => 
 };
 
 export const CodeOfConductPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
+  const { t } = useLanguage();
   return (
     <section className="w-full px-4 sm:px-6 lg:px-10 py-9 space-y-6 text-start">
       <div className="max-w-[960px] mx-auto space-y-6">
         <PageBanner
-          eyebrow="Legal & Policies"
+          eyebrow={t('Legal & Policies', 'قوانین اور پالیسیاں')}
           eyebrowColor="var(--te)"
           icon={<Scale className="w-4 h-4" />}
-          title="Student Code of Conduct – BrainBuzz Pakistan"
-          description="Effective Date: 12 December 2026 · Last Updated: 12 December 2026 · Platform Operator: Orion Fx"
+          title={t('Student Code of Conduct – BrainBuzz Pakistan', 'طلباء کا ضابطۂ اخلاق – BrainBuzz Pakistan')}
+          description={t(
+            'Effective Date: 12 December 2026 · Last Updated: 12 December 2026 · Platform Operator: Orion Fx',
+            'موثر تاریخ: 12 دسمبر 2026 · آخری اپڈیٹ: 12 دسمبر 2026 · منتظم: Orion Fx'
+          )}
         />
 
         <div className="bb-panel a grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm text-[var(--mut)]">
           <div>
-            <strong className="text-[var(--ink)]">Effective Date:</strong> 12 December 2026
+            <strong className="text-[var(--ink)]">{t('Effective Date:', 'موثر تاریخ:')}</strong>{' '}
+            {t('12 December 2026', '12 دسمبر 2026')}
           </div>
           <div>
-            <strong className="text-[var(--ink)]">Last Updated:</strong> 12 December 2026
+            <strong className="text-[var(--ink)]">{t('Last Updated:', 'آخری اپڈیٹ:')}</strong>{' '}
+            {t('12 December 2026', '12 دسمبر 2026')}
           </div>
           <div>
-            <strong className="text-[var(--ink)]">Platform Operator:</strong> Orion Fx
+            <strong className="text-[var(--ink)]">{t('Platform Operator:', 'پلیٹ فارم منتظم:')}</strong> Orion Fx
           </div>
           <div className="sm:col-span-2 lg:col-span-4">
-            <strong className="text-[var(--ink)]">Website:</strong>{' '}
+            <strong className="text-[var(--ink)]">{t('Website:', 'ویب سائٹ:')}</strong>{' '}
             <a
               href="https://orionfxservis.github.io/BrainBuzzPakistan/"
               target="_blank"
               rel="noopener noreferrer"
+              dir="ltr"
               className="text-[var(--co)] font-bold underline break-all"
             >
               https://orionfxservis.github.io/BrainBuzzPakistan/
@@ -1455,7 +1476,7 @@ export const CodeOfConductPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        <article className="bb-panel a space-y-7 text-sm text-[var(--mut)] leading-relaxed">
+        <article dir="ltr" className="bb-panel a space-y-7 text-sm text-[var(--mut)] leading-relaxed text-left">
           <div className="space-y-2.5">
             <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">1. Introduction</h2>
             <p className="m-0">
@@ -1975,13 +1996,13 @@ export const CodeOfConductPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
 
           <div className="pt-1 flex flex-wrap gap-3">
             <button type="button" onClick={() => onNavigate('terms')} className="bb-btn gh sm">
-              Read Terms of Service
+              {t('Read Terms of Service', 'شرائطِ خدمت پڑھیں')}
             </button>
             <a href={assetUrl('pages/policy.html')} className="bb-btn gh sm no-underline">
-              Read Privacy Policy
+              {t('Read Privacy Policy', 'پرائیویسی پالیسی پڑھیں')}
             </a>
             <button type="button" onClick={() => onNavigate('contact')} className="bb-btn gh sm">
-              Contact Support
+              {t('Contact Support', 'سپورٹ سے رابطہ کریں')}
             </button>
           </div>
         </article>
@@ -1991,33 +2012,40 @@ export const CodeOfConductPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
 };
 
 export const CookiesPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
+  const { t } = useLanguage();
   return (
     <section className="w-full px-4 sm:px-6 lg:px-10 py-9 space-y-6 text-start">
       <div className="max-w-[960px] mx-auto space-y-6">
         <PageBanner
-          eyebrow="Legal & Policies"
+          eyebrow={t('Legal & Policies', 'قوانین اور پالیسیاں')}
           eyebrowColor="var(--co)"
           icon={<Cookie className="w-4 h-4" />}
-          title="Cookies Policy – BrainBuzz Pakistan"
-          description="Effective Date: 12 December 2026 · Last Updated: 12 December 2026 · Platform Operator: Orion Fx"
+          title={t('Cookies Policy – BrainBuzz Pakistan', 'کوکیز پالیسی – BrainBuzz Pakistan')}
+          description={t(
+            'Effective Date: 12 December 2026 · Last Updated: 12 December 2026 · Platform Operator: Orion Fx',
+            'موثر تاریخ: 12 دسمبر 2026 · آخری اپڈیٹ: 12 دسمبر 2026 · منتظم: Orion Fx'
+          )}
         />
 
         <div className="bb-panel a grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm text-[var(--mut)]">
           <div>
-            <strong className="text-[var(--ink)]">Effective Date:</strong> 12 December 2026
+            <strong className="text-[var(--ink)]">{t('Effective Date:', 'موثر تاریخ:')}</strong>{' '}
+            {t('12 December 2026', '12 دسمبر 2026')}
           </div>
           <div>
-            <strong className="text-[var(--ink)]">Last Updated:</strong> 12 December 2026
+            <strong className="text-[var(--ink)]">{t('Last Updated:', 'آخری اپڈیٹ:')}</strong>{' '}
+            {t('12 December 2026', '12 دسمبر 2026')}
           </div>
           <div>
-            <strong className="text-[var(--ink)]">Platform Operator:</strong> Orion Fx
+            <strong className="text-[var(--ink)]">{t('Platform Operator:', 'پلیٹ فارم منتظم:')}</strong> Orion Fx
           </div>
           <div className="sm:col-span-2 lg:col-span-4">
-            <strong className="text-[var(--ink)]">Website:</strong>{' '}
+            <strong className="text-[var(--ink)]">{t('Website:', 'ویب سائٹ:')}</strong>{' '}
             <a
               href="https://orionfxservis.github.io/BrainBuzzPakistan/"
               target="_blank"
               rel="noopener noreferrer"
+              dir="ltr"
               className="text-[var(--co)] font-bold underline break-all"
             >
               https://orionfxservis.github.io/BrainBuzzPakistan/
@@ -2025,7 +2053,7 @@ export const CookiesPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        <article className="bb-panel a space-y-7 text-sm text-[var(--mut)] leading-relaxed">
+        <article dir="ltr" className="bb-panel a space-y-7 text-sm text-[var(--mut)] leading-relaxed text-left">
           <div className="space-y-2.5">
             <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">1. Introduction</h2>
             <p className="m-0">
@@ -2666,13 +2694,13 @@ export const CookiesPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
 
           <div className="pt-1 flex flex-wrap gap-3">
             <a href={assetUrl('pages/policy.html')} className="bb-btn gh sm no-underline">
-              Read Privacy Policy
+              {t('Read Privacy Policy', 'پرائیویسی پالیسی پڑھیں')}
             </a>
             <button type="button" onClick={() => onNavigate('terms')} className="bb-btn gh sm">
-              Read Terms of Service
+              {t('Read Terms of Service', 'شرائطِ خدمت پڑھیں')}
             </button>
             <button type="button" onClick={() => onNavigate('contact')} className="bb-btn gh sm">
-              Contact Support
+              {t('Contact Support', 'سپورٹ سے رابطہ کریں')}
             </button>
           </div>
         </article>

@@ -120,12 +120,26 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
+              onClick={toggleLang}
+              aria-label={t('Switch to Urdu', 'انگریزی زبان منتخب کریں')}
+              title={t('Switch to Urdu (RTL)', 'Switch to English (LTR)')}
+              className="h-9 px-3 rounded-full border border-[var(--ln)] bg-[var(--surface)] text-[var(--ink)] text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all hover:border-[var(--te)] hover:-translate-y-0.5 whitespace-nowrap"
+            >
+              <Languages className="w-3.5 h-3.5 text-[var(--te)]" />
+              <span>{lang === 'ur' ? 'Eng' : 'Urdu'}</span>
+            </button>
+            <button
+              type="button"
               onClick={toggleTheme}
-              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+              aria-label={
+                theme === 'dark'
+                  ? t('Switch to light mode', 'لائٹ موڈ فعال کریں')
+                  : t('Switch to dark mode', 'ڈارک موڈ فعال کریں')
+              }
+              title={theme === 'dark' ? t('Light mode', 'لائٹ موڈ') : t('Dark mode', 'ڈارک موڈ')}
               className="h-9 px-3.5 rounded-full border border-[var(--ln)] bg-[var(--surface)] text-[var(--ink)] text-[13px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all hover:border-[var(--co)] hover:-translate-y-0.5 whitespace-nowrap"
             >
-              {theme === 'dark' ? '☀ Light' : '☾ Dark'}
+              {theme === 'dark' ? t('☀ Light', '☀ لائٹ') : t('☾ Dark', '☾ ڈارک')}
             </button>
             <a
               href={toHref('/')}
@@ -135,7 +149,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               }}
               className="h-9 px-3.5 rounded-full border border-[var(--ln)] bg-[var(--surface)] text-[var(--ink)] text-[13px] font-bold no-underline inline-flex items-center gap-1.5 cursor-pointer transition-all hover:border-[var(--co)] hover:-translate-y-0.5 whitespace-nowrap"
             >
-              ← Home
+              {t('← Home', '← ہوم')}
             </a>
           </div>
         </div>
@@ -262,14 +276,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="h-9 px-2.5 rounded-full flex items-center gap-1 border border-[var(--ln)] bg-[var(--surface)] text-[var(--ink)] text-xs font-extrabold hover:border-[var(--te)] transition-colors cursor-pointer whitespace-nowrap"
           >
             <Languages className="w-3.5 h-3.5 text-[var(--te)]" />
-            <span>{lang === 'ur' ? 'اردو' : 'EN'}</span>
+            <span>{lang === 'ur' ? 'Eng' : 'Urdu'}</span>
           </button>
 
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            aria-label={
+              theme === 'dark'
+                ? t('Switch to light mode', 'لائٹ موڈ فعال کریں')
+                : t('Switch to dark mode', 'ڈارک موڈ فعال کریں')
+            }
+            title={theme === 'dark' ? t('Light mode', 'لائٹ موڈ') : t('Dark mode', 'ڈارک موڈ')}
             className="w-9 h-9 rounded-full flex items-center justify-center border border-[var(--ln)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--co)] transition-colors cursor-pointer"
           >
             {theme === 'dark' ? (

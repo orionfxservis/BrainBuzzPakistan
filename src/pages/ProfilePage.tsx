@@ -18,6 +18,7 @@ import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
+import { trBoard, trGrade, trRole, trStatus } from '../lib/i18n';
 import {
   ALL_TEACHER_SECTIONS,
   TEACHER_SECTION_OPTIONS,
@@ -48,7 +49,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
   } = useAuth();
   const { allUsers, updateUserManagement, deleteManagedUser, refreshData } = useData();
   const { theme, toggleTheme } = useTheme();
-  const { setLang } = useLanguage();
+  const { setLang, isUrdu, t } = useLanguage();
 
   const [displayName, setDisplayName] = useState(profile?.displayName || '');
   const [board, setBoard] = useState(profile?.board || 'Federal Board');
@@ -142,12 +143,15 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
     return (
       <section className="w-full px-4 sm:px-6 lg:px-10 py-12">
         <div className="bb-panel a max-w-md mx-auto text-center space-y-4">
-          <h2 className="text-2xl font-extrabold">Profile Settings</h2>
+          <h2 className="text-2xl font-extrabold">{t('Profile Settings', 'پروفائل سیٹنگز')}</h2>
           <p className="text-sm text-[var(--mut)]">
-            Please sign in to manage your profile and language preferences.
+            {t(
+              'Please sign in to manage your profile and language preferences.',
+              'اپنی پروفائل اور زبان کی ترجیحات ترتیب دینے کے لیے سائن ان کریں۔'
+            )}
           </p>
           <button type="button" onClick={() => onNavigate('login')} className="bb-btn">
-            Sign In →
+            {t('Sign In →', 'سائن ان کریں ←')}
           </button>
         </div>
       </section>
@@ -159,12 +163,20 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
       <section className="w-full px-4 sm:px-6 lg:px-10 py-12">
         <div className="bb-panel a max-w-md mx-auto text-center space-y-4">
           <h2 className="text-2xl font-extrabold">
-            {accountStatus === 'hold' ? 'Account On Hold' : 'Pending Admin Approval'}
+            {accountStatus === 'hold'
+              ? t('Account On Hold', 'اکاؤنٹ عارضی طور پر بند ہے')
+              : t('Pending Admin Approval', 'ایڈمن کی منظوری درکار ہے')}
           </h2>
           <p className="text-sm text-[var(--mut)]">
             {accountStatus === 'hold'
-              ? 'Your account is currently on hold. Contact an administrator for assistance.'
-              : 'Your account is awaiting administrator approval in Manage Users.'}
+              ? t(
+                  'Your account is currently on hold. Contact an administrator for assistance.',
+                  'آپ کا اکاؤنٹ فی الحال روکا ہوا ہے۔ مدد کے لیے ایڈمنسٹریٹر سے رابطہ کریں۔'
+                )
+              : t(
+                  'Your account is awaiting administrator approval in Manage Users.',
+                  'آپ کا اکاؤنٹ ایڈمنسٹریٹر کی منظوری کا منتظر ہے۔'
+                )}
           </p>
           <button
             type="button"
@@ -175,7 +187,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
             className="bb-btn gh sm"
           >
             <LogOut className="w-4 h-4" />
-            <span>Sign Out</span>
+            <span>{t('Sign Out', 'لاگ آؤٹ')}</span>
           </button>
         </div>
       </section>
@@ -197,9 +209,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
         notifyParent,
       });
       setLang(preferredLanguage === 'Urdu' ? 'ur' : 'en');
-      setStatusMsg('✓ Profile and language preferences saved.');
+      setStatusMsg(
+        t('✓ Profile and language preferences saved.', '✓ پروفائل اور زبان کی ترجیحات محفوظ ہو گئیں۔')
+      );
     } catch (err) {
-      setStatusMsg(err instanceof Error ? err.message : 'Unable to save profile.');
+      setStatusMsg(
+        err instanceof Error ? err.message : t('Unable to save profile.', 'پروفائل محفوظ نہیں ہو سکی۔')
+      );
     } finally {
       setSaving(false);
     }
@@ -210,11 +226,18 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
     setPwdMsg('');
     setPwdErr('');
     if (newPwd.length < 6) {
-      setPwdErr('New password must be at least 6 characters.');
+      setPwdErr(
+        t('New password must be at least 6 characters.', 'نیا پاس ورڈ کم از کم 6 حروف کا ہونا چاہیے۔')
+      );
       return;
     }
     if (newPwd !== confirmPwd) {
-      setPwdErr('New password and confirmation do not match.');
+      setPwdErr(
+        t(
+          'New password and confirmation do not match.',
+          'نیا پاس ورڈ اور تصدیقی پاس ورڈ آپس میں مطابقت نہیں رکھتے۔'
+        )
+      );
       return;
     }
     setPwdSaving(true);
@@ -223,9 +246,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
       setCurrentPwd('');
       setNewPwd('');
       setConfirmPwd('');
-      setPwdMsg('✓ Password updated successfully.');
+      setPwdMsg(t('✓ Password updated successfully.', '✓ پاس ورڈ کامیابی سے تبدیل ہو گیا۔'));
     } catch (err) {
-      setPwdErr(err instanceof Error ? err.message : 'Failed to update password.');
+      setPwdErr(
+        err instanceof Error
+          ? err.message
+          : t('Failed to update password.', 'پاس ورڈ اپڈیٹ نہیں ہو سکا۔')
+      );
     } finally {
       setPwdSaving(false);
     }
@@ -237,9 +264,18 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
     setPwdSaving(true);
     try {
       await sendUserPasswordReset(profile.email);
-      setPwdMsg(`✓ Password reset link sent to ${profile.email}.`);
+      setPwdMsg(
+        t(
+          `✓ Password reset link sent to ${profile.email}.`,
+          `✓ پاس ورڈ ری سیٹ لنک ${profile.email} پر بھیج دیا گیا ہے۔`
+        )
+      );
     } catch (err) {
-      setPwdErr(err instanceof Error ? err.message : 'Unable to send reset link.');
+      setPwdErr(
+        err instanceof Error
+          ? err.message
+          : t('Unable to send reset link.', 'ری سیٹ لنک بھیجنے میں ناکامی ہوئی۔')
+      );
     } finally {
       setPwdSaving(false);
     }
@@ -309,9 +345,16 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
               : [...ALL_TEACHER_SECTIONS]
             : u.allowedSections || [],
       });
-      setAdminMsg(`✓ Approved ${u.displayName} as ${targetRole}.`);
+      setAdminMsg(
+        t(
+          `✓ Approved ${u.displayName} as ${targetRole}.`,
+          `✓ ${u.displayName} کو بطور ${trRole(targetRole, true)} منظور کر لیا گیا۔`
+        )
+      );
     } catch (err) {
-      setAdminErr(err instanceof Error ? err.message : 'Unable to approve user.');
+      setAdminErr(
+        err instanceof Error ? err.message : t('Unable to approve user.', 'صارف کو منظور نہیں کیا جا سکا۔')
+      );
     } finally {
       setAdminBusyUid(null);
     }
@@ -321,7 +364,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
     setAdminMsg('');
     setAdminErr('');
     if (u.uid === user.uid) {
-      setAdminErr('You cannot put your own active admin account on hold.');
+      setAdminErr(
+        t(
+          'You cannot put your own active admin account on hold.',
+          'آپ اپنا فعال ایڈمن اکاؤنٹ ہولڈ پر نہیں رکھ سکتے۔'
+        )
+      );
       return;
     }
     setAdminBusyUid(u.uid);
@@ -334,9 +382,16 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
         allowedBoards: u.allowedBoards,
         allowedSections: u.allowedSections,
       });
-      setAdminMsg(`✓ Account for ${u.displayName} placed On Hold.`);
+      setAdminMsg(
+        t(
+          `✓ Account for ${u.displayName} placed On Hold.`,
+          `✓ ${u.displayName} کا اکاؤنٹ ہولڈ پر کر دیا گیا۔`
+        )
+      );
     } catch (err) {
-      setAdminErr(err instanceof Error ? err.message : 'Unable to hold user.');
+      setAdminErr(
+        err instanceof Error ? err.message : t('Unable to hold user.', 'صارف کو ہولڈ نہیں کیا جا سکا۔')
+      );
     } finally {
       setAdminBusyUid(null);
     }
@@ -348,9 +403,18 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
     setAdminBusyUid(u.uid);
     try {
       await sendUserPasswordReset(u.email);
-      setAdminMsg(`✓ Password reset email dispatched to ${u.email}.`);
+      setAdminMsg(
+        t(
+          `✓ Password reset email dispatched to ${u.email}.`,
+          `✓ پاس ورڈ ری سیٹ ای میل ${u.email} پر بھیج دی گئی۔`
+        )
+      );
     } catch (err) {
-      setAdminErr(err instanceof Error ? err.message : 'Unable to send password reset email.');
+      setAdminErr(
+        err instanceof Error
+          ? err.message
+          : t('Unable to send password reset email.', 'پاس ورڈ ری سیٹ ای میل نہیں بھیجی جا سکی۔')
+      );
     } finally {
       setAdminBusyUid(null);
     }
@@ -360,15 +424,30 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
     setAdminMsg('');
     setAdminErr('');
     if (editRole === 'teacher' && editStandards.length === 0) {
-      setAdminErr('Select at least one Class / Standard for a teacher account.');
+      setAdminErr(
+        t(
+          'Select at least one Class / Standard for a teacher account.',
+          'ٹیچر اکاؤنٹ کے لیے کم از کم ایک جماعت منتخب کریں۔'
+        )
+      );
       return;
     }
     if (editRole === 'teacher' && editSections.length === 0) {
-      setAdminErr('Select at least one Studio Section this teacher can manage.');
+      setAdminErr(
+        t(
+          'Select at least one Studio Section this teacher can manage.',
+          'کم از کم ایک اسٹوڈیو سیکشن منتخب کریں جسے یہ ٹیچر سنبھال سکے۔'
+        )
+      );
       return;
     }
     if (u.uid === user.uid && editStatus === 'hold') {
-      setAdminErr('You cannot put your own active admin account on hold.');
+      setAdminErr(
+        t(
+          'You cannot put your own active admin account on hold.',
+          'آپ اپنا فعال ایڈمن اکاؤنٹ ہولڈ پر نہیں رکھ سکتے۔'
+        )
+      );
       return;
     }
     setAdminBusyUid(u.uid);
@@ -382,9 +461,18 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
         allowedSections: editRole === 'teacher' ? editSections : [],
       });
       setEditingUid(null);
-      setAdminMsg(`✓ Saved role, status, and permissions for ${u.displayName}.`);
+      setAdminMsg(
+        t(
+          `✓ Saved role, status, and permissions for ${u.displayName}.`,
+          `✓ ${u.displayName} کے لیے کردار، اسٹیٹس اور اختیارات محفوظ ہو گئے۔`
+        )
+      );
     } catch (err) {
-      setAdminErr(err instanceof Error ? err.message : 'Unable to update user rights.');
+      setAdminErr(
+        err instanceof Error
+          ? err.message
+          : t('Unable to update user rights.', 'صارف کے اختیارات اپڈیٹ نہیں ہو سکے۔')
+      );
     } finally {
       setAdminBusyUid(null);
     }
@@ -398,25 +486,39 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
       await deleteManagedUser(u);
       setConfirmDeleteUid(null);
       setEditingUid(null);
-      setAdminMsg(`✓ Deleted user record for ${u.displayName} (${u.email}).`);
+      setAdminMsg(
+        t(
+          `✓ Deleted user record for ${u.displayName} (${u.email}).`,
+          `✓ ${u.displayName} (${u.email}) کا ریکارڈ حذف کر دیا گیا۔`
+        )
+      );
     } catch (err) {
-      setAdminErr(err instanceof Error ? err.message : 'Unable to delete user.');
+      setAdminErr(
+        err instanceof Error ? err.message : t('Unable to delete user.', 'صارف حذف نہیں ہو سکا۔')
+      );
     } finally {
       setAdminBusyUid(null);
     }
   };
 
+  const sectionLabelMap = new Map(
+    TEACHER_SECTION_OPTIONS.map((s) => [s.id, isUrdu ? s.urduLabel : s.label])
+  );
+
   return (
-    <section className="w-full px-4 sm:px-6 lg:px-10 py-9 space-y-8">
+    <section className="w-full px-4 sm:px-6 lg:px-10 py-9 space-y-8 text-start">
       {/* Personal Profile & Language Panel */}
       <div className="bb-panel a max-w-[780px] mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[var(--ln)]">
           <div>
             <div className="text-xs font-bold text-[var(--co)] uppercase tracking-wider">
-              Role: {profile.role} · Status: {accountStatus}
+              {t('Role:', 'کردار:')} {trRole(profile.role, isUrdu)} · {t('Status:', 'اسٹیٹس:')}{' '}
+              {trStatus(accountStatus, isUrdu)}
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold mt-1">{profile.displayName}</h1>
-            <p className="text-xs text-[var(--mut)]">{profile.email}</p>
+            <p className="text-xs text-[var(--mut)]" dir="ltr">
+              {profile.email}
+            </p>
           </div>
 
           <button
@@ -428,13 +530,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
             className="bb-btn gh sm"
           >
             <LogOut className="w-4 h-4" />
-            <span>Sign Out</span>
+            <span>{t('Sign Out', 'لاگ آؤٹ')}</span>
           </button>
         </div>
 
         <form onSubmit={handleSave} className="space-y-4">
           <div>
-            <label className="block text-sm font-bold mb-1.5">Full Name</label>
+            <label className="block text-sm font-bold mb-1.5">{t('Full Name', 'پورا نام')}</label>
             <input
               type="text"
               value={displayName}
@@ -447,7 +549,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-bold mb-1.5">Primary Exam Board</label>
+              <label className="block text-sm font-bold mb-1.5">
+                {t('Primary Exam Board', 'بنیادی تعلیمی بورڈ')}
+              </label>
               <select
                 value={board}
                 onChange={(e) => {
@@ -462,17 +566,19 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
               >
                 {BOARDS.map((b) => (
                   <option key={b.name} value={b.name}>
-                    {b.name}
+                    {trBoard(b.name, isUrdu)}
                   </option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-bold mb-1.5">Class / Grade Level</label>
+              <label className="block text-sm font-bold mb-1.5">
+                {t('Class / Grade Level', 'جماعت / کلاس')}
+              </label>
               <select value={grade} onChange={(e) => setGrade(e.target.value)} className="bb-input">
                 {availableGrades.map((g) => (
                   <option key={g} value={g}>
-                    {g}
+                    {trGrade(g, isUrdu)}
                   </option>
                 ))}
               </select>
@@ -480,36 +586,45 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
           </div>
 
           <div>
-            <label className="block text-sm font-bold mb-1.5">Preferred Study Language</label>
+            <label className="block text-sm font-bold mb-1.5">
+              {t('Preferred Study Language', 'پسندیدہ تعلیمی زبان')}
+            </label>
             <select
               value={preferredLanguage}
               onChange={(e) => setPreferredLanguage(e.target.value === 'Urdu' ? 'Urdu' : 'English')}
               className="bb-input"
             >
-              <option value="English">English</option>
-              <option value="Urdu">Urdu (اردو)</option>
+              <option value="English">{t('English', 'انگریزی (English)')}</option>
+              <option value="Urdu">{t('Urdu (اردو)', 'اردو (Urdu)')}</option>
             </select>
           </div>
 
           <div className="pt-3 border-t border-[var(--ln)] space-y-4">
-            <h2 className="text-lg font-extrabold">Parent / Guardian Email Notifications</h2>
+            <h2 className="text-lg font-extrabold">
+              {t('Parent / Guardian Email Notifications', 'والدین / سرپرست ای میل اطلاعات')}
+            </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-bold mb-1.5">Parent Name</label>
+                <label className="block text-sm font-bold mb-1.5">
+                  {t('Parent Name', 'والد / سرپرست کا نام')}
+                </label>
                 <input
                   type="text"
                   value={parentName}
                   onChange={(e) => setParentName(e.target.value)}
-                  placeholder="e.g. Mr. Ahmed"
+                  placeholder={t('e.g. Mr. Ahmed', 'مثلاً جناب احمد')}
                   maxLength={120}
                   className="bb-input"
                 />
               </div>
               <div>
-                <label className="block text-sm font-bold mb-1.5">Parent Email Address</label>
+                <label className="block text-sm font-bold mb-1.5">
+                  {t('Parent Email Address', 'والدین کا ای میل پتہ')}
+                </label>
                 <input
                   type="email"
+                  dir="ltr"
                   value={parentEmail}
                   onChange={(e) => setParentEmail(e.target.value)}
                   placeholder="parent@example.com"
@@ -526,19 +641,28 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 onChange={(e) => setNotifyParent(e.target.checked)}
                 className="w-5 h-5 accent-[var(--ok)]"
               />
-              <span>Automatically email my parent/guardian whenever new quiz grades are posted</span>
+              <span>
+                {t(
+                  'Automatically email my parent/guardian whenever new quiz grades are posted',
+                  'نئے کوئز نمبر شائع ہونے پر خودکار طور پر میرے والدین کو ای میل بھیجیں'
+                )}
+              </span>
             </label>
           </div>
 
           <div className="pt-3 border-t border-[var(--ln)] flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div className="text-sm font-bold">Appearance Theme</div>
+              <div className="text-sm font-bold">{t('Appearance Theme', 'ظاہری تھیم')}</div>
               <div className="text-xs text-[var(--mut)]">
-                Currently using {theme === 'dark' ? 'Dark Mode' : 'Light Mode'}
+                {theme === 'dark'
+                  ? t('Currently using Dark Mode', 'اس وقت ڈارک موڈ فعال ہے')
+                  : t('Currently using Light Mode', 'اس وقت لائٹ موڈ فعال ہے')}
               </div>
             </div>
             <button type="button" onClick={toggleTheme} className="bb-btn gh sm">
-              Switch to {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+              {theme === 'dark'
+                ? t('Switch to Light Mode', 'لائٹ موڈ میں تبدیل کریں')
+                : t('Switch to Dark Mode', 'ڈارک موڈ میں تبدیل کریں')}
             </button>
           </div>
 
@@ -547,7 +671,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
           <div className="pt-2">
             <button type="submit" disabled={saving} className="bb-btn">
               <Save className="w-4 h-4" />
-              <span>{saving ? 'Saving...' : 'Save Profile'}</span>
+              <span>
+                {saving
+                  ? t('Saving...', 'محفوظ ہو رہا ہے...')
+                  : t('Save Profile', 'پروفائل محفوظ کریں')}
+              </span>
             </button>
           </div>
         </form>
@@ -557,7 +685,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <KeyRound className="w-4 h-4 text-[var(--sk)]" />
-              <h2 className="text-base font-extrabold m-0">Password &amp; Security</h2>
+              <h2 className="text-base font-extrabold m-0">
+                {t('Password & Security', 'پاس ورڈ اور سیکیورٹی')}
+              </h2>
             </div>
             <button
               type="button"
@@ -565,14 +695,16 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
               disabled={pwdSaving}
               className="bb-btn gh sm text-xs"
             >
-              Send Password Reset Email
+              {t('Send Password Reset Email', 'پاس ورڈ ری سیٹ ای میل بھیجیں')}
             </button>
           </div>
 
           {hasPasswordProvider && (
             <form onSubmit={handleChangeOwnPassword} className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
               <div>
-                <label className="block text-xs font-bold mb-1">Current Password</label>
+                <label className="block text-xs font-bold mb-1">
+                  {t('Current Password', 'موجودہ پاس ورڈ')}
+                </label>
                 <input
                   type="password"
                   required
@@ -582,7 +714,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">New Password</label>
+                <label className="block text-xs font-bold mb-1">
+                  {t('New Password', 'نیا پاس ورڈ')}
+                </label>
                 <input
                   type="password"
                   required
@@ -593,7 +727,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">Confirm New</label>
+                <label className="block text-xs font-bold mb-1">
+                  {t('Confirm New', 'نئے کی تصدیق')}
+                </label>
                 <input
                   type="password"
                   required
@@ -604,7 +740,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 />
               </div>
               <button type="submit" disabled={pwdSaving} className="bb-btn te sm">
-                {pwdSaving ? 'Updating...' : 'Update Password'}
+                {pwdSaving
+                  ? t('Updating...', 'اپڈیٹ ہو رہا ہے...')
+                  : t('Update Password', 'پاس ورڈ تبدیل کریں')}
               </button>
             </form>
           )}
@@ -621,15 +759,22 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[var(--co)]">
                 <Shield className="w-4 h-4" />
-                <span>Administrator Control</span>
+                <span>{t('Administrator Control', 'ایڈمنسٹریٹر کنٹرول')}</span>
               </div>
               <h2 className="text-2xl font-extrabold m-0 flex items-center gap-2">
                 <Users className="w-6 h-6 text-[var(--te)]" />
-                <span>Manage Users &amp; Teacher Section Rights</span>
+                <span>
+                  {t(
+                    'Manage Users & Teacher Section Rights',
+                    'صارفین کا انتظام اور ٹیچر سیکشن اختیارات'
+                  )}
+                </span>
               </h2>
               <p className="text-xs text-[var(--mut)] m-0">
-                Approve pending registrations, hold or delete accounts, send password resets, and
-                assign exact Studio sections, boards, and grades teachers can manage.
+                {t(
+                  'Approve pending registrations, hold or delete accounts, send password resets, and assign exact Studio sections, boards, and grades teachers can manage.',
+                  'زیر التواء رجسٹریشن منظور کریں، اکاؤنٹس ہولڈ یا حذف کریں، پاس ورڈ ری سیٹ بھیجیں اور اساتذہ کے لیے اسٹوڈیو سیکشنز، بورڈز اور جماعتیں مقرر کریں۔'
+                )}
               </p>
             </div>
 
@@ -638,30 +783,32 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
               onClick={() => void refreshData()}
               className="bb-btn gh sm"
             >
-              Refresh Users
+              {t('Refresh Users', 'فہرست تازہ کریں')}
             </button>
           </div>
 
           {/* Overview Counters */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <div className="p-3 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)]">
-              <div className="text-[11px] font-bold text-[var(--mut)]">Total Users</div>
+              <div className="text-[11px] font-bold text-[var(--mut)]">{t('Total Users', 'کل صارفین')}</div>
               <div className="text-xl font-extrabold tabular-nums">{userCounts.total}</div>
             </div>
             <div className="p-3 rounded-2xl border border-amber-500/40 bg-amber-500/10">
-              <div className="text-[11px] font-bold text-amber-500">Pending Approval</div>
+              <div className="text-[11px] font-bold text-amber-500">
+                {t('Pending Approval', 'منظوری کے منتظر')}
+              </div>
               <div className="text-xl font-extrabold tabular-nums text-amber-500">{userCounts.pending}</div>
             </div>
             <div className="p-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10">
-              <div className="text-[11px] font-bold text-emerald-500">Approved</div>
+              <div className="text-[11px] font-bold text-emerald-500">{t('Approved', 'منظور شدہ')}</div>
               <div className="text-xl font-extrabold tabular-nums text-emerald-500">{userCounts.approved}</div>
             </div>
             <div className="p-3 rounded-2xl border border-rose-500/40 bg-rose-500/10">
-              <div className="text-[11px] font-bold text-rose-500">On Hold</div>
+              <div className="text-[11px] font-bold text-rose-500">{t('On Hold', 'روکے گئے')}</div>
               <div className="text-xl font-extrabold tabular-nums text-rose-500">{userCounts.hold}</div>
             </div>
             <div className="p-3 rounded-2xl border border-[var(--te)]/40 bg-[var(--te)]/10">
-              <div className="text-[11px] font-bold text-[var(--te)]">Teachers</div>
+              <div className="text-[11px] font-bold text-[var(--te)]">{t('Teachers', 'اساتذہ')}</div>
               <div className="text-xl font-extrabold tabular-nums text-[var(--te)]">{userCounts.teachers}</div>
             </div>
           </div>
@@ -669,26 +816,29 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
           {/* Search & Filter Controls */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="relative flex-1 min-w-[230px]">
-              <Search className="w-4 h-4 text-[var(--mut)] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[var(--mut)] absolute start-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
-                placeholder="Search users by name, email, or role..."
-                className="bb-input text-sm pl-9"
+                placeholder={t(
+                  'Search users by name, email, or role...',
+                  'نام، ای میل یا کردار سے صارف تلاش کریں...'
+                )}
+                className="bb-input text-sm ps-9"
               />
             </div>
 
             <div className="inline-flex flex-wrap gap-1 p-1 rounded-full" style={{ background: 'var(--track)' }}>
               {(
                 [
-                  ['all', 'All'],
-                  ['pending', `Pending (${userCounts.pending})`],
-                  ['approved', 'Approved'],
-                  ['hold', `Hold (${userCounts.hold})`],
-                  ['teacher', 'Teachers'],
-                  ['parent', 'Parents'],
-                  ['student', 'Students'],
+                  ['all', t('All', 'سب')],
+                  ['pending', `${t('Pending', 'زیر التواء')} (${userCounts.pending})`],
+                  ['approved', t('Approved', 'منظور شدہ')],
+                  ['hold', `${t('Hold', 'ہولڈ')} (${userCounts.hold})`],
+                  ['teacher', t('Teachers', 'اساتذہ')],
+                  ['parent', t('Parents', 'والدین')],
+                  ['student', t('Students', 'طلباء')],
                 ] as Array<[UserFilter, string]>
               ).map(([key, label]) => (
                 <button
@@ -721,7 +871,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
           {/* User Rows */}
           {filteredUsers.length === 0 ? (
             <p className="text-sm text-[var(--mut)] py-6 text-center m-0">
-              No users match the selected filter.
+              {t('No users match the selected filter.', 'منتخب فلٹر کے مطابق کوئی صارف نہیں ملا۔')}
             </p>
           ) : (
             <div className="space-y-3">
@@ -742,11 +892,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-extrabold text-base">{u.displayName}</span>
                           <span className="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-[var(--surface)] border border-[var(--ln)] text-[var(--co)]">
-                            {u.role}
+                            {trRole(u.role, isUrdu)}
                           </span>
                           {u.requestedRole && u.requestedRole !== u.role && (
                             <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-500">
-                              Requested: {u.requestedRole}
+                              {t('Requested:', 'درخواست کردہ:')} {trRole(u.requestedRole, isUrdu)}
                             </span>
                           )}
                           <span
@@ -765,28 +915,43 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                             ) : (
                               <Clock className="w-3 h-3" />
                             )}
-                            <span className="capitalize">{st}</span>
+                            <span>{trStatus(st, isUrdu)}</span>
                           </span>
                           {isSelf && (
-                            <span className="text-[11px] font-bold text-[var(--te)]">(You)</span>
+                            <span className="text-[11px] font-bold text-[var(--te)]">
+                              {t('(You)', '(آپ)')}
+                            </span>
                           )}
                         </div>
 
                         <div className="text-xs text-[var(--mut)]">
-                          {u.email} · {u.board} · {u.grade}
+                          <span dir="ltr">{u.email}</span> · {trBoard(u.board, isUrdu)} ·{' '}
+                          {trGrade(u.grade, isUrdu)}
                         </div>
 
                         {u.role === 'teacher' && (
                           <div className="text-xs text-[var(--te)] font-semibold space-y-0.5 pt-1">
                             <div>
-                              Sections:{' '}
+                              {t('Sections:', 'سیکشنز:')}{' '}
                               {u.allowedSections?.length
-                                ? u.allowedSections.join(', ')
-                                : 'All Studio Sections'}
+                                ? u.allowedSections
+                                    .map((secId) => sectionLabelMap.get(secId) || secId)
+                                    .join('، ')
+                                : t('All Studio Sections', 'تمام اسٹوڈیو سیکشنز')}
                             </div>
                             <div>
-                              Grades: {u.allowedStandards?.length ? u.allowedStandards.join(', ') : 'Unassigned'} ·
-                              Boards: {u.allowedBoards?.length ? u.allowedBoards.join(', ') : 'All Boards'}
+                              {t('Grades:', 'جماعتیں:')}{' '}
+                              {u.allowedStandards?.length
+                                ? u.allowedStandards.map((g) => trGrade(g, isUrdu)).join('، ')
+                                : t('Unassigned', 'غیر تفویض کردہ')}{' '}
+                              · {t('Boards:', 'بورڈز:')}{' '}
+                              {u.allowedBoards?.length
+                                ? u.allowedBoards
+                                    .map((b) =>
+                                      b === 'All Boards' ? t('All Boards', 'تمام بورڈز') : trBoard(b, isUrdu)
+                                    )
+                                    .join('، ')
+                                : t('All Boards', 'تمام بورڈز')}
                             </div>
                           </div>
                         )}
@@ -802,7 +967,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                             className="bb-btn te sm text-xs py-1.5 px-3"
                           >
                             <UserCheck className="w-3.5 h-3.5" />
-                            <span>Approve</span>
+                            <span>{t('Approve', 'منظور کریں')}</span>
                           </button>
                         )}
 
@@ -814,7 +979,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                             className="bb-btn gh sm text-xs py-1.5 px-3 text-amber-500 border-amber-500/40"
                           >
                             <PauseCircle className="w-3.5 h-3.5" />
-                            <span>Hold</span>
+                            <span>{t('Hold', 'ہولڈ کریں')}</span>
                           </button>
                         )}
 
@@ -825,18 +990,22 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                           className="bb-btn gh sm text-xs py-1.5 px-3"
                         >
                           <SlidersHorizontal className="w-3.5 h-3.5" />
-                          <span>{isEditingThis ? 'Close Rights' : 'Assign Rights & Role'}</span>
+                          <span>
+                            {isEditingThis
+                              ? t('Close Rights', 'اختیارات بند کریں')
+                              : t('Assign Rights & Role', 'اختیارات اور کردار مقرر کریں')}
+                          </span>
                         </button>
 
                         <button
                           type="button"
                           disabled={busy}
                           onClick={() => void handleAdminResetPassword(u)}
-                          title="Send Firebase password reset email"
+                          title={t('Send Firebase password reset email', 'پاس ورڈ ری سیٹ ای میل بھیجیں')}
                           className="bb-btn gh sm text-xs py-1.5 px-3"
                         >
                           <KeyRound className="w-3.5 h-3.5" />
-                          <span>Reset Password</span>
+                          <span>{t('Reset Password', 'پاس ورڈ ری سیٹ')}</span>
                         </button>
 
                         {!isSelf && !isConfirmingDelete && (
@@ -844,7 +1013,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                             type="button"
                             disabled={busy}
                             onClick={() => setConfirmDeleteUid(u.uid)}
-                            aria-label={`Delete ${u.displayName}`}
+                            aria-label={`${t('Delete', 'حذف کریں')} ${u.displayName}`}
                             className="p-2 rounded-xl bg-rose-500/15 text-rose-500 border-0 cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -859,14 +1028,16 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                               onClick={() => void handleConfirmDeleteUser(u)}
                               className="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold border-0 cursor-pointer"
                             >
-                              {busy ? 'Deleting...' : 'Confirm Delete'}
+                              {busy
+                                ? t('Deleting...', 'حذف ہو رہا ہے...')
+                                : t('Confirm Delete', 'حذف کی تصدیق کریں')}
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteUid(null)}
                               className="bb-btn gh sm text-xs py-1 px-2.5"
                             >
-                              Cancel
+                              {t('Cancel', 'منسوخ کریں')}
                             </button>
                           </div>
                         )}
@@ -878,31 +1049,35 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                       <div className="p-4 rounded-2xl border border-[var(--co)] bg-[var(--surface)] space-y-4">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                           <div>
-                            <label className="block text-xs font-bold mb-1">Assigned Role</label>
+                            <label className="block text-xs font-bold mb-1">
+                              {t('Assigned Role', 'تفویض کردہ کردار')}
+                            </label>
                             <select
                               value={editRole}
                               onChange={(e) => setEditRole(e.target.value as UserRole)}
                               disabled={isSelf}
                               className="bb-input text-sm font-bold"
                             >
-                              <option value="student">Student</option>
-                              <option value="teacher">Teacher</option>
-                              <option value="parent">Parent</option>
-                              <option value="admin">Admin</option>
+                              <option value="student">{t('Student', 'طالب علم')}</option>
+                              <option value="teacher">{t('Teacher', 'استاد / ٹیچر')}</option>
+                              <option value="parent">{t('Parent', 'والدین')}</option>
+                              <option value="admin">{t('Admin', 'ایڈمن')}</option>
                             </select>
                           </div>
 
                           <div>
-                            <label className="block text-xs font-bold mb-1">Account Status</label>
+                            <label className="block text-xs font-bold mb-1">
+                              {t('Account Status', 'اکاؤنٹ اسٹیٹس')}
+                            </label>
                             <select
                               value={editStatus}
                               onChange={(e) => setEditStatus(e.target.value as AccountStatus)}
                               disabled={isSelf}
                               className="bb-input text-sm font-bold"
                             >
-                              <option value="approved">Approved (Active)</option>
-                              <option value="pending">Pending Approval</option>
-                              <option value="hold">Hold (Paused Access)</option>
+                              <option value="approved">{t('Approved (Active)', 'منظور شدہ (فعال)')}</option>
+                              <option value="pending">{t('Pending Approval', 'منظوری کے منتظر')}</option>
+                              <option value="hold">{t('Hold (Paused Access)', 'ہولڈ (عارضی معطل)')}</option>
                             </select>
                           </div>
                         </div>
@@ -913,7 +1088,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                             <div>
                               <div className="flex items-center justify-between mb-2">
                                 <label className="text-xs font-extrabold text-[var(--co)] uppercase tracking-wider">
-                                  Assign Studio Sections Teacher Can Manage ({editSections.length}/5)
+                                  {t(
+                                    `Assign Studio Sections Teacher Can Manage (${editSections.length}/5)`,
+                                    `ٹیچر کے لیے اسٹوڈیو سیکشنز مقرر کریں (${editSections.length}/5)`
+                                  )}
                                 </label>
                                 <div className="flex gap-2 text-xs">
                                   <button
@@ -921,14 +1099,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                                     onClick={() => setEditSections([...ALL_TEACHER_SECTIONS])}
                                     className="font-bold text-[var(--te)] bg-transparent border-0 cursor-pointer"
                                   >
-                                    All Sections
+                                    {t('All Sections', 'تمام سیکشنز')}
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setEditSections([])}
                                     className="font-bold text-[var(--mut)] bg-transparent border-0 cursor-pointer"
                                   >
-                                    Clear
+                                    {t('Clear', 'صاف کریں')}
                                   </button>
                                 </div>
                               </div>
@@ -954,8 +1132,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                                         className="w-4 h-4 mt-0.5 accent-[var(--co)]"
                                       />
                                       <div className="text-xs leading-snug">
-                                        <div className="font-extrabold">{sec.label}</div>
-                                        <div className="text-[11px] text-[var(--mut)]">{sec.description}</div>
+                                        <div className="font-extrabold">
+                                          {isUrdu ? sec.urduLabel : sec.label}
+                                        </div>
+                                        <div className="text-[11px] text-[var(--mut)]">
+                                          {isUrdu ? sec.urduDescription : sec.description}
+                                        </div>
                                       </div>
                                     </label>
                                   );
@@ -966,7 +1148,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                             {/* Allowed Boards */}
                             <div>
                               <label className="block text-xs font-bold mb-1.5">
-                                Allowed Exam Boards ({editBoards.length} selected)
+                                {t(
+                                  `Allowed Exam Boards (${editBoards.length} selected)`,
+                                  `مجاز تعلیمی بورڈز (${editBoards.length} منتخب)`
+                                )}
                               </label>
                               <div className="flex flex-wrap gap-2">
                                 <label className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] cursor-pointer">
@@ -982,7 +1167,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                                     }}
                                     className="w-3.5 h-3.5 accent-[var(--te)]"
                                   />
-                                  <span>All Boards</span>
+                                  <span>{t('All Boards', 'تمام بورڈز')}</span>
                                 </label>
                                 {BOARDS.map((b) => {
                                   const checked = editBoards.includes(b.name);
@@ -1000,7 +1185,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                                         }}
                                         className="w-3.5 h-3.5 accent-[var(--te)]"
                                       />
-                                      <span>{b.shortName}</span>
+                                      <span>{isUrdu ? trBoard(b.name, true) : b.shortName}</span>
                                     </label>
                                   );
                                 })}
@@ -1011,7 +1196,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                             <div>
                               <div className="flex items-center justify-between mb-1.5">
                                 <label className="text-xs font-bold">
-                                  Allowed Classes / Standards ({editStandards.length} selected)
+                                  {t(
+                                    `Allowed Classes / Standards (${editStandards.length} selected)`,
+                                    `مجاز جماعتیں / کلاسز (${editStandards.length} منتخب)`
+                                  )}
                                 </label>
                                 <div className="flex gap-2 text-xs">
                                   <button
@@ -1019,14 +1207,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                                     onClick={() => setEditStandards([...ALL_GRADES])}
                                     className="font-bold text-[var(--te)] bg-transparent border-0 cursor-pointer"
                                   >
-                                    Select All
+                                    {t('Select All', 'سب منتخب کریں')}
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setEditStandards([])}
                                     className="font-bold text-[var(--mut)] bg-transparent border-0 cursor-pointer"
                                   >
-                                    Clear
+                                    {t('Clear', 'صاف کریں')}
                                   </button>
                                 </div>
                               </div>
@@ -1045,7 +1233,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                                       }
                                       className="w-4 h-4 accent-[var(--co)]"
                                     />
-                                    <span>{std}</span>
+                                    <span>{trGrade(std, isUrdu)}</span>
                                   </label>
                                 ))}
                               </div>
@@ -1061,14 +1249,18 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                             className="bb-btn sm"
                           >
                             <Save className="w-4 h-4" />
-                            <span>{busy ? 'Saving...' : 'Save Rights & Role'}</span>
+                            <span>
+                              {busy
+                                ? t('Saving...', 'محفوظ ہو رہا ہے...')
+                                : t('Save Rights & Role', 'اختیارات اور کردار محفوظ کریں')}
+                            </span>
                           </button>
                           <button
                             type="button"
                             onClick={() => setEditingUid(null)}
                             className="bb-btn gh sm"
                           >
-                            Cancel
+                            {t('Cancel', 'منسوخ کریں')}
                           </button>
                         </div>
                       </div>

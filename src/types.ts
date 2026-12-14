@@ -7,32 +7,44 @@ export type TeacherSection = 'questions' | 'papers' | 'resources' | 'blog' | 'gr
 export const TEACHER_SECTION_OPTIONS: Array<{
   id: TeacherSection;
   label: string;
+  urduLabel: string;
   description: string;
+  urduDescription: string;
 }> = [
   {
     id: 'questions',
     label: 'Question Bank (MCQs)',
+    urduLabel: 'سوالات بینک (MCQs)',
     description: 'Create and manage MCQs for assigned boards and classes',
+    urduDescription: 'تفویض کردہ بورڈز اور جماعتوں کے لیے MCQs بنائیں اور منظم کریں',
   },
   {
     id: 'papers',
     label: 'Class & Past Papers',
+    urduLabel: 'کلاس اور پرانے پرچے',
     description: 'Publish past papers, model papers, and syllabus guides',
+    urduDescription: 'پرانے پرچے، ماڈل پیپرز اور نصاب گائیڈز شائع کریں',
   },
   {
     id: 'resources',
     label: 'Study Resources & PDFs',
+    urduLabel: 'اسٹڈی نوٹس اور PDFs',
     description: 'Upload study notes, formula sheets, and PDF attachments',
+    urduDescription: 'اسٹڈی نوٹس، فارمولا شیٹس اور PDF فائلیں اپ لوڈ کریں',
   },
   {
     id: 'blog',
     label: 'Blog & Announcements',
+    urduLabel: 'بلاگ اور اعلانات',
     description: 'Publish educational articles, guides, and exam alerts',
+    urduDescription: 'تعلیمی مضامین، گائیڈز اور امتحانی اعلانات شائع کریں',
   },
   {
     id: 'grading',
     label: 'Mark Answers & Grading',
+    urduLabel: 'جوابات چیک کرنا اور گریڈنگ',
     description: 'Grade student quiz attempts and send parent remarks',
+    urduDescription: 'طلباء کے کوئز چیک کریں اور والدین کو ریمارکس بھیجیں',
   },
 ];
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLanguage } from '../context/LanguageContext';
 import type { ActiveQuizConfig } from './QuizPage';
 
 interface MockTestsPageProps {
@@ -7,7 +8,9 @@ interface MockTestsPageProps {
 
 const MOCK_EXAMS: Array<{
   title: string;
+  urTitle: string;
   desc: string;
+  urDesc: string;
   icon: string;
   color: string;
   board?: string;
@@ -16,7 +19,9 @@ const MOCK_EXAMS: Array<{
 }> = [
   {
     title: 'Sindh Board Matric & Inter Mock',
+    urTitle: 'سندھ بورڈ میٹرک اور انٹر ماک ٹیسٹ',
     desc: 'BSEK & BIEK Physics, Chemistry, Biology, Mathematics & Computer Science MCQs.',
+    urDesc: 'کراچی و سندھ بورڈز کے فزکس، کیمسٹری، بائیولوجی، ریاضی اور کمپیوٹر سائنس MCQs۔',
     icon: '🏛️',
     color: '#ff6a3d',
     board: 'Sindh Board',
@@ -24,7 +29,9 @@ const MOCK_EXAMS: Array<{
   },
   {
     title: 'Federal Board (FBISE) SLO Mock',
+    urTitle: 'فیڈرل بورڈ (FBISE) SLO ماک ٹیسٹ',
     desc: 'Conceptual Student Learning Outcome (SLO) assessment across Grade 9–12.',
+    urDesc: 'جماعت 9 تا 12 کے لیے SLO پر مبنی تصوراتی امتحانی تیاری۔',
     icon: '📘',
     color: '#0fb5a8',
     board: 'Federal Board',
@@ -32,7 +39,9 @@ const MOCK_EXAMS: Array<{
   },
   {
     title: 'Punjab Board (BISE) Full Mock',
+    urTitle: 'پنجاب بورڈ (BISE) مکمل ماک ٹیسٹ',
     desc: 'BISE Lahore & Punjab syllabus test covering Science, English & Pak Studies.',
+    urDesc: 'لاہور و پنجاب بورڈ نصاب کے مطابق سائنس، انگریزی اور مطالعہ پاکستان ٹیسٹ۔',
     icon: '🌾',
     color: '#16a34a',
     board: 'Punjab Board',
@@ -40,7 +49,9 @@ const MOCK_EXAMS: Array<{
   },
   {
     title: 'Cambridge O & A Level Mock',
+    urTitle: 'کیمبرج او اور اے لیول ماک ٹیسٹ',
     desc: 'CAIE GCE O-Level, AS & A2 Physics, Chemistry, Maths, Economics & Accounting.',
+    urDesc: 'کیمبرج او لیول، AS اور A2 فزکس، کیمسٹری، ریاضی، معاشیات اور اکاؤنٹنگ۔',
     icon: '🎓',
     color: '#3b82f6',
     board: 'O & A Level',
@@ -48,7 +59,9 @@ const MOCK_EXAMS: Array<{
   },
   {
     title: 'AKU-EB & AKU Entry Test Mock',
+    urTitle: 'آغا خان بورڈ اور AKU انٹری ٹیسٹ ماک',
     desc: 'Aga Khan University Examination Board & Medical College Admission reasoning set.',
+    urDesc: 'آغا خان یونیورسٹی ایگزامینیشن بورڈ اور میڈیکل کالج انٹری ٹیسٹ سیٹ۔',
     icon: '🔬',
     color: '#ec4899',
     board: 'Aga Khan University',
@@ -56,7 +69,9 @@ const MOCK_EXAMS: Array<{
   },
   {
     title: 'FPSC / PPSC / NTS / FIA Mock',
+    urTitle: 'FPSC / PPSC / NTS / FIA ماک ٹیسٹ',
     desc: 'Competitive government job exam simulation with English, GK, Islamic & Pak Studies.',
+    urDesc: 'مقابلے کے سرکاری امتحانات کے لیے انگریزی، جنرل نالج، اسلامیات اور مطالعہ پاکستان۔',
     icon: '🕵️',
     color: '#d97706',
     board: 'Competitive Exams',
@@ -65,11 +80,18 @@ const MOCK_EXAMS: Array<{
 ];
 
 export const MockTestsPage: React.FC<MockTestsPageProps> = ({ onStartQuiz }) => {
+  const { isUrdu, t } = useLanguage();
+
   return (
-    <section className="w-full px-4 sm:px-6 lg:px-10 py-9">
-      <h1 className="a text-3xl sm:text-4xl font-extrabold tracking-tight">Board &amp; Competitive Mock Tests</h1>
+    <section className="w-full px-4 sm:px-6 lg:px-10 py-9 text-start">
+      <h1 className="a text-3xl sm:text-4xl font-extrabold tracking-tight">
+        {t('Board & Competitive Mock Tests', 'بورڈ اور مسابقتی ماک ٹیسٹ')}
+      </h1>
       <p className="a text-[var(--mut)] mt-1 mb-7">
-        Launch a timed assessment aligned to your exact board syllabus with automated reports.
+        {t(
+          'Launch a timed assessment aligned to your exact board syllabus with automated reports.',
+          'اپنے تعلیمی بورڈ کے عین مطابق ٹائمڈ امتحان شروع کریں اور خودکار رپورٹ حاصل کریں۔'
+        )}
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -81,7 +103,7 @@ export const MockTestsPage: React.FC<MockTestsPageProps> = ({ onStartQuiz }) => 
                 board: exam.board,
                 grade: exam.grade,
                 count: exam.count,
-                title: exam.title,
+                title: isUrdu ? exam.urTitle : exam.title,
                 mode: 'mock',
               })
             }
@@ -95,11 +117,11 @@ export const MockTestsPage: React.FC<MockTestsPageProps> = ({ onStartQuiz }) => 
               >
                 {exam.icon}
               </div>
-              <h3 className="text-xl font-extrabold mb-1.5">{exam.title}</h3>
-              <p className="text-sm text-[var(--mut)] leading-relaxed">{exam.desc}</p>
+              <h3 className="text-xl font-extrabold mb-1.5">{t(exam.title, exam.urTitle)}</h3>
+              <p className="text-sm text-[var(--mut)] leading-relaxed">{t(exam.desc, exam.urDesc)}</p>
             </div>
             <span className="inline-block mt-4 text-sm font-bold" style={{ color: exam.color }}>
-              Start timed mock →
+              {t('Start timed mock →', 'ٹائمڈ ماک ٹیسٹ شروع کریں ←')}
             </span>
           </div>
         ))}

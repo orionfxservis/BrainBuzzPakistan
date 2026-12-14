@@ -15,6 +15,16 @@ import {
 import { ALL_GRADES, BOARDS, CHAPTERS_BY_SUBJECT, SUBJECTS, getGradesForBoard } from '../data/syllabusData';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
+import { useLanguage } from '../context/LanguageContext';
+import {
+  trBlogCategory,
+  trBoard,
+  trGrade,
+  trPaperType,
+  trQuestionLang,
+  trResourceType,
+  trSubject,
+} from '../lib/i18n';
 import { exportAttemptReportPdf } from '../lib/pdfExport';
 import {
   ALL_TEACHER_SECTIONS,
@@ -49,6 +59,7 @@ const INITIAL_SLOTS: AnswerSlot[] = [
 
 export const ManagePage: React.FC = () => {
   const { profile, isAdmin, isTeacherOrAdmin } = useAuth();
+  const { isUrdu, t } = useLanguage();
   const {
     questions,
     papers,
@@ -104,30 +115,46 @@ export const ManagePage: React.FC = () => {
   const visibleTabs = useMemo<Array<[ManageTab, string]>>(() => {
     const base: Array<[ManageTab, string]> = [];
     if (isAdmin || permittedSections.includes('questions')) {
-      base.push(['questions', 'Question Bank']);
+      base.push(['questions', isUrdu ? 'سوالات بینک' : 'Question Bank']);
     }
     if (isAdmin || permittedSections.includes('papers')) {
-      base.push(['papers', 'Class Papers']);
+      base.push(['papers', isUrdu ? 'کلاس پیپرز' : 'Class Papers']);
     }
     if (isAdmin || permittedSections.includes('resources')) {
-      base.push(['resources', `Study Resources (${studyResources.length})`]);
+      base.push([
+        'resources',
+        isUrdu ? `اسٹڈی نوٹس (${studyResources.length})` : `Study Resources (${studyResources.length})`,
+      ]);
     }
     if (isAdmin || permittedSections.includes('blog')) {
-      base.push(['blog', `Blog (${blogPosts.length})`]);
+      base.push([
+        'blog',
+        isUrdu ? `بلاگ (${blogPosts.length})` : `Blog (${blogPosts.length})`,
+      ]);
     }
     if (isAdmin || permittedSections.includes('grading')) {
-      base.push(['grading', `Mark Answers (${attempts.length})`]);
+      base.push([
+        'grading',
+        isUrdu ? `جوابات چیک کریں (${attempts.length})` : `Mark Answers (${attempts.length})`,
+      ]);
     }
     if (isAdmin) {
-      base.push(['teachers', `Teachers & Standards (${teacherAccounts.length})`]);
+      base.push([
+        'teachers',
+        isUrdu
+          ? `اساتذہ اور جماعتیں (${teacherAccounts.length})`
+          : `Teachers & Standards (${teacherAccounts.length})`,
+      ]);
+      const newCount = contactMessages.filter((m) => m.status === 'new').length;
       base.push([
         'inbox',
-        `Contact Inbox (${contactMessages.filter((m) => m.status === 'new').length})`,
+        isUrdu ? `رابطہ ان باکس (${newCount})` : `Contact Inbox (${newCount})`,
       ]);
     }
     return base;
   }, [
     isAdmin,
+    isUrdu,
     permittedSections,
     studyResources.length,
     blogPosts.length,
@@ -240,15 +267,24 @@ export const ManagePage: React.FC = () => {
     ...ALL_TEACHER_SECTIONS,
   ]);
 
+  const sectionLabelMap = useMemo(
+    () => new Map(TEACHER_SECTION_OPTIONS.map((s) => [s.id, isUrdu ? s.urduLabel : s.label])),
+    [isUrdu]
+  );
+
   if (!isTeacherOrAdmin) {
     return (
       <section className="w-full px-4 sm:px-6 lg:px-10 py-12">
         <div className="bb-panel a max-w-md mx-auto text-center space-y-3">
           <div className="text-4xl">🔐</div>
-          <h1 className="text-2xl font-extrabold">Teacher &amp; Admin Access Only</h1>
+          <h1 className="text-2xl font-extrabold">
+            {t('Teacher & Admin Access Only', 'صرف اساتذہ اور ایڈمن کے لیے رسائی')}
+          </h1>
           <p className="text-sm text-[var(--mut)]">
-            Ask an administrator to create your Teacher account and assign your teaching standards to enter questions
-            and mark answers.
+            {t(
+              'Ask an administrator to create your Teacher account and assign your teaching standards to enter questions and mark answers.',
+              'سوالات شامل کرنے اور جوابات چیک کرنے کے لیے ایڈمنسٹریٹر سے اپنا ٹیچر اکاؤنٹ اور تدریسی جماعتیں تفویض کروائیں۔'
+            )}
           </p>
         </div>
       </section>
@@ -283,26 +319,46 @@ export const ManagePage: React.FC = () => {
     setQError('');
 
     if (!isAdmin && permittedGrades.length === 0) {
-      setQError('No standards assigned to your teacher account yet. Contact your Admin.');
+      setQError(
+        t(
+          'No standards assigned to your teacher account yet. Contact your Admin.',
+          'آپ کے ٹیچر اکاؤنٹ کو ابھی تک کوئی جماعت تفویض نہیں کی گئی۔ ایڈمن سے رابطہ کریں۔'
+        )
+      );
       return;
     }
 
     if (!qText.trim()) {
-      setQError('Please enter the question text first.');
+      setQError(t('Please enter the question text first.', 'پہلے سوال کا متن درج کریں۔'));
       return;
     }
 
     const enabledOptions = answerSlots.filter((s) => s.enabled);
     if (enabledOptions.length < 2) {
-      setQError('Enable at least 2 of the 5 answer checkbox options.');
+      setQError(
+        t(
+          'Enable at least 2 of the 5 answer checkbox options.',
+          '5 میں سے کم از کم 2 جوابی آپشنز فعال کریں۔'
+        )
+      );
       return;
     }
     if (enabledOptions.some((o) => !o.text.trim())) {
-      setQError(`Fill in text for all ${enabledOptions.length} enabled answer options.`);
+      setQError(
+        t(
+          `Fill in text for all ${enabledOptions.length} enabled answer options.`,
+          `تمام ${enabledOptions.length} فعال جوابی آپشنز پُر کریں۔`
+        )
+      );
       return;
     }
     if (!enabledOptions.some((o) => o.isCorrect)) {
-      setQError('Tick the Correct Answer checkbox for at least one enabled option.');
+      setQError(
+        t(
+          'Tick the Correct Answer checkbox for at least one enabled option.',
+          'کم از کم ایک فعال آپشن کے لیے "درست جواب" کا خانہ منتخب کریں۔'
+        )
+      );
       return;
     }
 
@@ -334,9 +390,16 @@ export const ManagePage: React.FC = () => {
       );
       setQExplanation('');
       setQUrduExplanation('');
-      setQMsg(`✓ Question saved with ${enabledOptions.length} enabled answer options for ${qGrade}!`);
+      setQMsg(
+        t(
+          `✓ Question saved with ${enabledOptions.length} enabled answer options for ${qGrade}!`,
+          `✓ ${trGrade(qGrade, true)} کے لیے ${enabledOptions.length} آپشنز کے ساتھ سوال محفوظ ہو گیا!`
+        )
+      );
     } catch (err) {
-      setQError(err instanceof Error ? err.message : 'Unable to save question.');
+      setQError(
+        err instanceof Error ? err.message : t('Unable to save question.', 'سوال محفوظ نہیں ہو سکا۔')
+      );
     } finally {
       setQSaving(false);
     }
@@ -351,9 +414,14 @@ export const ManagePage: React.FC = () => {
       const uploaded = await uploadResourceFile(file);
       setRFileUrl(uploaded.fileUrl);
       setRFileName(uploaded.fileName);
-      setRMsg(`✓ Uploaded ${uploaded.fileName} to Firebase Storage.`);
+      setRMsg(
+        t(
+          `✓ Uploaded ${uploaded.fileName} to Firebase Storage.`,
+          `✓ ${uploaded.fileName} کامیابی سے اپ لوڈ ہو گئی۔`
+        )
+      );
     } catch (err) {
-      setRMsg(err instanceof Error ? err.message : 'File upload failed.');
+      setRMsg(err instanceof Error ? err.message : t('File upload failed.', 'فائل اپ لوڈ ناکام رہی۔'));
     } finally {
       setRUploading(false);
     }
@@ -363,7 +431,12 @@ export const ManagePage: React.FC = () => {
     e.preventDefault();
     setRMsg('');
     if (!rTitle.trim() || rContent.trim().length < 5) {
-      setRMsg('Enter a resource title and at least 5 characters of study content.');
+      setRMsg(
+        t(
+          'Enter a resource title and at least 5 characters of study content.',
+          'نوٹس کا عنوان اور کم از کم 5 حروف پر مشتمل مواد درج کریں۔'
+        )
+      );
       return;
     }
     setRSaving(true);
@@ -386,9 +459,13 @@ export const ManagePage: React.FC = () => {
       setRContent('');
       setRFileUrl('');
       setRFileName('');
-      setRMsg('✓ Study resource published!');
+      setRMsg(t('✓ Study resource published!', '✓ اسٹڈی نوٹس شائع ہو گئے!'));
     } catch (err) {
-      setRMsg(err instanceof Error ? err.message : 'Unable to publish study resource.');
+      setRMsg(
+        err instanceof Error
+          ? err.message
+          : t('Unable to publish study resource.', 'اسٹڈی نوٹس شائع نہیں ہو سکے۔')
+      );
     } finally {
       setRSaving(false);
     }
@@ -398,7 +475,12 @@ export const ManagePage: React.FC = () => {
     e.preventDefault();
     setBMsg('');
     if (!bTitle.trim() || bSummary.trim().length < 5 || bContent.trim().length < 10) {
-      setBMsg('Enter an article title, summary (5+ chars), and body content (10+ chars).');
+      setBMsg(
+        t(
+          'Enter an article title, summary (5+ chars), and body content (10+ chars).',
+          'مضمون کا عنوان، خلاصہ (5+ حروف) اور مکمل متن (10+ حروف) درج کریں۔'
+        )
+      );
       return;
     }
     setBSaving(true);
@@ -414,9 +496,11 @@ export const ManagePage: React.FC = () => {
       setBTitle('');
       setBSummary('');
       setBContent('');
-      setBMsg('✓ Blog article published!');
+      setBMsg(t('✓ Blog article published!', '✓ بلاگ مضمون شائع ہو گیا!'));
     } catch (err) {
-      setBMsg(err instanceof Error ? err.message : 'Unable to publish article.');
+      setBMsg(
+        err instanceof Error ? err.message : t('Unable to publish article.', 'مضمون شائع نہیں ہو سکا۔')
+      );
     } finally {
       setBSaving(false);
     }
@@ -430,7 +514,12 @@ export const ManagePage: React.FC = () => {
       .map((l) => l.trim())
       .filter(Boolean);
     if (!pTitle.trim() || items.length === 0) {
-      setPMsg('Enter a paper title and at least one question/line.');
+      setPMsg(
+        t(
+          'Enter a paper title and at least one question/line.',
+          'پرچے کا عنوان اور کم از کم ایک سوال یا سطر درج کریں۔'
+        )
+      );
       return;
     }
 
@@ -456,9 +545,11 @@ export const ManagePage: React.FC = () => {
       });
       setPTitle('');
       setPSecItemsRaw('');
-      setPMsg('✓ Class paper published!');
+      setPMsg(t('✓ Class paper published!', '✓ کلاس پیپر شائع ہو گیا!'));
     } catch (err) {
-      setPMsg(err instanceof Error ? err.message : 'Unable to publish paper.');
+      setPMsg(
+        err instanceof Error ? err.message : t('Unable to publish paper.', 'پیپر شائع نہیں ہو سکا۔')
+      );
     } finally {
       setPSaving(false);
     }
@@ -500,12 +591,17 @@ export const ManagePage: React.FC = () => {
       });
       setGradingMsg(
         res.emailMessage
-          ? `✓ Grade saved! ${res.emailMessage}`
-          : '✓ Grade saved and student report updated!'
+          ? t(`✓ Grade saved! ${res.emailMessage}`, `✓ نمبر محفوظ ہو گئے! ${res.emailMessage}`)
+          : t(
+              '✓ Grade saved and student report updated!',
+              '✓ نمبر محفوظ ہو گئے اور طالب علم کی رپورٹ اپڈیٹ ہو گئی!'
+            )
       );
       setGradingAttempt(null);
     } catch (err) {
-      setGradingMsg(err instanceof Error ? err.message : 'Failed to save grade.');
+      setGradingMsg(
+        err instanceof Error ? err.message : t('Failed to save grade.', 'نمبر محفوظ نہیں ہو سکے۔')
+      );
     } finally {
       setGradingSaving(false);
     }
@@ -530,12 +626,19 @@ export const ManagePage: React.FC = () => {
         allowedSections: tSections,
       });
       setTMsg(
-        `✓ Teacher account created for ${tEmail.trim().toLowerCase()} with access to ${tStandards.join(', ')}. They can now sign in and manage their assigned sections.`
+        t(
+          `✓ Teacher account created for ${tEmail.trim().toLowerCase()} with access to ${tStandards.join(', ')}. They can now sign in and manage their assigned sections.`,
+          `✓ ${tEmail.trim().toLowerCase()} کے لیے ٹیچر اکاؤنٹ ${tStandards.map((g) => trGrade(g, true)).join('، ')} تک رسائی کے ساتھ بنا دیا گیا ہے۔`
+        )
       );
       setTName('');
       setTEmail('');
     } catch (err) {
-      setTError(err instanceof Error ? err.message : 'Failed to create teacher account.');
+      setTError(
+        err instanceof Error
+          ? err.message
+          : t('Failed to create teacher account.', 'ٹیچر اکاؤنٹ بنانے میں ناکامی ہوئی۔')
+      );
     } finally {
       setTSaving(false);
     }
@@ -552,25 +655,39 @@ export const ManagePage: React.FC = () => {
       active: editingTeacher.active,
     });
     setEditingTeacher(null);
-    setTMsg(`✓ Updated assigned standards & sections for ${editingTeacher.displayName}.`);
+    setTMsg(
+      t(
+        `✓ Updated assigned standards & sections for ${editingTeacher.displayName}.`,
+        `✓ ${editingTeacher.displayName} کے لیے تفویض کردہ جماعتیں اور سیکشنز اپڈیٹ ہو گئے۔`
+      )
+    );
   };
 
   const handleRoleChange = async (uid: string, role: UserRole) => {
     await updateUserRole(uid, role, role === 'teacher' ? ['Grade 9', 'Grade 10'] : undefined);
-    setTMsg('✓ User role updated.');
+    setTMsg(t('✓ User role updated.', '✓ صارف کا کردار اپڈیٹ ہو گیا۔'));
   };
 
   return (
-    <section className="w-full px-4 sm:px-6 lg:px-10 py-9 space-y-6">
+    <section className="w-full px-4 sm:px-6 lg:px-10 py-9 space-y-6 text-start">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="a text-3xl sm:text-4xl font-extrabold tracking-tight">
-            {isAdmin ? 'Admin Studio' : 'Teacher Question & Grading Studio'}
+            {isAdmin
+              ? t('Admin Studio', 'ایڈمن اسٹوڈیو')
+              : t('Teacher Question & Grading Studio', 'ٹیچر سوالات اور گریڈنگ اسٹوڈیو')}
           </h1>
           <p className="a text-sm text-[var(--mut)] mt-1">
             {isAdmin
-              ? 'Create teacher accounts, assign standard rights, add 5-option MCQs, and mark student reports.'
-              : `Assigned Standards: ${permittedGrades.length ? permittedGrades.join(', ') : 'None assigned yet'}`}
+              ? t(
+                  'Create teacher accounts, assign standard rights, add 5-option MCQs, and mark student reports.',
+                  'ٹیچر اکاؤنٹس بنائیں، جماعتی اختیارات مقرر کریں، 5 آپشنز والے MCQs شامل کریں اور طلباء کی رپورٹس چیک کریں۔'
+                )
+              : `${t('Assigned Standards:', 'تفویض کردہ جماعتیں:')} ${
+                  permittedGrades.length
+                    ? permittedGrades.map((g) => trGrade(g, isUrdu)).join('، ')
+                    : t('None assigned yet', 'ابھی کوئی تفویض نہیں')
+                }`}
           </p>
         </div>
 
@@ -595,9 +712,14 @@ export const ManagePage: React.FC = () => {
 
       {!isAdmin && visibleTabs.length === 0 && (
         <div className="bb-panel a text-center space-y-2 py-8">
-          <h2 className="text-xl font-extrabold m-0">No Studio Sections Assigned Yet</h2>
+          <h2 className="text-xl font-extrabold m-0">
+            {t('No Studio Sections Assigned Yet', 'ابھی کوئی اسٹوڈیو سیکشن تفویض نہیں ہوا')}
+          </h2>
           <p className="text-sm text-[var(--mut)] m-0">
-            Ask an administrator to assign your permitted sections in Profile &amp; Language → Manage Users.
+            {t(
+              'Ask an administrator to assign your permitted sections in Profile & Language → Manage Users.',
+              'ایڈمنسٹریٹر سے پروفائل اور زبان ← صارفین کا انتظام میں اپنے سیکشنز مقرر کروائیں۔'
+            )}
           </p>
         </div>
       )}
@@ -607,23 +729,31 @@ export const ManagePage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form onSubmit={handleAddQuestion} className="bb-panel a lg:col-span-7 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xl font-extrabold">Enter Question &amp; Answer Options</h2>
+              <h2 className="text-xl font-extrabold">
+                {t('Enter Question & Answer Options', 'سوال اور جوابی آپشنز درج کریں')}
+              </h2>
               {!isAdmin && (
                 <span className="text-xs font-bold text-[var(--te)]">
-                  Standard Scope: {permittedGrades.length ? permittedGrades.join(' · ') : 'Unassigned'}
+                  {t('Standard Scope:', 'مجاز جماعتیں:')}{' '}
+                  {permittedGrades.length
+                    ? permittedGrades.map((g) => trGrade(g, isUrdu)).join(' · ')
+                    : t('Unassigned', 'غیر تفویض کردہ')}
                 </span>
               )}
             </div>
 
             {!isAdmin && permittedGrades.length === 0 && (
               <div className="p-3.5 rounded-2xl border border-rose-500/40 bg-rose-500/10 text-xs font-semibold text-rose-500">
-                Your teacher account does not have any Standard / Grade assigned yet. Ask the Admin to assign standards in Admin Studio.
+                {t(
+                  'Your teacher account does not have any Standard / Grade assigned yet. Ask the Admin to assign standards in Admin Studio.',
+                  'آپ کے ٹیچر اکاؤنٹ کو ابھی کوئی جماعت تفویض نہیں ہوئی۔ ایڈمن سے ایڈمن اسٹوڈیو میں جماعتیں مقرر کروائیں۔'
+                )}
               </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold mb-1">Board</label>
+                <label className="block text-xs font-bold mb-1">{t('Board', 'تعلیمی بورڈ')}</label>
                 <select
                   value={qBoard}
                   onChange={(e) => {
@@ -642,13 +772,15 @@ export const ManagePage: React.FC = () => {
                 >
                   {BOARDS.filter((b) => permittedBoards.includes(b.name)).map((b) => (
                     <option key={b.name} value={b.name}>
-                      {b.name}
+                      {trBoard(b.name, isUrdu)}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">Standard / Grade (Assigned Rights)</label>
+                <label className="block text-xs font-bold mb-1">
+                  {t('Standard / Grade (Assigned Rights)', 'جماعت / کلاس (مجاز حقوق)')}
+                </label>
                 <select
                   value={qGrade}
                   onChange={(e) => setQGrade(e.target.value)}
@@ -656,11 +788,11 @@ export const ManagePage: React.FC = () => {
                   className="bb-input text-sm"
                 >
                   {availableQGrades.length === 0 ? (
-                    <option value="">No standard assigned</option>
+                    <option value="">{t('No standard assigned', 'کوئی جماعت تفویض نہیں')}</option>
                   ) : (
                     availableQGrades.map((g) => (
                       <option key={g} value={g}>
-                        {g}
+                        {trGrade(g, isUrdu)}
                       </option>
                     ))
                   )}
@@ -670,41 +802,41 @@ export const ManagePage: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div>
-                <label className="block text-xs font-bold mb-1">Subject</label>
+                <label className="block text-xs font-bold mb-1">{t('Subject', 'مضمون')}</label>
                 <select value={qSubject} onChange={(e) => setQSubject(e.target.value)} className="bb-input text-sm">
                   {SUBJECTS.map((s) => (
                     <option key={s.name} value={s.name}>
-                      {s.name}
+                      {trSubject(s.name, isUrdu)}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">Difficulty</label>
+                <label className="block text-xs font-bold mb-1">{t('Difficulty', 'سطح')}</label>
                 <select
                   value={qDifficulty}
                   onChange={(e) => setQDifficulty(e.target.value as Difficulty)}
                   className="bb-input text-sm"
                 >
-                  <option value="Easy">Easy</option>
-                  <option value="Medium">Medium</option>
-                  <option value="Hard">Hard</option>
+                  <option value="Easy">{t('Easy', 'آسان')}</option>
+                  <option value="Medium">{t('Medium', 'درمیانہ')}</option>
+                  <option value="Hard">{t('Hard', 'مشکل')}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">Language</label>
+                <label className="block text-xs font-bold mb-1">{t('Language', 'زبان')}</label>
                 <select
                   value={qLanguage}
                   onChange={(e) => setQLanguage(e.target.value as QuestionLanguage)}
                   className="bb-input text-sm"
                 >
-                  <option value="English">English</option>
-                  <option value="Urdu">Urdu</option>
-                  <option value="Bilingual">Bilingual</option>
+                  <option value="English">{t('English', 'انگریزی')}</option>
+                  <option value="Urdu">{t('Urdu', 'اردو')}</option>
+                  <option value="Bilingual">{t('Bilingual', 'دو لسانی')}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">Marks</label>
+                <label className="block text-xs font-bold mb-1">{t('Marks', 'نمبر')}</label>
                 <input
                   type="number"
                   min={1}
@@ -718,13 +850,15 @@ export const ManagePage: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold mb-1">Chapter / Topic (optional)</label>
+                <label className="block text-xs font-bold mb-1">
+                  {t('Chapter / Topic (optional)', 'باب / موضوع (اختیاری)')}
+                </label>
                 <input
                   type="text"
                   list="chapter-suggestions"
                   value={qChapter}
                   onChange={(e) => setQChapter(e.target.value)}
-                  placeholder="e.g. Kinematics & Vectors"
+                  placeholder={t('e.g. Kinematics & Vectors', 'مثلاً کائنی میٹکس اور ویکٹرز')}
                   className="bb-input text-sm"
                 />
                 <datalist id="chapter-suggestions">
@@ -734,7 +868,9 @@ export const ManagePage: React.FC = () => {
                 </datalist>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">Urdu Question Text (optional bilingual)</label>
+                <label className="block text-xs font-bold mb-1">
+                  {t('Urdu Question Text (optional bilingual)', 'اردو سوال کا متن (اختیاری دو لسانی)')}
+                </label>
                 <input
                   type="text"
                   dir="rtl"
@@ -747,12 +883,12 @@ export const ManagePage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1">Question</label>
+              <label className="block text-xs font-bold mb-1">{t('Question', 'سوال')}</label>
               <textarea
                 rows={3}
                 value={qText}
                 onChange={(e) => setQText(e.target.value)}
-                placeholder="Type your question here..."
+                placeholder={t('Type your question here...', 'اپنا سوال یہاں لکھیں...')}
                 className="bb-input text-sm"
               />
             </div>
@@ -762,10 +898,16 @@ export const ManagePage: React.FC = () => {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div className="text-sm font-extrabold">
-                    Answer Options ({enabledCount} of 5 Enabled)
+                    {t(
+                      `Answer Options (${enabledCount} of 5 Enabled)`,
+                      `جوابی آپشنز (5 میں سے ${enabledCount} فعال)`
+                    )}
                   </div>
                   <div className="text-xs text-[var(--mut)]">
-                    Mark how many of the 5 answer checkbox options are enabled, then tick the correct answer(s).
+                    {t(
+                      'Mark how many of the 5 answer checkbox options are enabled, then tick the correct answer(s).',
+                      'منتخب کریں کہ 5 میں سے کتنے جوابی آپشنز فعال ہوں گے، پھر درست جواب پر ٹک لگائیں۔'
+                    )}
                   </div>
                 </div>
                 <div className="inline-flex p-1 rounded-full" style={{ background: 'var(--track)' }}>
@@ -803,7 +945,12 @@ export const ManagePage: React.FC = () => {
                         onChange={(e) => toggleSlotEnabled(idx, e.target.checked)}
                         className="w-4 h-4 accent-[var(--sk)]"
                       />
-                      <span>Enable {String.fromCharCode(65 + idx)}</span>
+                      <span>
+                        {t(
+                          `Enable ${String.fromCharCode(65 + idx)}`,
+                          `فعال ${String.fromCharCode(65 + idx)}`
+                        )}
+                      </span>
                     </label>
 
                     <input
@@ -817,8 +964,14 @@ export const ManagePage: React.FC = () => {
                       }
                       placeholder={
                         slot.enabled
-                          ? `Enter Option ${String.fromCharCode(65 + idx)}`
-                          : `Option ${String.fromCharCode(65 + idx)} disabled`
+                          ? t(
+                              `Enter Option ${String.fromCharCode(65 + idx)}`,
+                              `آپشن ${String.fromCharCode(65 + idx)} درج کریں`
+                            )
+                          : t(
+                              `Option ${String.fromCharCode(65 + idx)} disabled`,
+                              `آپشن ${String.fromCharCode(65 + idx)} غیر فعال`
+                            )
                       }
                       className="bb-input text-sm flex-1 min-w-[160px]"
                     />
@@ -836,7 +989,7 @@ export const ManagePage: React.FC = () => {
                         className="w-5 h-5 accent-[var(--ok)]"
                       />
                       <span className={slot.isCorrect ? 'text-emerald-500' : 'text-[var(--mut)]'}>
-                        Correct
+                        {t('Correct', 'درست')}
                       </span>
                     </label>
                   </div>
@@ -846,17 +999,24 @@ export const ManagePage: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold mb-1">Detailed Explanation (optional)</label>
+                <label className="block text-xs font-bold mb-1">
+                  {t('Detailed Explanation (optional)', 'تفصیلی وضاحت (اختیاری)')}
+                </label>
                 <textarea
                   rows={2}
                   value={qExplanation}
                   onChange={(e) => setQExplanation(e.target.value)}
-                  placeholder="Explain why the marked answer(s) are correct..."
+                  placeholder={t(
+                    'Explain why the marked answer(s) are correct...',
+                    'وضاحت کریں کہ منتخب جواب کیوں درست ہے...'
+                  )}
                   className="bb-input text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">Urdu Explanation (optional)</label>
+                <label className="block text-xs font-bold mb-1">
+                  {t('Urdu Explanation (optional)', 'اردو وضاحت (اختیاری)')}
+                </label>
                 <textarea
                   rows={2}
                   dir="rtl"
@@ -877,12 +1037,18 @@ export const ManagePage: React.FC = () => {
               className="bb-btn sm"
             >
               <Plus className="w-4 h-4" />
-              <span>{qSaving ? 'Saving...' : 'Save Question & Answers'}</span>
+              <span>
+                {qSaving
+                  ? t('Saving...', 'محفوظ ہو رہا ہے...')
+                  : t('Save Question & Answers', 'سوال اور جوابات محفوظ کریں')}
+              </span>
             </button>
           </form>
 
           <div className="bb-panel a lg:col-span-5 space-y-3 max-h-[820px] overflow-y-auto">
-            <h2 className="text-xl font-extrabold">Question Bank ({questions.length})</h2>
+            <h2 className="text-xl font-extrabold">
+              {t(`Question Bank (${questions.length})`, `سوالات بینک (${questions.length})`)}
+            </h2>
             {questions.map((q) => (
               <div
                 key={q.id}
@@ -890,16 +1056,19 @@ export const ManagePage: React.FC = () => {
               >
                 <div className="space-y-1">
                   <div className="text-xs text-[var(--mut)] font-semibold">
-                    <span className="text-[var(--co)] font-bold">{q.board}</span> · {q.grade} · {q.subject} ·{' '}
-                    {q.options.length} enabled opts
+                    <span className="text-[var(--co)] font-bold">{trBoard(q.board, isUrdu)}</span> ·{' '}
+                    {trGrade(q.grade, isUrdu)} · {trSubject(q.subject, isUrdu)} · {q.options.length}{' '}
+                    {t('enabled opts', 'فعال آپشنز')}
                   </div>
-                  <div className="font-bold text-sm">{q.questionText}</div>
+                  <div className="font-bold text-sm" dir="auto">
+                    {isUrdu && q.urduQuestionText ? q.urduQuestionText : q.questionText}
+                  </div>
                 </div>
                 {!q.id.startsWith('seed_') && (
                   <button
                     type="button"
                     onClick={() => deleteQuestion(q.id)}
-                    aria-label="Delete question"
+                    aria-label={t('Delete question', 'سوال حذف کریں')}
                     className="p-2 rounded-xl bg-rose-500/15 text-rose-500 border-0 cursor-pointer shrink-0"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -915,21 +1084,28 @@ export const ManagePage: React.FC = () => {
       {tab === 'papers' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form onSubmit={handleAddPaper} className="bb-panel a lg:col-span-6 space-y-3.5">
-            <h2 className="text-xl font-extrabold">Publish New Class Paper</h2>
+            <h2 className="text-xl font-extrabold">
+              {t('Publish New Class Paper', 'نیا کلاس پیپر شائع کریں')}
+            </h2>
             <div>
-              <label className="block text-xs font-bold mb-1">Paper Title</label>
+              <label className="block text-xs font-bold mb-1">
+                {t('Paper Title', 'پرچے کا عنوان')}
+              </label>
               <input
                 type="text"
                 value={pTitle}
                 onChange={(e) => setPTitle(e.target.value)}
-                placeholder="e.g. BSEK Grade 10 Physics Annual Paper"
+                placeholder={t(
+                  'e.g. BSEK Grade 10 Physics Annual Paper',
+                  'مثلاً سندھ بورڈ جماعت دہم فزکس سالانہ پرچہ'
+                )}
                 className="bb-input text-sm"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-bold mb-1">Board</label>
+                <label className="block text-xs font-bold mb-1">{t('Board', 'بورڈ')}</label>
                 <select
                   value={pBoard}
                   onChange={(e) => {
@@ -944,27 +1120,27 @@ export const ManagePage: React.FC = () => {
                 >
                   {BOARDS.map((b) => (
                     <option key={b.name} value={b.name}>
-                      {b.name}
+                      {trBoard(b.name, isUrdu)}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">Grade</label>
+                <label className="block text-xs font-bold mb-1">{t('Grade', 'جماعت')}</label>
                 <select value={pGrade} onChange={(e) => setPGrade(e.target.value)} className="bb-input text-sm">
                   {availablePGrades.map((g) => (
                     <option key={g} value={g}>
-                      {g}
+                      {trGrade(g, isUrdu)}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">Subject</label>
+                <label className="block text-xs font-bold mb-1">{t('Subject', 'مضمون')}</label>
                 <select value={pSubject} onChange={(e) => setPSubject(e.target.value)} className="bb-input text-sm">
                   {SUBJECTS.map((s) => (
                     <option key={s.name} value={s.name}>
-                      {s.name}
+                      {trSubject(s.name, isUrdu)}
                     </option>
                   ))}
                 </select>
@@ -973,24 +1149,24 @@ export const ManagePage: React.FC = () => {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
-                <label className="block text-xs font-bold mb-1">Year</label>
+                <label className="block text-xs font-bold mb-1">{t('Year', 'سال')}</label>
                 <input type="text" value={pYear} onChange={(e) => setPYear(e.target.value)} className="bb-input text-sm" />
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">Type</label>
+                <label className="block text-xs font-bold mb-1">{t('Type', 'قسم')}</label>
                 <select
                   value={pType}
                   onChange={(e) => setPType(e.target.value as PaperType)}
                   className="bb-input text-sm"
                 >
-                  <option value="Past Paper">Past Paper</option>
-                  <option value="Model Paper">Model Paper</option>
-                  <option value="Guess Paper">Guess Paper</option>
-                  <option value="Syllabus Guide">Syllabus Guide</option>
+                  <option value="Past Paper">{trPaperType('Past Paper', isUrdu)}</option>
+                  <option value="Model Paper">{trPaperType('Model Paper', isUrdu)}</option>
+                  <option value="Guess Paper">{trPaperType('Guess Paper', isUrdu)}</option>
+                  <option value="Syllabus Guide">{trPaperType('Syllabus Guide', isUrdu)}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">Mins</label>
+                <label className="block text-xs font-bold mb-1">{t('Mins', 'منٹ')}</label>
                 <input
                   type="number"
                   value={pDuration}
@@ -999,7 +1175,7 @@ export const ManagePage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">Marks</label>
+                <label className="block text-xs font-bold mb-1">{t('Marks', 'نمبر')}</label>
                 <input
                   type="number"
                   value={pTotalMarks}
@@ -1010,7 +1186,9 @@ export const ManagePage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1">Section Heading</label>
+              <label className="block text-xs font-bold mb-1">
+                {t('Section Heading', 'سیکشن کا عنوان')}
+              </label>
               <input
                 type="text"
                 value={pSecHeading}
@@ -1020,7 +1198,9 @@ export const ManagePage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1">Instructions</label>
+              <label className="block text-xs font-bold mb-1">
+                {t('Instructions', 'ہدایات')}
+              </label>
               <input
                 type="text"
                 value={pSecInst}
@@ -1030,7 +1210,9 @@ export const ManagePage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1">Questions / Topics (one per line)</label>
+              <label className="block text-xs font-bold mb-1">
+                {t('Questions / Topics (one per line)', 'سوالات / موضوعات (فی سطر ایک)')}
+              </label>
               <textarea
                 rows={4}
                 value={pSecItemsRaw}
@@ -1044,12 +1226,18 @@ export const ManagePage: React.FC = () => {
 
             <button type="submit" disabled={pSaving} className="bb-btn sm">
               <Plus className="w-4 h-4" />
-              <span>{pSaving ? 'Publishing...' : 'Publish Class Paper'}</span>
+              <span>
+                {pSaving
+                  ? t('Publishing...', 'شائع ہو رہا ہے...')
+                  : t('Publish Class Paper', 'کلاس پیپر شائع کریں')}
+              </span>
             </button>
           </form>
 
           <div className="bb-panel a lg:col-span-6 space-y-3 max-h-[760px] overflow-y-auto">
-            <h2 className="text-xl font-extrabold">Published Class Papers ({papers.length})</h2>
+            <h2 className="text-xl font-extrabold">
+              {t(`Published Class Papers (${papers.length})`, `شائع شدہ کلاس پیپرز (${papers.length})`)}
+            </h2>
             {papers.map((p) => (
               <div
                 key={p.id}
@@ -1057,15 +1245,18 @@ export const ManagePage: React.FC = () => {
               >
                 <div>
                   <div className="text-xs font-semibold text-[var(--mut)]">
-                    <span className="text-[var(--co)] font-bold">{p.board}</span> · {p.grade} · {p.subject} ({p.year})
+                    <span className="text-[var(--co)] font-bold">{trBoard(p.board, isUrdu)}</span> ·{' '}
+                    {trGrade(p.grade, isUrdu)} · {trSubject(p.subject, isUrdu)} ({p.year})
                   </div>
-                  <div className="font-bold text-sm mt-0.5">{p.title}</div>
+                  <div className="font-bold text-sm mt-0.5" dir="auto">
+                    {p.title}
+                  </div>
                 </div>
                 {!p.id.startsWith('paper_') && (
                   <button
                     type="button"
                     onClick={() => deleteClassPaper(p.id)}
-                    aria-label="Delete paper"
+                    aria-label={t('Delete paper', 'پیپر حذف کریں')}
                     className="p-2 rounded-xl bg-rose-500/15 text-rose-500 border-0 cursor-pointer shrink-0"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -1083,9 +1274,13 @@ export const ManagePage: React.FC = () => {
           {gradingMsg && <div className="bb-panel p-4 text-sm font-bold text-emerald-500">{gradingMsg}</div>}
 
           <div className="bb-panel a">
-            <h2 className="text-xl font-extrabold mb-4">Student Quiz Submissions ({attempts.length})</h2>
+            <h2 className="text-xl font-extrabold mb-4">
+              {t(`Student Quiz Submissions (${attempts.length})`, `طلباء کے جمع کردہ کوئز (${attempts.length})`)}
+            </h2>
             {attempts.length === 0 ? (
-              <p className="text-sm text-[var(--mut)]">No student quiz submissions recorded yet.</p>
+              <p className="text-sm text-[var(--mut)]">
+                {t('No student quiz submissions recorded yet.', 'ابھی تک کسی طالب علم کا کوئز ریکارڈ نہیں ہوا۔')}
+              </p>
             ) : (
               <div className="space-y-3">
                 {attempts.map((a) => (
@@ -1095,22 +1290,26 @@ export const ManagePage: React.FC = () => {
                   >
                     <div className="space-y-1">
                       <div className="text-xs text-[var(--mut)] font-semibold">
-                        <strong className="text-[var(--ink)]">{a.studentName}</strong> · {a.board} · {a.subject} ·{' '}
+                        <strong className="text-[var(--ink)]">{a.studentName}</strong> ·{' '}
+                        {trBoard(a.board, isUrdu)} · {trSubject(a.subject, isUrdu)} ·{' '}
                         <span className={a.teacherReviewed ? 'text-emerald-500' : 'text-[var(--co)]'}>
-                          {a.teacherReviewed ? 'Reviewed' : 'Pending Review'}
+                          {a.teacherReviewed
+                            ? t('Reviewed', 'چیک شدہ')
+                            : t('Pending Review', 'چیکنگ کے منتظر')}
                         </span>
                       </div>
                       <div className="font-extrabold">{a.title}</div>
                       <div className="text-xs text-[var(--mut)] tabular-nums">
-                        Score: {a.teacherReviewed ? a.teacherMarks : a.autoScore}/{a.maxScore} ({a.percentage}%) · Parent:{' '}
-                        {a.parentEmail || 'Not set'}
+                        {t('Score:', 'اسکور:')} {a.teacherReviewed ? a.teacherMarks : a.autoScore}/{a.maxScore} (
+                        {a.percentage}%) · {t('Parent:', 'والدین:')}{' '}
+                        <span dir="ltr">{a.parentEmail || t('Not set', 'مقرر نہیں')}</span>
                       </div>
                     </div>
 
                     <div className="flex flex-wrap gap-2">
                       <button type="button" onClick={() => openGrading(a)} className="bb-btn sm">
                         <CheckCircle2 className="w-4 h-4" />
-                        <span>Mark Answers</span>
+                        <span>{t('Mark Answers', 'جوابات چیک کریں')}</span>
                       </button>
                       <button type="button" onClick={() => exportAttemptReportPdf(a)} className="bb-btn gh sm">
                         <Download className="w-4 h-4" />
@@ -1128,31 +1327,36 @@ export const ManagePage: React.FC = () => {
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--ln)]">
                 <div>
                   <h3 className="text-xl font-extrabold">
-                    Marking: {gradingAttempt.studentName} — {gradingAttempt.title}
+                    {t('Marking:', 'جانچ:')} {gradingAttempt.studentName} — {gradingAttempt.title}
                   </h3>
                   <p className="text-xs text-[var(--mut)]">
-                    Toggle per-question marks below or set final teacher score &amp; feedback.
+                    {t(
+                      'Toggle per-question marks below or set final teacher score & feedback.',
+                      'نیچے ہر سوال کے نمبر تبدیل کریں یا حتمی نمبر اور ریمارکس درج کریں۔'
+                    )}
                   </p>
                 </div>
                 <button type="button" onClick={() => setGradingAttempt(null)} className="bb-btn gh sm">
-                  Cancel
+                  {t('Cancel', 'منسوخ کریں')}
                 </button>
               </div>
 
-              <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+              <div className="space-y-3 max-h-[420px] overflow-y-auto pe-1">
                 {gradingItems.map((it, idx) => (
                   <div
                     key={idx}
                     className="p-3.5 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] flex flex-wrap items-center justify-between gap-3"
                   >
                     <div className="flex-1 min-w-[240px]">
-                      <div className="font-bold text-sm">
+                      <div className="font-bold text-sm" dir="auto">
                         {idx + 1}. {it.questionText}
                       </div>
                       <div className="text-xs text-[var(--mut)] mt-1">
-                        Selected:{' '}
-                        {it.selectedIndices.map((s) => it.options[s]?.text).filter(Boolean).join(', ') || 'None'} ·
-                        Correct: {it.correctIndices.map((c) => it.options[c]?.text).filter(Boolean).join(', ')}
+                        {t('Selected:', 'منتخب:')}{' '}
+                        {it.selectedIndices.map((s) => it.options[s]?.text).filter(Boolean).join(', ') ||
+                          t('None', 'کوئی نہیں')}{' '}
+                        · {t('Correct:', 'درست:')}{' '}
+                        {it.correctIndices.map((c) => it.options[c]?.text).filter(Boolean).join(', ')}
                       </div>
                     </div>
                     <button
@@ -1173,7 +1377,10 @@ export const ManagePage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-[var(--ln)]">
                 <div>
                   <label className="block text-xs font-bold mb-1">
-                    Final Teacher Marks (max {gradingAttempt.maxScore})
+                    {t(
+                      `Final Teacher Marks (max ${gradingAttempt.maxScore})`,
+                      `حتمی نمبر (زیادہ سے زیادہ ${gradingAttempt.maxScore})`
+                    )}
                   </label>
                   <input
                     type="number"
@@ -1185,12 +1392,17 @@ export const ManagePage: React.FC = () => {
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold mb-1">Teacher Feedback / Remarks</label>
+                  <label className="block text-xs font-bold mb-1">
+                    {t('Teacher Feedback / Remarks', 'استاد کے ریمارکس / تبصرہ')}
+                  </label>
                   <input
                     type="text"
                     value={gradingFeedback}
                     onChange={(e) => setGradingFeedback(e.target.value)}
-                    placeholder="Great conceptual clarity! Review formula derivation..."
+                    placeholder={t(
+                      'Great conceptual clarity! Review formula derivation...',
+                      'بہترین کارکردگی! فارمولوں کی مشق مزید بہتر بنائیں...'
+                    )}
                     className="bb-input text-sm"
                   />
                 </div>
@@ -1205,14 +1417,19 @@ export const ManagePage: React.FC = () => {
                     className="w-5 h-5 accent-[var(--ok)]"
                   />
                   <span>
-                    <Mail className="w-4 h-4 inline mr-1 text-[var(--te)]" />
-                    Send parent grade email notification to {gradingAttempt.parentEmail}
+                    <Mail className="w-4 h-4 inline me-1 text-[var(--te)]" />
+                    {t(
+                      `Send parent grade email notification to ${gradingAttempt.parentEmail}`,
+                      `والدین کو رزلٹ کی ای میل اطلاع (${gradingAttempt.parentEmail}) پر بھیجیں`
+                    )}
                   </span>
                 </label>
               )}
 
               <button type="button" onClick={saveGrade} disabled={gradingSaving} className="bb-btn sm">
-                {gradingSaving ? 'Saving Grade...' : 'Post Final Grade & Update Report'}
+                {gradingSaving
+                  ? t('Saving Grade...', 'محفوظ ہو رہا ہے...')
+                  : t('Post Final Grade & Update Report', 'حتمی نمبر محفوظ کریں اور رپورٹ اپڈیٹ کریں')}
               </button>
             </div>
           )}
@@ -1227,29 +1444,38 @@ export const ManagePage: React.FC = () => {
             <form onSubmit={handleCreateTeacher} className="bb-panel a lg:col-span-6 space-y-4">
               <div className="flex items-center gap-2">
                 <UserPlus className="w-5 h-5 text-[var(--co)]" />
-                <h2 className="text-xl font-extrabold">Create Teacher Account &amp; Assign Standards</h2>
+                <h2 className="text-xl font-extrabold">
+                  {t('Create Teacher Account & Assign Standards', 'ٹیچر اکاؤنٹ بنائیں اور جماعتیں مقرر کریں')}
+                </h2>
               </div>
               <p className="text-xs text-[var(--mut)]">
-                Enter the teacher&apos;s Google email and tick which standards/grades they are authorized to enter
-                questions for. When they sign in, their Teacher dashboard activates automatically.
+                {t(
+                  "Enter the teacher's Google email and tick which standards/grades they are authorized to enter questions for. When they sign in, their Teacher dashboard activates automatically.",
+                  'استاد کا گوگل ای میل درج کریں اور وہ جماعتیں منتخب کریں جن کے لیے وہ سوالات شامل کر سکیں۔ سائن ان کرنے پر ان کا ٹیچر ڈیش بورڈ خودکار فعال ہو جائے گا۔'
+                )}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold mb-1">Teacher Full Name</label>
+                  <label className="block text-xs font-bold mb-1">
+                    {t('Teacher Full Name', 'استاد کا پورا نام')}
+                  </label>
                   <input
                     type="text"
                     required
                     value={tName}
                     onChange={(e) => setTName(e.target.value)}
-                    placeholder="e.g. Prof. Ayesha Khan"
+                    placeholder={t('e.g. Prof. Ayesha Khan', 'مثلاً پروفیسر عائشہ خان')}
                     className="bb-input text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">Teacher Google Email</label>
+                  <label className="block text-xs font-bold mb-1">
+                    {t('Teacher Google Email', 'استاد کا گوگل ای میل')}
+                  </label>
                   <input
                     type="email"
+                    dir="ltr"
                     required
                     value={tEmail}
                     onChange={(e) => setTEmail(e.target.value)}
@@ -1262,7 +1488,10 @@ export const ManagePage: React.FC = () => {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-bold">
-                    Assign Standards / Grades ({tStandards.length} selected)
+                    {t(
+                      `Assign Standards / Grades (${tStandards.length} selected)`,
+                      `جماعتیں تفویض کریں (${tStandards.length} منتخب)`
+                    )}
                   </label>
                   <div className="flex gap-2 text-xs">
                     <button
@@ -1270,14 +1499,14 @@ export const ManagePage: React.FC = () => {
                       onClick={() => setTStandards([...ALL_GRADES])}
                       className="font-bold text-[var(--te)] bg-transparent border-0 cursor-pointer"
                     >
-                      Select All
+                      {t('Select All', 'سب منتخب کریں')}
                     </button>
                     <button
                       type="button"
                       onClick={() => setTStandards([])}
                       className="font-bold text-[var(--mut)] bg-transparent border-0 cursor-pointer"
                     >
-                      Clear
+                      {t('Clear', 'صاف کریں')}
                     </button>
                   </div>
                 </div>
@@ -1290,14 +1519,16 @@ export const ManagePage: React.FC = () => {
                         onChange={() => toggleStandardSelection(std, tStandards, setTStandards)}
                         className="w-4 h-4 accent-[var(--co)]"
                       />
-                      <span>{std}</span>
+                      <span>{trGrade(std, isUrdu)}</span>
                     </label>
                   ))}
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold mb-1.5">Allowed Boards</label>
+                <label className="block text-xs font-bold mb-1.5">
+                  {t('Allowed Boards', 'مجاز تعلیمی بورڈز')}
+                </label>
                 <div className="flex flex-wrap gap-2">
                   {BOARDS.map((b) => {
                     const checked = tBoards.includes(b.name);
@@ -1312,7 +1543,7 @@ export const ManagePage: React.FC = () => {
                           onChange={() => toggleStandardSelection(b.name, tBoards, setTBoards)}
                           className="w-3.5 h-3.5 accent-[var(--te)]"
                         />
-                        <span>{b.shortName}</span>
+                        <span>{isUrdu ? trBoard(b.name, true) : b.shortName}</span>
                       </label>
                     );
                   })}
@@ -1320,7 +1551,12 @@ export const ManagePage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold mb-1.5">Allowed Studio Sections ({tSections.length}/5)</label>
+                <label className="block text-xs font-bold mb-1.5">
+                  {t(
+                    `Allowed Studio Sections (${tSections.length}/5)`,
+                    `مجاز اسٹوڈیو سیکشنز (${tSections.length}/5)`
+                  )}
+                </label>
                 <div className="flex flex-wrap gap-2">
                   {TEACHER_SECTION_OPTIONS.map((sec) => {
                     const checked = tSections.includes(sec.id);
@@ -1335,7 +1571,7 @@ export const ManagePage: React.FC = () => {
                           onChange={() => toggleStandardSelection(sec.id, tSections, (next) => setTSections(next as TeacherSection[]))}
                           className="w-3.5 h-3.5 accent-[var(--co)]"
                         />
-                        <span>{sec.label}</span>
+                        <span>{isUrdu ? sec.urduLabel : sec.label}</span>
                       </label>
                     );
                   })}
@@ -1347,47 +1583,61 @@ export const ManagePage: React.FC = () => {
 
               <button type="submit" disabled={tSaving} className="bb-btn sm">
                 <ShieldCheck className="w-4 h-4" />
-                <span>{tSaving ? 'Creating Account...' : 'Create Teacher & Assign Standards'}</span>
+                <span>
+                  {tSaving
+                    ? t('Creating Account...', 'اکاؤنٹ بنایا جا رہا ہے...')
+                    : t('Create Teacher & Assign Standards', 'ٹیچر بنائیں اور جماعتیں مقرر کریں')}
+                </span>
               </button>
             </form>
 
             {/* Existing Teacher Accounts List */}
             <div className="bb-panel a lg:col-span-6 space-y-3">
-              <h2 className="text-xl font-extrabold">Teacher Accounts &amp; Standard Rights ({teacherAccounts.length})</h2>
+              <h2 className="text-xl font-extrabold">
+                {t(
+                  `Teacher Accounts & Standard Rights (${teacherAccounts.length})`,
+                  `ٹیچر اکاؤنٹس اور جماعتی اختیارات (${teacherAccounts.length})`
+                )}
+              </h2>
               {teacherAccounts.length === 0 ? (
                 <p className="text-sm text-[var(--mut)]">
-                  No teacher accounts created yet. Use the form to create a teacher account and assign their standards.
+                  {t(
+                    'No teacher accounts created yet. Use the form to create a teacher account and assign their standards.',
+                    'ابھی کوئی ٹیچر اکاؤنٹ نہیں بنایا گیا۔ نیا اکاؤنٹ بنانے اور جماعتیں تفویض کرنے کے لیے فارم استعمال کریں۔'
+                  )}
                 </p>
               ) : (
                 <div className="space-y-3 max-h-[460px] overflow-y-auto">
-                  {teacherAccounts.map((t) => (
+                  {teacherAccounts.map((acc) => (
                     <div
-                      key={t.email}
+                      key={acc.email}
                       className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-2"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
-                          <div className="font-extrabold text-sm">{t.displayName}</div>
-                          <div className="text-xs text-[var(--mut)]">{t.email}</div>
+                          <div className="font-extrabold text-sm">{acc.displayName}</div>
+                          <div className="text-xs text-[var(--mut)]" dir="ltr">
+                            {acc.email}
+                          </div>
                         </div>
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() => {
-                              setEditingTeacher(t);
-                              setEditStandards([...t.allowedStandards]);
+                              setEditingTeacher(acc);
+                              setEditStandards([...acc.allowedStandards]);
                               setEditTeacherSections(
-                                t.allowedSections?.length ? [...t.allowedSections] : [...ALL_TEACHER_SECTIONS]
+                                acc.allowedSections?.length ? [...acc.allowedSections] : [...ALL_TEACHER_SECTIONS]
                               );
                             }}
                             className="bb-btn gh sm text-xs py-1 px-3"
                           >
-                            Edit Rights
+                            {t('Edit Rights', 'اختیارات میں ترمیم')}
                           </button>
                           <button
                             type="button"
-                            onClick={() => deleteTeacherAccount(t.email)}
-                            aria-label="Delete teacher account"
+                            onClick={() => deleteTeacherAccount(acc.email)}
+                            aria-label={t('Delete teacher account', 'ٹیچر اکاؤنٹ حذف کریں')}
                             className="p-2 rounded-xl bg-rose-500/15 text-rose-500 border-0 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -1395,8 +1645,13 @@ export const ManagePage: React.FC = () => {
                         </div>
                       </div>
                       <div className="text-xs text-[var(--te)] font-semibold">
-                        Standards: {t.allowedStandards.join(', ')}
-                        {t.allowedSections?.length ? ` · Sections: ${t.allowedSections.join(', ')}` : ''}
+                        {t('Standards:', 'جماعتیں:')}{' '}
+                        {acc.allowedStandards.map((g) => trGrade(g, isUrdu)).join('، ')}
+                        {acc.allowedSections?.length
+                          ? ` · ${t('Sections:', 'سیکشنز:')} ${acc.allowedSections
+                              .map((id) => sectionLabelMap.get(id) || id)
+                              .join('، ')}`
+                          : ''}
                       </div>
                     </div>
                   ))}
@@ -1406,7 +1661,10 @@ export const ManagePage: React.FC = () => {
               {editingTeacher && (
                 <div className="p-4 rounded-2xl border border-[var(--co)] bg-[var(--surface)] space-y-3">
                   <div className="font-bold text-sm">
-                    Edit Rights &amp; Standards for {editingTeacher.displayName}
+                    {t(
+                      `Edit Rights & Standards for ${editingTeacher.displayName}`,
+                      `${editingTeacher.displayName} کے اختیارات اور جماعتیں تبدیل کریں`
+                    )}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {TEACHER_SECTION_OPTIONS.map((sec) => (
@@ -1421,7 +1679,7 @@ export const ManagePage: React.FC = () => {
                           }
                           className="w-3.5 h-3.5 accent-[var(--te)]"
                         />
-                        <span>{sec.label}</span>
+                        <span>{isUrdu ? sec.urduLabel : sec.label}</span>
                       </label>
                     ))}
                   </div>
@@ -1434,16 +1692,16 @@ export const ManagePage: React.FC = () => {
                           onChange={() => toggleStandardSelection(std, editStandards, setEditStandards)}
                           className="w-4 h-4 accent-[var(--co)]"
                         />
-                        <span>{std}</span>
+                        <span>{trGrade(std, isUrdu)}</span>
                       </label>
                     ))}
                   </div>
                   <div className="flex gap-2">
                     <button type="button" onClick={handleSaveEditedTeacher} className="bb-btn sm">
-                      Save Rights
+                      {t('Save Rights', 'اختیارات محفوظ کریں')}
                     </button>
                     <button type="button" onClick={() => setEditingTeacher(null)} className="bb-btn gh sm">
-                      Cancel
+                      {t('Cancel', 'منسوخ کریں')}
                     </button>
                   </div>
                 </div>
@@ -1456,7 +1714,9 @@ export const ManagePage: React.FC = () => {
             <div className="bb-panel a space-y-3">
               <div className="flex items-center gap-2">
                 <Users className="w-5 h-5 text-[var(--co)]" />
-                <h2 className="text-xl font-extrabold">Signed-In Users ({allUsers.length})</h2>
+                <h2 className="text-xl font-extrabold">
+                  {t(`Signed-In Users (${allUsers.length})`, `رجسٹرڈ صارفین (${allUsers.length})`)}
+                </h2>
               </div>
               <div className="space-y-2.5 max-h-[360px] overflow-y-auto">
                 {allUsers.map((u) => (
@@ -1467,7 +1727,12 @@ export const ManagePage: React.FC = () => {
                     <div>
                       <div className="font-bold text-sm">{u.displayName}</div>
                       <div className="text-xs text-[var(--mut)]">
-                        {u.email} · {u.allowedStandards?.length ? `Standards: ${u.allowedStandards.join(', ')}` : u.board}
+                        <span dir="ltr">{u.email}</span> ·{' '}
+                        {u.allowedStandards?.length
+                          ? `${t('Standards:', 'جماعتیں:')} ${u.allowedStandards
+                              .map((g) => trGrade(g, isUrdu))
+                              .join('، ')}`
+                          : trBoard(u.board, isUrdu)}
                       </div>
                     </div>
                     <select
@@ -1475,10 +1740,10 @@ export const ManagePage: React.FC = () => {
                       onChange={(e) => handleRoleChange(u.uid, e.target.value as UserRole)}
                       className="bb-input text-xs w-auto py-1.5 px-3"
                     >
-                      <option value="student">Student</option>
-                      <option value="teacher">Teacher</option>
-                      <option value="parent">Parent</option>
-                      <option value="admin">Admin</option>
+                      <option value="student">{t('Student', 'طالب علم')}</option>
+                      <option value="teacher">{t('Teacher', 'استاد / ٹیچر')}</option>
+                      <option value="parent">{t('Parent', 'والدین')}</option>
+                      <option value="admin">{t('Admin', 'ایڈمن')}</option>
                     </select>
                   </div>
                 ))}
@@ -1486,9 +1751,16 @@ export const ManagePage: React.FC = () => {
             </div>
 
             <div className="bb-panel a space-y-3">
-              <h2 className="text-xl font-extrabold">Parent Notification Audit Log ({notifications.length})</h2>
+              <h2 className="text-xl font-extrabold">
+                {t(
+                  `Parent Notification Audit Log (${notifications.length})`,
+                  `والدین کو اطلاعات کا ریکارڈ (${notifications.length})`
+                )}
+              </h2>
               {notifications.length === 0 ? (
-                <p className="text-sm text-[var(--mut)]">No parent grade notifications dispatched yet.</p>
+                <p className="text-sm text-[var(--mut)]">
+                  {t('No parent grade notifications dispatched yet.', 'ابھی تک والدین کو کوئی اطلاع نہیں بھیجی گئی۔')}
+                </p>
               ) : (
                 <div className="space-y-2.5 max-h-[360px] overflow-y-auto">
                   {notifications.map((n) => (
@@ -1498,10 +1770,17 @@ export const ManagePage: React.FC = () => {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <strong>{n.studentName}</strong>
-                        <span className="font-bold text-[var(--te)]">{n.deliveryStatus}</span>
+                        <span className="font-bold text-[var(--te)]">
+                          {n.deliveryStatus === 'sent_smtp'
+                            ? t('Delivered via Email', 'ای میل موصول')
+                            : n.deliveryStatus === 'logged_no_smtp'
+                            ? t('Logged (No SMTP)', 'محفوظ (SMTP دستیاب نہیں)')
+                            : t('Failed', 'ناکام')}
+                        </span>
                       </div>
                       <div className="text-[var(--mut)]">
-                        To: {n.parentEmail} · {n.quizTitle} · {n.scoreText}
+                        {t('To:', 'بنام:')} <span dir="ltr">{n.parentEmail}</span> · {n.quizTitle} ·{' '}
+                        {n.scoreText}
                       </div>
                     </div>
                   ))}
@@ -1516,45 +1795,52 @@ export const ManagePage: React.FC = () => {
       {tab === 'resources' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form onSubmit={handleAddStudyResource} className="bb-panel a lg:col-span-6 space-y-3.5">
-            <h2 className="text-xl font-extrabold m-0">Publish Study Resource / Notes</h2>
+            <h2 className="text-xl font-extrabold m-0">
+              {t('Publish Study Resource / Notes', 'اسٹڈی نوٹس / مواد شائع کریں')}
+            </h2>
             <div>
-              <label className="block text-xs font-bold mb-1">Resource Title</label>
+              <label className="block text-xs font-bold mb-1">
+                {t('Resource Title', 'مواد کا عنوان')}
+              </label>
               <input
                 type="text"
                 value={rTitle}
                 onChange={(e) => setRTitle(e.target.value)}
-                placeholder="e.g. FSc Part I Physics Thermodynamics Formula Sheet"
+                placeholder={t(
+                  'e.g. FSc Part I Physics Thermodynamics Formula Sheet',
+                  'مثلاً ایف ایس سی حصہ اول فزکس فارمولا شیٹ'
+                )}
                 className="bb-input text-sm"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-bold mb-1">Board</label>
+                <label className="block text-xs font-bold mb-1">{t('Board', 'بورڈ')}</label>
                 <select value={rBoard} onChange={(e) => setRBoard(e.target.value)} className="bb-input text-sm">
                   {BOARDS.map((b) => (
                     <option key={b.name} value={b.name}>
-                      {b.name}
+                      {trBoard(b.name, isUrdu)}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">Grade</label>
+                <label className="block text-xs font-bold mb-1">{t('Grade', 'جماعت')}</label>
                 <select value={rGrade} onChange={(e) => setRGrade(e.target.value)} className="bb-input text-sm">
                   {getGradesForBoard(rBoard).map((g) => (
                     <option key={g} value={g}>
-                      {g}
+                      {trGrade(g, isUrdu)}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">Subject</label>
+                <label className="block text-xs font-bold mb-1">{t('Subject', 'مضمون')}</label>
                 <select value={rSubject} onChange={(e) => setRSubject(e.target.value)} className="bb-input text-sm">
                   {SUBJECTS.map((s) => (
                     <option key={s.name} value={s.name}>
-                      {s.name}
+                      {trSubject(s.name, isUrdu)}
                     </option>
                   ))}
                 </select>
@@ -1563,49 +1849,56 @@ export const ManagePage: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-bold mb-1">Type</label>
+                <label className="block text-xs font-bold mb-1">{t('Type', 'قسم')}</label>
                 <select
                   value={rType}
                   onChange={(e) => setRType(e.target.value as ResourceType)}
                   className="bb-input text-sm"
                 >
-                  <option value="Notes">Notes</option>
-                  <option value="Study Guide">Study Guide</option>
-                  <option value="Formula Sheet">Formula Sheet</option>
-                  <option value="Past Paper">Past Paper</option>
+                  <option value="Notes">{trResourceType('Notes', isUrdu)}</option>
+                  <option value="Study Guide">{trResourceType('Study Guide', isUrdu)}</option>
+                  <option value="Formula Sheet">{trResourceType('Formula Sheet', isUrdu)}</option>
+                  <option value="Past Paper">{trResourceType('Past Paper', isUrdu)}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">Language</label>
+                <label className="block text-xs font-bold mb-1">{t('Language', 'زبان')}</label>
                 <select
                   value={rLanguage}
                   onChange={(e) => setRLanguage(e.target.value as QuestionLanguage)}
                   className="bb-input text-sm"
                 >
-                  <option value="English">English</option>
-                  <option value="Urdu">Urdu</option>
-                  <option value="Bilingual">Bilingual</option>
+                  <option value="English">{t('English', 'انگریزی')}</option>
+                  <option value="Urdu">{t('Urdu', 'اردو')}</option>
+                  <option value="Bilingual">{t('Bilingual', 'دو لسانی')}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">Chapter (optional)</label>
+                <label className="block text-xs font-bold mb-1">
+                  {t('Chapter (optional)', 'باب (اختیاری)')}
+                </label>
                 <input
                   type="text"
                   value={rChapter}
                   onChange={(e) => setRChapter(e.target.value)}
-                  placeholder="Chapter name"
+                  placeholder={t('Chapter name', 'باب کا نام')}
                   className="bb-input text-sm"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1">Notes / Study Content</label>
+              <label className="block text-xs font-bold mb-1">
+                {t('Notes / Study Content', 'نوٹس / تعلیمی مواد')}
+              </label>
               <textarea
                 rows={5}
                 value={rContent}
                 onChange={(e) => setRContent(e.target.value)}
-                placeholder="Write concise notes, definitions, formulas, or exam tips..."
+                placeholder={t(
+                  'Write concise notes, definitions, formulas, or exam tips...',
+                  'مختصر نوٹس، تعریفیں، فارمولے یا امتحانی نکات لکھیں...'
+                )}
                 className="bb-input text-sm"
               />
             </div>
@@ -1613,7 +1906,12 @@ export const ManagePage: React.FC = () => {
             <div className="p-3.5 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-2">
               <label className="flex items-center gap-2 text-xs font-bold">
                 <FileUp className="w-4 h-4 text-[var(--te)]" />
-                <span>Optional PDF / Document Attachment (Firebase Storage, max 10 MB)</span>
+                <span>
+                  {t(
+                    'Optional PDF / Document Attachment (Firebase Storage, max 10 MB)',
+                    'اختیاری PDF / دستاویز منسلک کریں (زیادہ سے زیادہ 10 MB)'
+                  )}
+                </span>
               </label>
               <input
                 type="file"
@@ -1623,7 +1921,9 @@ export const ManagePage: React.FC = () => {
                 className="text-xs block w-full"
               />
               {rFileName && (
-                <div className="text-xs font-bold text-emerald-500">Attached: {rFileName}</div>
+                <div className="text-xs font-bold text-emerald-500">
+                  {t('Attached:', 'منسلک:')} {rFileName}
+                </div>
               )}
             </div>
 
@@ -1631,12 +1931,18 @@ export const ManagePage: React.FC = () => {
 
             <button type="submit" disabled={rSaving || rUploading} className="bb-btn sm">
               <Plus className="w-4 h-4" />
-              <span>{rSaving ? 'Publishing...' : 'Publish Study Resource'}</span>
+              <span>
+                {rSaving
+                  ? t('Publishing...', 'شائع ہو رہا ہے...')
+                  : t('Publish Study Resource', 'اسٹڈی نوٹس شائع کریں')}
+              </span>
             </button>
           </form>
 
           <div className="bb-panel a lg:col-span-6 space-y-3 max-h-[760px] overflow-y-auto">
-            <h2 className="text-xl font-extrabold m-0">Study Resources ({studyResources.length})</h2>
+            <h2 className="text-xl font-extrabold m-0">
+              {t(`Study Resources (${studyResources.length})`, `اسٹڈی نوٹس (${studyResources.length})`)}
+            </h2>
             {studyResources.map((r) => (
               <div
                 key={r.id}
@@ -1644,16 +1950,21 @@ export const ManagePage: React.FC = () => {
               >
                 <div>
                   <div className="text-xs font-semibold text-[var(--mut)]">
-                    <span className="text-[var(--co)] font-bold">{r.resourceType}</span> · {r.board} · {r.grade} ·{' '}
-                    {r.subject}
+                    <span className="text-[var(--co)] font-bold">
+                      {trResourceType(r.resourceType, isUrdu)}
+                    </span>{' '}
+                    · {trBoard(r.board, isUrdu)} · {trGrade(r.grade, isUrdu)} ·{' '}
+                    {trSubject(r.subject, isUrdu)}
                   </div>
-                  <div className="font-bold text-sm mt-0.5">{r.title}</div>
+                  <div className="font-bold text-sm mt-0.5" dir="auto">
+                    {r.title}
+                  </div>
                 </div>
                 {!r.id.startsWith('res_') && (
                   <button
                     type="button"
                     onClick={() => deleteStudyResource(r.id)}
-                    aria-label="Delete study resource"
+                    aria-label={t('Delete study resource', 'اسٹڈی نوٹس حذف کریں')}
                     className="p-2 rounded-xl bg-rose-500/15 text-rose-500 border-0 cursor-pointer shrink-0"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -1671,66 +1982,78 @@ export const ManagePage: React.FC = () => {
           <form onSubmit={handleAddBlogPost} className="bb-panel a lg:col-span-6 space-y-3.5">
             <div className="flex items-center gap-2">
               <Newspaper className="w-5 h-5 text-[var(--co)]" />
-              <h2 className="text-xl font-extrabold m-0">Publish Educational Article</h2>
+              <h2 className="text-xl font-extrabold m-0">
+                {t('Publish Educational Article', 'تعلیمی مضمون شائع کریں')}
+              </h2>
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1">Article Title</label>
+              <label className="block text-xs font-bold mb-1">
+                {t('Article Title', 'مضمون کا عنوان')}
+              </label>
               <input
                 type="text"
                 value={bTitle}
                 onChange={(e) => setBTitle(e.target.value)}
-                placeholder="e.g. Federal Board 2026 Mathematics Paper Pattern Tips"
+                placeholder={t(
+                  'e.g. Federal Board 2026 Mathematics Paper Pattern Tips',
+                  'مثلاً فیڈرل بورڈ 2026 ریاضی پیپر پیٹرن گائیڈ'
+                )}
                 className="bb-input text-sm"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-bold mb-1">Category</label>
+                <label className="block text-xs font-bold mb-1">{t('Category', 'زمرہ')}</label>
                 <select
                   value={bCategory}
                   onChange={(e) => setBCategory(e.target.value as BlogCategory)}
                   className="bb-input text-sm"
                 >
-                  <option value="Study Guide">Study Guide</option>
-                  <option value="Exam Alert">Exam Alert</option>
-                  <option value="Syllabus Update">Syllabus Update</option>
-                  <option value="Success Tips">Success Tips</option>
+                  <option value="Study Guide">{trBlogCategory('Study Guide', isUrdu)}</option>
+                  <option value="Exam Alert">{trBlogCategory('Exam Alert', isUrdu)}</option>
+                  <option value="Syllabus Update">{trBlogCategory('Syllabus Update', isUrdu)}</option>
+                  <option value="Success Tips">{trBlogCategory('Success Tips', isUrdu)}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">Language</label>
+                <label className="block text-xs font-bold mb-1">{t('Language', 'زبان')}</label>
                 <select
                   value={bLanguage}
                   onChange={(e) => setBLanguage(e.target.value as QuestionLanguage)}
                   className="bb-input text-sm"
                 >
-                  <option value="English">English</option>
-                  <option value="Urdu">Urdu</option>
-                  <option value="Bilingual">Bilingual</option>
+                  <option value="English">{t('English', 'انگریزی')}</option>
+                  <option value="Urdu">{t('Urdu', 'اردو')}</option>
+                  <option value="Bilingual">{t('Bilingual', 'دو لسانی')}</option>
                 </select>
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1">Summary</label>
+              <label className="block text-xs font-bold mb-1">{t('Summary', 'خلاصہ')}</label>
               <input
                 type="text"
                 value={bSummary}
                 onChange={(e) => setBSummary(e.target.value)}
-                placeholder="Short 1–2 sentence preview..."
+                placeholder={t('Short 1–2 sentence preview...', '1 سے 2 جملوں کا مختصر تعارف...')}
                 className="bb-input text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1">Full Article Body</label>
+              <label className="block text-xs font-bold mb-1">
+                {t('Full Article Body', 'مکمل مضمون')}
+              </label>
               <textarea
                 rows={6}
                 value={bContent}
                 onChange={(e) => setBContent(e.target.value)}
-                placeholder="Write the full educational article or announcement..."
+                placeholder={t(
+                  'Write the full educational article or announcement...',
+                  'مکمل تعلیمی مضمون یا اعلان یہاں تحریر کریں...'
+                )}
                 className="bb-input text-sm"
               />
             </div>
@@ -1739,12 +2062,16 @@ export const ManagePage: React.FC = () => {
 
             <button type="submit" disabled={bSaving} className="bb-btn sm">
               <Plus className="w-4 h-4" />
-              <span>{bSaving ? 'Publishing...' : 'Publish Article'}</span>
+              <span>
+                {bSaving ? t('Publishing...', 'شائع ہو رہا ہے...') : t('Publish Article', 'مضمون شائع کریں')}
+              </span>
             </button>
           </form>
 
           <div className="bb-panel a lg:col-span-6 space-y-3 max-h-[760px] overflow-y-auto">
-            <h2 className="text-xl font-extrabold m-0">Published Blog Articles ({blogPosts.length})</h2>
+            <h2 className="text-xl font-extrabold m-0">
+              {t(`Published Blog Articles (${blogPosts.length})`, `شائع شدہ بلاگ مضامین (${blogPosts.length})`)}
+            </h2>
             {blogPosts.map((post) => (
               <div
                 key={post.id}
@@ -1752,16 +2079,20 @@ export const ManagePage: React.FC = () => {
               >
                 <div>
                   <div className="text-xs font-semibold text-[var(--mut)]">
-                    <span className="text-[var(--co)] font-bold">{post.category}</span> · {post.language} ·{' '}
-                    {post.authorName}
+                    <span className="text-[var(--co)] font-bold">
+                      {trBlogCategory(post.category, isUrdu)}
+                    </span>{' '}
+                    · {trQuestionLang(post.language, isUrdu)} · {post.authorName}
                   </div>
-                  <div className="font-bold text-sm mt-0.5">{post.title}</div>
+                  <div className="font-bold text-sm mt-0.5" dir="auto">
+                    {post.title}
+                  </div>
                 </div>
                 {!post.id.startsWith('blog_') && (
                   <button
                     type="button"
                     onClick={() => deleteBlogPost(post.id)}
-                    aria-label="Delete blog post"
+                    aria-label={t('Delete blog post', 'بلاگ پوسٹ حذف کریں')}
                     className="p-2 rounded-xl bg-rose-500/15 text-rose-500 border-0 cursor-pointer shrink-0"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -1779,13 +2110,19 @@ export const ManagePage: React.FC = () => {
           <div className="flex items-center gap-2">
             <Inbox className="w-5 h-5 text-[var(--co)]" />
             <h2 className="text-xl font-extrabold m-0">
-              Student Support &amp; Contact Inbox ({contactMessages.length})
+              {t(
+                `Student Support & Contact Inbox (${contactMessages.length})`,
+                `طلباء سپورٹ اور رابطہ ان باکس (${contactMessages.length})`
+              )}
             </h2>
           </div>
 
           {contactMessages.length === 0 ? (
             <p className="text-sm text-[var(--mut)] m-0">
-              No student contact messages received yet. Submissions from the Contact Us form appear here automatically.
+              {t(
+                'No student contact messages received yet. Submissions from the Contact Us form appear here automatically.',
+                'ابھی تک کوئی پیغام موصول نہیں ہوا۔ رابطہ فارم کے پیغامات خودکار طور پر یہاں ظاہر ہوتے ہیں۔'
+              )}
             </p>
           ) : (
             <div className="space-y-3">
@@ -1797,11 +2134,15 @@ export const ManagePage: React.FC = () => {
                   <div className="space-y-1 flex-1 min-w-[240px]">
                     <div className="text-xs font-bold text-[var(--mut)]">
                       <span className={msg.status === 'new' ? 'text-[var(--co)]' : 'text-[var(--te)]'}>
-                        {msg.status === 'new' ? 'New Inquiry' : 'Reviewed'}
+                        {msg.status === 'new'
+                          ? t('New Inquiry', 'نیا پیغام')
+                          : t('Reviewed', 'جائزہ شدہ')}
                       </span>{' '}
-                      · {msg.topic} · {msg.name} ({msg.email})
+                      · {msg.topic} · {msg.name} (<span dir="ltr">{msg.email}</span>)
                     </div>
-                    <p className="text-sm text-[var(--ink)] m-0 leading-relaxed">{msg.message}</p>
+                    <p className="text-sm text-[var(--ink)] m-0 leading-relaxed" dir="auto">
+                      {msg.message}
+                    </p>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
@@ -1812,12 +2153,14 @@ export const ManagePage: React.FC = () => {
                       }
                       className="bb-btn gh sm"
                     >
-                      {msg.status === 'new' ? 'Mark Reviewed' : 'Reopen'}
+                      {msg.status === 'new'
+                        ? t('Mark Reviewed', 'جائزہ مکمل نشان زد کریں')
+                        : t('Reopen', 'دوبارہ کھولیں')}
                     </button>
                     <button
                       type="button"
                       onClick={() => deleteContactMessage(msg.id)}
-                      aria-label="Delete message"
+                      aria-label={t('Delete message', 'پیغام حذف کریں')}
                       className="p-2 rounded-xl bg-rose-500/15 text-rose-500 border-0 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />

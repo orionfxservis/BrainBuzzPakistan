@@ -4,6 +4,7 @@ import { CHAPTERS_BY_SUBJECT, SUBJECTS } from '../data/syllabusData';
 import { getSubjectPath } from '../data/seoCatalog';
 import { useData } from '../context/DataContext';
 import { useLanguage } from '../context/LanguageContext';
+import { trSubject } from '../lib/i18n';
 import { toHref } from '../lib/router';
 import type { PageRoute } from '../types';
 import type { ActiveQuizConfig } from './QuizPage';
@@ -22,7 +23,7 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({
   onOpenMcqs,
 }) => {
   const { questions, studyResources, papers } = useData();
-  const { t } = useLanguage();
+  const { t, isUrdu } = useLanguage();
   const [search, setSearch] = useState('');
   const [selectedSubject, setSelectedSubject] = useState<string>('Physics');
 
@@ -42,15 +43,22 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({
 
     const term = search.trim().toLowerCase();
     return merged
-      .filter((s) => !term || s.name.toLowerCase().includes(term))
+      .filter(
+        (s) =>
+          !term ||
+          s.name.toLowerCase().includes(term) ||
+          trSubject(s.name, true).toLowerCase().includes(term)
+      )
       .map((s) => ({
         ...s,
         mcqCount: pubQ.filter((q) => q.subject === s.name).length,
         resourceCount: pubR.filter((r) => r.subject === s.name).length,
         paperCount: pubP.filter((p) => p.subject === s.name).length,
-        chapters: CHAPTERS_BY_SUBJECT[s.name] || ['Core Syllabus & Revision'],
+        chapters: CHAPTERS_BY_SUBJECT[s.name] || [
+          t('Core Syllabus & Revision', 'بنیادی نصاب اور دہرائی'),
+        ],
       }));
-  }, [questions, studyResources, papers, search]);
+  }, [questions, studyResources, papers, search, t]);
 
   const activeSubjectMeta = useMemo(
     () =>
@@ -61,7 +69,7 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({
   );
 
   return (
-    <div className="w-full px-4 sm:px-6 lg:px-10 pt-8 pb-8 space-y-6">
+    <div className="w-full px-4 sm:px-6 lg:px-10 pt-8 pb-8 space-y-6 text-start">
       {/* Header */}
       <div className="bb-panel a flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="max-w-3xl">
@@ -98,11 +106,14 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({
             <div className="flex items-center gap-3">
               <span className="text-4xl">{activeSubjectMeta.icon}</span>
               <div>
-                <h2 className="text-2xl font-extrabold m-0">{activeSubjectMeta.name}</h2>
+                <h2 className="text-2xl font-extrabold m-0">
+                  {trSubject(activeSubjectMeta.name, isUrdu)}
+                </h2>
                 <div className="text-xs font-semibold text-[var(--mut)] mt-0.5 tabular-nums">
-                  {activeSubjectMeta.chapters.length} Chapters · {activeSubjectMeta.mcqCount} MCQs ·{' '}
-                  {activeSubjectMeta.resourceCount} Study Notes · {activeSubjectMeta.paperCount}{' '}
-                  Past Papers
+                  {activeSubjectMeta.chapters.length} {t('Chapters', 'ابواب')} ·{' '}
+                  {activeSubjectMeta.mcqCount} {t('MCQs', 'سوالات')} ·{' '}
+                  {activeSubjectMeta.resourceCount} {t('Study Notes', 'اسٹڈی نوٹس')} ·{' '}
+                  {activeSubjectMeta.paperCount} {t('Past Papers', 'پرانے پرچے')}
                 </div>
               </div>
             </div>
@@ -136,7 +147,7 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({
                     subject: activeSubjectMeta.name,
                     count: -1,
                     mode: 'practice',
-                    title: `${activeSubjectMeta.name} Mastery Quiz`,
+                    title: `${trSubject(activeSubjectMeta.name, isUrdu)} ${t('Mastery Quiz', 'ماسٹری کوئز')}`,
                   })
                 }
                 className="bb-btn te sm"
@@ -155,7 +166,7 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({
               >
                 <div className="space-y-1">
                   <div className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--co)] tabular-nums">
-                    Chapter {idx + 1}
+                    {t(`Chapter ${idx + 1}`, `باب ${idx + 1}`)}
                   </div>
                   <div className="text-sm font-bold leading-snug">{chapter}</div>
                 </div>
@@ -164,7 +175,7 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({
                   onClick={() => onOpenMcqs(activeSubjectMeta.name)}
                   className="text-xs font-bold text-[var(--te)] hover:underline shrink-0 cursor-pointer bg-transparent border-0"
                 >
-                  {t('Practice', 'مشق')} →
+                  {t('Practice', 'مشق')} {isUrdu ? '←' : '→'}
                 </button>
               </div>
             ))}
@@ -188,7 +199,7 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({
                 <div className="flex items-center justify-between gap-2 mb-2.5">
                   <span className="text-3xl">{sub.icon}</span>
                   <span className="text-xs font-extrabold text-[var(--mut)] tabular-nums">
-                    {sub.chapters.length} Chapters
+                    {sub.chapters.length} {t('Chapters', 'ابواب')}
                   </span>
                 </div>
                 <h3 className="text-lg font-extrabold m-0">
@@ -202,11 +213,12 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({
                     }}
                     className="text-[var(--ink)] hover:text-[var(--co)] no-underline"
                   >
-                    {sub.name}
+                    {trSubject(sub.name, isUrdu)}
                   </a>
                 </h3>
                 <div className="text-xs text-[var(--mut)] font-semibold mt-1 tabular-nums">
-                  {sub.mcqCount} MCQs · {sub.resourceCount} Notes · {sub.paperCount} Papers
+                  {sub.mcqCount} {t('MCQs', 'سوالات')} · {sub.resourceCount} {t('Notes', 'نوٹس')} ·{' '}
+                  {sub.paperCount} {t('Papers', 'پرچے')}
                 </div>
                 <ul className="mt-3 mb-0 ps-4 text-xs text-[var(--mut)] space-y-1">
                   {sub.chapters.slice(0, 3).map((ch) => (
@@ -231,13 +243,13 @@ export const SubjectsPage: React.FC<SubjectsPageProps> = ({
                       subject: sub.name,
                       count: 10,
                       mode: 'practice',
-                      title: `${sub.name} Quick Quiz`,
+                      title: `${trSubject(sub.name, isUrdu)} ${t('Quick Quiz', 'فوری کوئز')}`,
                     })
                   }
                   className="bb-btn sm flex-1"
                 >
                   <span>{t('Quiz', 'کوئز')}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className={`w-3.5 h-3.5 ${isUrdu ? 'rotate-180' : ''}`} />
                 </button>
               </div>
             </div>

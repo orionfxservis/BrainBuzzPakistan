@@ -124,7 +124,7 @@ export const Footer: React.FC<FooterProps> = ({
           )}
           <div className="pt-3 border-t border-[var(--ln)] flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm text-[var(--mut)]">
             <p className="m-0 font-semibold flex items-center min-h-[38px]">
-              © 2026 BrainBuzz Pakistan. All rights reserved.
+              {t('© 2026 BrainBuzz Pakistan. All rights reserved.', '© 2026 BrainBuzz Pakistan۔ تمام حقوق محفوظ ہیں۔')}
             </p>
             {bottomActionLinks}
           </div>
@@ -317,7 +317,7 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Bottom Copyright, Legal Links & Go to Top Button */}
         <div className="pt-4 border-t border-[var(--ln)] flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm text-[var(--mut)]">
           <p className="m-0 font-semibold flex items-center min-h-[38px]">
-            © 2026 BrainBuzz Pakistan. All rights reserved.
+            {t('© 2026 BrainBuzz Pakistan. All rights reserved.', '© 2026 BrainBuzz Pakistan۔ تمام حقوق محفوظ ہیں۔')}
           </p>
           {bottomActionLinks}
         </div>

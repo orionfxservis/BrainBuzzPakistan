@@ -3,6 +3,8 @@ import { CheckCircle2, Clock, Download, Layers, Mail, Play, RotateCcw, Zap } fro
 import { BOARDS, SUBJECTS, getGradesForBoard } from '../data/syllabusData';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
+import { useLanguage } from '../context/LanguageContext';
+import { trBoard, trDifficulty, trGrade, trSubject } from '../lib/i18n';
 import { exportAttemptReportPdf } from '../lib/pdfExport';
 import type { PageRoute, Question, QuizAttempt, QuizAttemptItem } from '../types';
 
@@ -39,6 +41,7 @@ export const QuizPage: React.FC<QuizPageProps> = ({
 }) => {
   const { user, profile } = useAuth();
   const { questions, submitQuizAttempt, sendParentNotification } = useData();
+  const { isUrdu, t } = useLanguage();
 
   const [selectedMode, setSelectedMode] = useState<QuizMode>('practice');
   const [launcherBoard, setLauncherBoard] = useState('');
@@ -141,7 +144,7 @@ export const QuizPage: React.FC<QuizPageProps> = ({
 
       return {
         questionId: q.id,
-        questionText: q.questionText,
+        questionText: isUrdu && q.urduQuestionText ? q.urduQuestionText : q.questionText,
         subject: q.subject,
         options: q.options,
         selectedIndices: selected,
@@ -149,7 +152,7 @@ export const QuizPage: React.FC<QuizPageProps> = ({
         isCorrect,
         marksAwarded: isCorrect ? q.marks : 0,
         maxMarks: q.marks,
-        explanation: q.explanation,
+        explanation: isUrdu && q.urduExplanation ? q.urduExplanation : q.explanation,
       };
     });
 
@@ -192,7 +195,12 @@ export const QuizPage: React.FC<QuizPageProps> = ({
         });
         setSavedAttempt(saved || localAttempt);
         if (profile.notifyParent && profile.parentEmail) {
-          setNotifyStatus(`Parent alert sent to ${profile.parentEmail}`);
+          setNotifyStatus(
+            t(
+              `Parent alert sent to ${profile.parentEmail}`,
+              `والدین کو اطلاع ${profile.parentEmail} پر بھیج دی گئی`
+            )
+          );
         }
       } finally {
         setSaving(false);
@@ -200,11 +208,11 @@ export const QuizPage: React.FC<QuizPageProps> = ({
     } else {
       setSavedAttempt(localAttempt);
     }
-  }, [done, sessionList, answers, user, profile, sessionTitle, activeConfig, elapsedSec, submitQuizAttempt]);
+  }, [done, sessionList, answers, isUrdu, user, profile, sessionTitle, activeConfig, elapsedSec, submitQuizAttempt, t]);
 
   useEffect(() => {
     if (!activeConfig || done || sessionList.length === 0) return;
-    const t = setInterval(() => {
+    const timer = setInterval(() => {
       setElapsedSec((s) => s + 1);
       if (sessionMode === 'mock') {
         setRemainingSec((r) => {
@@ -219,7 +227,7 @@ export const QuizPage: React.FC<QuizPageProps> = ({
         });
       }
     }, 1000);
-    return () => clearInterval(t);
+    return () => clearInterval(timer);
   }, [activeConfig, done, sessionList.length, sessionMode, finishQuiz]);
 
   const toggleOption = (optIdx: number, isMulti: boolean) => {
@@ -244,10 +252,12 @@ export const QuizPage: React.FC<QuizPageProps> = ({
   const handleManualParentNotify = async () => {
     if (!savedAttempt || !user) return;
     if (!profile?.parentEmail) {
-      setNotifyStatus('Add a parent email in your Profile first.');
+      setNotifyStatus(
+        t('Add a parent email in your Profile first.', 'پہلے اپنی پروفائل میں والدین کا ای میل شامل کریں۔')
+      );
       return;
     }
-    setNotifyStatus('Sending notification...');
+    setNotifyStatus(t('Sending notification...', 'اطلاع بھیجی جا رہی ہے...'));
     const res = await sendParentNotification({ attempt: savedAttempt });
     setNotifyStatus(res.message);
   };
@@ -255,13 +265,16 @@ export const QuizPage: React.FC<QuizPageProps> = ({
   // Launcher screen: Practice Mode & Mock Test Mode + Subjects
   if (!activeConfig) {
     return (
-      <section className="w-full px-4 sm:px-6 lg:px-10 py-9 space-y-8">
+      <section className="w-full px-4 sm:px-6 lg:px-10 py-9 space-y-8 text-start">
         <div>
           <h1 className="a text-3xl sm:text-4xl font-extrabold tracking-tight">
-            Quiz — Practice Mode &amp; Mock Test Mode
+            {t('Quiz — Practice Mode & Mock Test Mode', 'کوئز — پریکٹس موڈ اور ماک ٹیسٹ موڈ')}
           </h1>
           <p className="a text-[var(--mut)] mt-1">
-            Choose your quiz mode and pick any subject to launch all questions with instant scoring &amp; detailed answers.
+            {t(
+              'Choose your quiz mode and pick any subject to launch all questions with instant scoring & detailed answers.',
+              'اپنا کوئز موڈ منتخب کریں اور فوری اسکور اور تفصیلی جوابات کے ساتھ کوئی بھی مضمون شروع کریں۔'
+            )}
           </p>
         </div>
 
@@ -289,12 +302,15 @@ export const QuizPage: React.FC<QuizPageProps> = ({
                     : 'bg-[var(--surface-soft)] text-[var(--mut)]'
                 }`}
               >
-                {selectedMode === 'practice' ? 'Selected' : 'Select Mode'}
+                {selectedMode === 'practice' ? t('Selected', 'منتخب شدہ') : t('Select Mode', 'موڈ منتخب کریں')}
               </span>
             </div>
-            <h2 className="text-xl font-extrabold mt-3 mb-1">Practice Mode</h2>
+            <h2 className="text-xl font-extrabold mt-3 mb-1">{t('Practice Mode', 'پریکٹس موڈ')}</h2>
             <p className="text-sm text-[var(--mut)] leading-relaxed m-0">
-              Self-paced learning with instant answer checking, right/wrong highlights, and explanations after every question.
+              {t(
+                'Self-paced learning with instant answer checking, right/wrong highlights, and explanations after every question.',
+                'اپنی رفتار سے سیکھیں، ہر سوال کے بعد فوری جواب کی جانچ، درست/غلط نشان دہی اور وضاحت دیکھیں۔'
+              )}
             </p>
           </button>
 
@@ -320,12 +336,15 @@ export const QuizPage: React.FC<QuizPageProps> = ({
                     : 'bg-[var(--surface-soft)] text-[var(--mut)]'
                 }`}
               >
-                {selectedMode === 'mock' ? 'Selected' : 'Select Mode'}
+                {selectedMode === 'mock' ? t('Selected', 'منتخب شدہ') : t('Select Mode', 'موڈ منتخب کریں')}
               </span>
             </div>
-            <h2 className="text-xl font-extrabold mt-3 mb-1">Mock Test Mode</h2>
+            <h2 className="text-xl font-extrabold mt-3 mb-1">{t('Mock Test Mode', 'ماک ٹیسٹ موڈ')}</h2>
             <p className="text-sm text-[var(--mut)] leading-relaxed m-0">
-              Real timed exam simulation (1 min/question countdown) with auto-grading and a complete review report at the end.
+              {t(
+                'Real timed exam simulation (1 min/question countdown) with auto-grading and a complete review report at the end.',
+                'اصل وقت کے مطابق امتحانی مشق (فی سوال 1 منٹ ٹائمر)، خودکار جانچ اور آخر میں مکمل رپورٹ۔'
+              )}
             </p>
           </button>
         </div>
@@ -334,9 +353,12 @@ export const QuizPage: React.FC<QuizPageProps> = ({
         <div className="bb-panel a p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-extrabold">Custom Quiz Setup</h2>
+              <h2 className="text-lg font-extrabold">{t('Custom Quiz Setup', 'کسٹم کوئز ترتیب')}</h2>
               <p className="text-xs text-[var(--mut)]">
-                Optionally narrow by board, grade, subject, or question count before starting.
+                {t(
+                  'Optionally narrow by board, grade, subject, or question count before starting.',
+                  'شروع کرنے سے پہلے بورڈ، جماعت، مضمون یا سوالات کی تعداد منتخب کریں۔'
+                )}
               </p>
             </div>
             <button
@@ -348,8 +370,12 @@ export const QuizPage: React.FC<QuizPageProps> = ({
                   subject: launcherSubject || undefined,
                   count: launcherCount,
                   mode: selectedMode,
-                  title: `${selectedMode === 'mock' ? 'Mock Test' : 'Practice'} · ${
-                    launcherSubject || launcherBoard || 'All Subjects'
+                  title: `${selectedMode === 'mock' ? t('Mock Test', 'ماک ٹیسٹ') : t('Practice', 'پریکٹس')} · ${
+                    launcherSubject
+                      ? trSubject(launcherSubject, isUrdu)
+                      : launcherBoard
+                        ? trBoard(launcherBoard, isUrdu)
+                        : t('All Subjects', 'تمام مضامین')
                   }`,
                 })
               }
@@ -358,15 +384,23 @@ export const QuizPage: React.FC<QuizPageProps> = ({
             >
               <Play className="w-4 h-4" />
               <span>
-                Start {selectedMode === 'mock' ? 'Mock Test' : 'Practice'} (
-                {launcherCount === -1 ? `All ${totalMatchingCount}` : Math.min(launcherCount, totalMatchingCount)})
+                {selectedMode === 'mock'
+                  ? t('Start Mock Test', 'ماک ٹیسٹ شروع کریں')
+                  : t('Start Practice', 'پریکٹس شروع کریں')}{' '}
+                (
+                {launcherCount === -1
+                  ? t(`All ${totalMatchingCount}`, `تمام ${totalMatchingCount}`)
+                  : Math.min(launcherCount, totalMatchingCount)}
+                )
               </span>
             </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[var(--mut)] mb-1">Board / Exam</label>
+              <label className="block text-xs font-bold text-[var(--mut)] mb-1">
+                {t('Board / Exam', 'بورڈ / امتحان')}
+              </label>
               <select
                 value={launcherBoard}
                 onChange={(e) => {
@@ -379,60 +413,66 @@ export const QuizPage: React.FC<QuizPageProps> = ({
                 }}
                 className="bb-input text-sm"
               >
-                <option value="">All Boards &amp; Exams</option>
+                <option value="">{t('All Boards & Exams', 'تمام بورڈز اور امتحانات')}</option>
                 {BOARDS.map((b) => (
                   <option key={b.name} value={b.name}>
-                    {b.name} ({b.shortName})
+                    {trBoard(b.name, isUrdu)} ({b.shortName})
                   </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[var(--mut)] mb-1">Grade / Level</label>
+              <label className="block text-xs font-bold text-[var(--mut)] mb-1">
+                {t('Grade / Level', 'جماعت / لیول')}
+              </label>
               <select
                 value={launcherGrade}
                 onChange={(e) => setLauncherGrade(e.target.value)}
                 className="bb-input text-sm"
               >
-                <option value="">All Grades / Levels</option>
+                <option value="">{t('All Grades / Levels', 'تمام جماعتیں')}</option>
                 {availableGrades.map((g) => (
                   <option key={g} value={g}>
-                    {g}
+                    {trGrade(g, isUrdu)}
                   </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[var(--mut)] mb-1">Subject</label>
+              <label className="block text-xs font-bold text-[var(--mut)] mb-1">
+                {t('Subject', 'مضمون')}
+              </label>
               <select
                 value={launcherSubject}
                 onChange={(e) => setLauncherSubject(e.target.value)}
                 className="bb-input text-sm"
               >
-                <option value="">All Subjects</option>
+                <option value="">{t('All Subjects', 'تمام مضامین')}</option>
                 {subjectCards.map((s) => (
                   <option key={s.name} value={s.name}>
-                    {s.name} ({s.count})
+                    {trSubject(s.name, isUrdu)} ({s.count})
                   </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[var(--mut)] mb-1">Questions</label>
+              <label className="block text-xs font-bold text-[var(--mut)] mb-1">
+                {t('Questions', 'سوالات کی تعداد')}
+              </label>
               <select
                 value={launcherCount}
                 onChange={(e) => setLauncherCount(Number(e.target.value))}
                 className="bb-input text-sm"
               >
-                <option value={-1}>All Questions</option>
-                <option value={5}>5 Questions</option>
-                <option value={10}>10 Questions</option>
-                <option value={20}>20 Questions</option>
-                <option value={30}>30 Questions</option>
-                <option value={50}>50 Questions</option>
+                <option value={-1}>{t('All Questions', 'تمام سوالات')}</option>
+                <option value={5}>{t('5 Questions', '5 سوالات')}</option>
+                <option value={10}>{t('10 Questions', '10 سوالات')}</option>
+                <option value={20}>{t('20 Questions', '20 سوالات')}</option>
+                <option value={30}>{t('30 Questions', '30 سوالات')}</option>
+                <option value={50}>{t('50 Questions', '50 سوالات')}</option>
               </select>
             </div>
           </div>
@@ -442,13 +482,17 @@ export const QuizPage: React.FC<QuizPageProps> = ({
         <div className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="a text-2xl sm:text-3xl font-extrabold tracking-tight">Quiz by Subject</h2>
+              <h2 className="a text-2xl sm:text-3xl font-extrabold tracking-tight">
+                {t('Quiz by Subject', 'مضمون کے لحاظ سے کوئز')}
+              </h2>
               <p className="a text-sm text-[var(--mut)] mt-0.5">
-                Click any subject to start a{' '}
+                {t('Click any subject to start a', 'دستیاب تمام سوالات اور جوابات کے ساتھ')}{' '}
                 <strong className="text-[var(--ink)]">
-                  {selectedMode === 'mock' ? 'Timed Mock Test' : 'Practice Quiz'}
+                  {selectedMode === 'mock'
+                    ? t('Timed Mock Test', 'ٹائمڈ ماک ٹیسٹ')
+                    : t('Practice Quiz', 'پریکٹس کوئز')}
                 </strong>{' '}
-                with all available questions &amp; answers.
+                {t('with all available questions & answers.', 'شروع کرنے کے لیے کسی بھی مضمون پر کلک کریں۔')}
               </p>
             </div>
             <button
@@ -459,13 +503,18 @@ export const QuizPage: React.FC<QuizPageProps> = ({
                   grade: launcherGrade || undefined,
                   count: -1,
                   mode: selectedMode,
-                  title: `${selectedMode === 'mock' ? 'Full Mock Test' : 'Full Practice'} · All Subjects`,
+                  title: `${
+                    selectedMode === 'mock' ? t('Full Mock Test', 'مکمل ماک ٹیسٹ') : t('Full Practice', 'مکمل پریکٹس')
+                  } · ${t('All Subjects', 'تمام مضامین')}`,
                 })
               }
               className="bb-btn te sm"
             >
               <Layers className="w-4 h-4" />
-              <span>All Subjects ({questions.filter((q) => q.isPublished).length} Qs)</span>
+              <span>
+                {t('All Subjects', 'تمام مضامین')} ({questions.filter((q) => q.isPublished).length}{' '}
+                {t('Qs', 'سوالات')})
+              </span>
             </button>
           </div>
 
@@ -482,7 +531,9 @@ export const QuizPage: React.FC<QuizPageProps> = ({
                     subject: sub.name,
                     count: launcherCount,
                     mode: selectedMode,
-                    title: `${sub.name} · ${selectedMode === 'mock' ? 'Mock Test' : 'Practice Mode'}`,
+                    title: `${trSubject(sub.name, isUrdu)} · ${
+                      selectedMode === 'mock' ? t('Mock Test', 'ماک ٹیسٹ') : t('Practice Mode', 'پریکٹس موڈ')
+                    }`,
                   })
                 }
                 className="bb-card interactive a text-start cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
@@ -496,16 +547,16 @@ export const QuizPage: React.FC<QuizPageProps> = ({
                     {sub.icon}
                   </div>
                   <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[var(--surface-soft)] text-[var(--mut)] tabular-nums">
-                    {sub.count} Qs
+                    {sub.count} {t('Qs', 'سوالات')}
                   </span>
                 </div>
-                <h3 className="text-lg font-extrabold mb-1">{sub.name}</h3>
+                <h3 className="text-lg font-extrabold mb-1">{trSubject(sub.name, isUrdu)}</h3>
                 <span className="inline-block text-xs font-bold mt-1" style={{ color: sub.color }}>
                   {sub.count === 0
-                    ? 'No questions yet'
+                    ? t('No questions yet', 'ابھی کوئی سوال نہیں')
                     : selectedMode === 'mock'
-                      ? 'Start Mock Test →'
-                      : 'Start Practice →'}
+                      ? t('Start Mock Test →', 'ماک ٹیسٹ شروع کریں ←')
+                      : t('Start Practice →', 'پریکٹس شروع کریں ←')}
                 </span>
               </button>
             ))}
@@ -519,13 +570,17 @@ export const QuizPage: React.FC<QuizPageProps> = ({
     return (
       <section className="w-full px-4 sm:px-6 lg:px-10 py-9">
         <div className="bb-panel a max-w-[680px] mx-auto text-center space-y-4">
-          <h2 className="text-2xl font-extrabold">No Questions Match This Selection</h2>
+          <h2 className="text-2xl font-extrabold">
+            {t('No Questions Match This Selection', 'اس انتخاب کے مطابق کوئی سوال نہیں ملا')}
+          </h2>
           <p className="text-sm text-[var(--mut)]">
-            No published MCQs were found for {activeConfig.board || 'all boards'} / {activeConfig.subject || 'all subjects'}.
+            {t('No published MCQs were found for', 'کوئی شائع شدہ MCQs نہیں ملے:')}{' '}
+            {activeConfig.board ? trBoard(activeConfig.board, isUrdu) : t('all boards', 'تمام بورڈز')} /{' '}
+            {activeConfig.subject ? trSubject(activeConfig.subject, isUrdu) : t('all subjects', 'تمام مضامین')}.
           </p>
-          <div className="flex justify-center gap-3">
+          <div className="flex justify-center gap-3 flex-wrap">
             <button type="button" onClick={onClearConfig} className="bb-btn gh">
-              Back to Quiz Setup
+              {t('Back to Quiz Setup', 'کوئز سیٹ اپ پر واپس جائیں')}
             </button>
             <button
               type="button"
@@ -533,12 +588,12 @@ export const QuizPage: React.FC<QuizPageProps> = ({
                 onStartQuiz({
                   count: -1,
                   mode: activeConfig.mode || 'practice',
-                  title: 'All Subjects Quiz',
+                  title: t('All Subjects Quiz', 'تمام مضامین کا کوئز'),
                 })
               }
               className="bb-btn"
             >
-              Start All-Subjects Quiz
+              {t('Start All-Subjects Quiz', 'تمام مضامین کا کوئز شروع کریں')}
             </button>
           </div>
         </div>
@@ -550,27 +605,42 @@ export const QuizPage: React.FC<QuizPageProps> = ({
   if (done && savedAttempt) {
     const pct = savedAttempt.percentage;
     return (
-      <section className="w-full px-4 sm:px-6 lg:px-10 py-9">
+      <section className="w-full px-4 sm:px-6 lg:px-10 py-9 text-start">
         <div className="bb-panel a max-w-[780px] mx-auto">
           <div className="text-center">
             <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--te)] mb-3">
-              {sessionMode === 'mock' ? 'Mock Test Completed' : 'Practice Session Completed'}
+              {sessionMode === 'mock'
+                ? t('Mock Test Completed', 'ماک ٹیسٹ مکمل ہو گیا')
+                : t('Practice Session Completed', 'پریکٹس سیشن مکمل ہو گیا')}
             </div>
             <div className="bb-ring mx-auto mb-4" style={{ '--p': pct } as React.CSSProperties}>
               <span>{pct}%</span>
             </div>
             <h2 className="text-3xl font-extrabold m-0">
-              {pct >= 75 ? 'Excellent Result! 🎉' : pct >= 50 ? 'Good Progress! 👍' : 'Keep Practising 💪'}
+              {pct >= 75
+                ? t('Excellent Result! 🎉', 'شاندار نتیجہ! 🎉')
+                : pct >= 50
+                  ? t('Good Progress! 👍', 'اچھی پیش رفت! 👍')
+                  : t('Keep Practising 💪', 'مشق جاری رکھیں 💪')}
             </h2>
             <p className="text-sm text-[var(--mut)] mt-2 tabular-nums">
-              {savedAttempt.correctCount} of {savedAttempt.totalQuestions} questions correct ·{' '}
-              {savedAttempt.autoScore}/{savedAttempt.maxScore} marks · {formatClock(savedAttempt.durationSeconds)}
+              {t(
+                `${savedAttempt.correctCount} of ${savedAttempt.totalQuestions} questions correct · ${savedAttempt.autoScore}/${savedAttempt.maxScore} marks · ${formatClock(savedAttempt.durationSeconds)}`,
+                `${savedAttempt.totalQuestions} میں سے ${savedAttempt.correctCount} سوالات درست · ${savedAttempt.autoScore}/${savedAttempt.maxScore} نمبر · ${formatClock(savedAttempt.durationSeconds)}`
+              )}
             </p>
-            {saving && <p className="text-xs text-[var(--te)] font-semibold mt-1">Saving report to your dashboard...</p>}
+            {saving && (
+              <p className="text-xs text-[var(--te)] font-semibold mt-1">
+                {t('Saving report to your dashboard...', 'رپورٹ آپ کے ڈیش بورڈ میں محفوظ ہو رہی ہے...')}
+              </p>
+            )}
             {notifyStatus && <p className="text-xs text-[var(--te)] font-semibold mt-1">{notifyStatus}</p>}
             {!user && (
               <p className="text-xs text-[var(--co)] font-semibold mt-2">
-                Sign in to save analytics to your Dashboard and notify parents automatically.
+                {t(
+                  'Sign in to save analytics to your Dashboard and notify parents automatically.',
+                  'اپنے ڈیش بورڈ میں نتائج محفوظ کرنے اور والدین کو خودکار اطلاع بھیجنے کے لیے سائن ان کریں۔'
+                )}
               </p>
             )}
 
@@ -581,7 +651,7 @@ export const QuizPage: React.FC<QuizPageProps> = ({
                 className="bb-btn sm"
               >
                 <RotateCcw className="w-4 h-4" />
-                <span>Try Again</span>
+                <span>{t('Try Again', 'دوبارہ کوشش کریں')}</span>
               </button>
               <button
                 type="button"
@@ -589,26 +659,28 @@ export const QuizPage: React.FC<QuizPageProps> = ({
                 className="bb-btn te sm"
               >
                 <Download className="w-4 h-4" />
-                <span>Export PDF Report</span>
+                <span>{t('Export PDF Report', 'PDF رپورٹ ڈاؤن لوڈ کریں')}</span>
               </button>
               {user && savedAttempt.id && !savedAttempt.id.startsWith('local_') && (
                 <button type="button" onClick={handleManualParentNotify} className="bb-btn gh sm">
                   <Mail className="w-4 h-4" />
-                  <span>Email Parent</span>
+                  <span>{t('Email Parent', 'والدین کو ای میل کریں')}</span>
                 </button>
               )}
               <button type="button" onClick={onClearConfig} className="bb-btn gh sm">
-                Change Subject / Mode
+                {t('Change Subject / Mode', 'مضمون / موڈ تبدیل کریں')}
               </button>
               {user && (
                 <button type="button" onClick={() => onNavigate('dashboard')} className="bb-btn gh sm">
-                  Open Dashboard
+                  {t('Open Dashboard', 'ڈیش بورڈ کھولیں')}
                 </button>
               )}
             </div>
           </div>
 
-          <h3 className="text-xl font-extrabold mt-8 mb-4">All Questions &amp; Answers Review</h3>
+          <h3 className="text-xl font-extrabold mt-8 mb-4">
+            {t('All Questions & Answers Review', 'تمام سوالات اور جوابات کا جائزہ')}
+          </h3>
           <div className="space-y-4">
             {savedAttempt.items.map((item, idx) => (
               <div
@@ -616,7 +688,7 @@ export const QuizPage: React.FC<QuizPageProps> = ({
                 className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <b className="text-sm sm:text-base">
+                  <b className="text-sm sm:text-base" dir="auto">
                     {idx + 1}. {item.questionText}
                   </b>
                   <span
@@ -633,7 +705,7 @@ export const QuizPage: React.FC<QuizPageProps> = ({
                     const selected = item.selectedIndices.includes(oIdx);
                     const stateClass = opt.isCorrect ? 'ok' : selected ? 'bad' : '';
                     return (
-                      <div key={oIdx} className={`bb-opt ${stateClass} cursor-default py-2 px-3 mb-0 text-sm`}>
+                      <div key={oIdx} dir="auto" className={`bb-opt ${stateClass} cursor-default py-2 px-3 mb-0 text-sm`}>
                         <span
                           className="w-5 h-5 rounded-md border-2 border-[var(--ln)] grid place-items-center text-[11px] shrink-0"
                           style={
@@ -651,8 +723,9 @@ export const QuizPage: React.FC<QuizPageProps> = ({
                 </div>
 
                 {item.explanation && (
-                  <p className="text-xs sm:text-sm text-[var(--mut)] m-0 pt-1">
-                    💡 <strong className="text-[var(--ink)]">Explanation:</strong> {item.explanation}
+                  <p className="text-xs sm:text-sm text-[var(--mut)] m-0 pt-1" dir="auto">
+                    💡 <strong className="text-[var(--ink)]">{t('Explanation:', 'وضاحت:')}</strong>{' '}
+                    {item.explanation}
                   </p>
                 )}
               </div>
@@ -669,9 +742,11 @@ export const QuizPage: React.FC<QuizPageProps> = ({
   const selected = answers[currentIdx] || [];
   const isChecked = sessionMode === 'practice' && Boolean(checkedMap[currentIdx]);
   const progressPct = ((currentIdx + 1) / sessionList.length) * 100;
+  const displayQuestionText = isUrdu && q.urduQuestionText ? q.urduQuestionText : q.questionText;
+  const displayExplanation = isUrdu && q.urduExplanation ? q.urduExplanation : q.explanation;
 
   return (
-    <section className="w-full px-4 sm:px-6 lg:px-10 py-9">
+    <section className="w-full px-4 sm:px-6 lg:px-10 py-9 text-start">
       <div className="bb-panel a max-w-[780px] mx-auto">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2">
@@ -679,7 +754,9 @@ export const QuizPage: React.FC<QuizPageProps> = ({
               className="text-xs font-extrabold px-3 py-1 rounded-full text-white"
               style={{ backgroundColor: sessionMode === 'mock' ? 'var(--co)' : 'var(--te)' }}
             >
-              {sessionMode === 'mock' ? '⏱ Mock Test Mode' : '⚡ Practice Mode'}
+              {sessionMode === 'mock'
+                ? t('⏱ Mock Test Mode', '⏱ ماک ٹیسٹ موڈ')
+                : t('⚡ Practice Mode', '⚡ پریکٹس موڈ')}
             </span>
             <span className="text-xs font-bold text-[var(--mut)] truncate max-w-[260px]">{sessionTitle}</span>
           </div>
@@ -693,15 +770,15 @@ export const QuizPage: React.FC<QuizPageProps> = ({
               }`}
             >
               {sessionMode === 'mock'
-                ? `Time Left: ${formatClock(remainingSec)}`
-                : `Elapsed: ${formatClock(elapsedSec)}`}
+                ? `${t('Time Left:', 'باقی وقت:')} ${formatClock(remainingSec)}`
+                : `${t('Elapsed:', 'گزرا وقت:')} ${formatClock(elapsedSec)}`}
             </div>
             <button
               type="button"
               onClick={onClearConfig}
               className="text-xs font-bold text-[var(--mut)] hover:text-[var(--co)] bg-transparent border-0 cursor-pointer"
             >
-              Exit
+              {t('Exit', 'باہر نکلیں')}
             </button>
           </div>
         </div>
@@ -742,24 +819,39 @@ export const QuizPage: React.FC<QuizPageProps> = ({
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--mut)] font-semibold mb-3">
           <div>
-            <span className="text-[var(--co)] font-bold">{q.board}</span> · {q.grade} · {q.subject} · {q.difficulty} ·{' '}
+            <span className="text-[var(--co)] font-bold">{trBoard(q.board, isUrdu)}</span> ·{' '}
+            {trGrade(q.grade, isUrdu)} · {trSubject(q.subject, isUrdu)} ·{' '}
+            {trDifficulty(q.difficulty, isUrdu)} ·{' '}
             <span className="tabular-nums">
-              Question {currentIdx + 1} of {sessionList.length}
+              {t(
+                `Question ${currentIdx + 1} of ${sessionList.length}`,
+                `سوال ${currentIdx + 1} از ${sessionList.length}`
+              )}
             </span>
           </div>
-          <span className="tabular-nums">{q.marks} mark{q.marks > 1 ? 's' : ''}</span>
+          <span className="tabular-nums">
+            {q.marks} {isUrdu ? 'نمبر' : `mark${q.marks > 1 ? 's' : ''}`}
+          </span>
         </div>
 
         <div key={q.id + '_' + currentIdx} className="sl">
-          <h2 className="text-xl sm:text-2xl font-extrabold leading-snug mb-1">{q.questionText}</h2>
+          <h2 dir="auto" className="text-xl sm:text-2xl font-extrabold leading-snug mb-1">
+            {displayQuestionText}
+          </h2>
           <p className="text-xs text-[var(--mut)] mb-5">
             {isMulti
               ? sessionMode === 'practice'
-                ? 'Select all correct answers, then click Check Answer'
-                : 'Select all correct answers'
+                ? t(
+                    'Select all correct answers, then click Check Answer',
+                    'تمام درست جوابات منتخب کریں اور پھر "جواب چیک کریں" پر کلک کریں'
+                  )
+                : t('Select all correct answers', 'تمام درست جوابات منتخب کریں')
               : sessionMode === 'practice'
-                ? 'Select an option for instant answer & explanation'
-                : 'Select one answer'}
+                ? t(
+                    'Select an option for instant answer & explanation',
+                    'فوری جواب اور وضاحت کے لیے ایک آپشن منتخب کریں'
+                  )
+                : t('Select one answer', 'کوئی ایک جواب منتخب کریں')}
           </p>
 
           <div>
@@ -798,15 +890,21 @@ export const QuizPage: React.FC<QuizPageProps> = ({
               className="bb-btn te sm mt-2"
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>Check Answer</span>
+              <span>{t('Check Answer', 'جواب چیک کریں')}</span>
             </button>
           )}
 
           {isChecked && (
             <div className="mt-4 p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] text-sm">
-              <div className="font-extrabold text-[var(--ink)] mb-1">💡 Answer &amp; Explanation</div>
-              <p className="text-[var(--mut)] m-0 leading-relaxed">
-                {q.explanation || 'The correct answer is highlighted in green above.'}
+              <div className="font-extrabold text-[var(--ink)] mb-1">
+                {t('💡 Answer & Explanation', '💡 جواب اور وضاحت')}
+              </div>
+              <p className="text-[var(--mut)] m-0 leading-relaxed" dir="auto">
+                {displayExplanation ||
+                  t(
+                    'The correct answer is highlighted in green above.',
+                    'درست جواب اوپر سبز رنگ میں نمایاں کیا گیا ہے۔'
+                  )}
               </p>
             </div>
           )}
@@ -819,7 +917,7 @@ export const QuizPage: React.FC<QuizPageProps> = ({
             onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
             className="bb-btn gh sm"
           >
-            ← Previous
+            {t('← Previous', '← پچھلا سوال')}
           </button>
 
           <div className="flex items-center gap-2">
@@ -829,7 +927,7 @@ export const QuizPage: React.FC<QuizPageProps> = ({
                 onClick={() => setCurrentIdx((i) => Math.min(sessionList.length - 1, i + 1))}
                 className="bb-btn sm"
               >
-                Next →
+                {t('Next →', 'اگلا سوال ←')}
               </button>
             )}
             <button
@@ -837,7 +935,7 @@ export const QuizPage: React.FC<QuizPageProps> = ({
               onClick={finishQuiz}
               className={`bb-btn sm ${currentIdx < sessionList.length - 1 ? 'gh' : ''}`}
             >
-              Finish &amp; Grade ✓
+              {t('Finish & Grade ✓', 'مکمل کریں اور اسکور دیکھیں ✓')}
             </button>
           </div>
         </div>

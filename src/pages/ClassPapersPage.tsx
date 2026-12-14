@@ -2,11 +2,14 @@ import React, { useMemo, useState } from 'react';
 import { BookOpen, Download, Eye, X } from 'lucide-react';
 import { BOARDS, SUBJECTS, getGradesForBoard } from '../data/syllabusData';
 import { useData } from '../context/DataContext';
+import { useLanguage } from '../context/LanguageContext';
+import { trBoard, trGrade, trPaperType, trSubject } from '../lib/i18n';
 import { exportClassPaperPdf } from '../lib/pdfExport';
 import type { ClassPaper } from '../types';
 
 export const ClassPapersPage: React.FC = () => {
   const { papers } = useData();
+  const { isUrdu, t } = useLanguage();
   const [board, setBoard] = useState('');
   const [grade, setGrade] = useState('');
   const [subject, setSubject] = useState('');
@@ -26,12 +29,16 @@ export const ClassPapersPage: React.FC = () => {
   }, [papers, board, grade, subject, paperType]);
 
   return (
-    <section className="w-full px-4 sm:px-6 lg:px-10 py-9">
+    <section className="w-full px-4 sm:px-6 lg:px-10 py-9 text-start">
       <div className="mb-6">
-        <h1 className="a text-3xl sm:text-4xl font-extrabold tracking-tight">Class Papers &amp; Syllabi</h1>
+        <h1 className="a text-3xl sm:text-4xl font-extrabold tracking-tight">
+          {t('Class Papers & Syllabi', 'کلاس پیپرز اور نصاب')}
+        </h1>
         <p className="a text-[var(--mut)] mt-1">
-          View online or download PDF past papers, model papers, and syllabus guides for Sindh Board, Federal Board,
-          Punjab Board, O &amp; A Level, and Aga Khan University.
+          {t(
+            'View online or download PDF past papers, model papers, and syllabus guides for Sindh Board, Federal Board, Punjab Board, O & A Level, and Aga Khan University.',
+            'سندھ، فیڈرل، پنجاب، او/اے لیول اور آغا خان بورڈ کے پرانے پرچے، ماڈل پیپرز اور نصاب گائیڈز آن لائن دیکھیں یا PDF ڈاؤن لوڈ کریں۔'
+          )}
         </p>
       </div>
 
@@ -50,38 +57,38 @@ export const ClassPapersPage: React.FC = () => {
             }}
             className="bb-input text-sm"
           >
-            <option value="">All Boards &amp; Exams</option>
+            <option value="">{t('All Boards & Exams', 'تمام بورڈز اور امتحانات')}</option>
             {BOARDS.map((b) => (
               <option key={b.name} value={b.name}>
-                {b.name} ({b.shortName})
+                {trBoard(b.name, isUrdu)} ({b.shortName})
               </option>
             ))}
           </select>
 
           <select value={grade} onChange={(e) => setGrade(e.target.value)} className="bb-input text-sm">
-            <option value="">All Grades / Levels</option>
+            <option value="">{t('All Grades / Levels', 'تمام جماعتیں')}</option>
             {availableGrades.map((g) => (
               <option key={g} value={g}>
-                {g}
+                {trGrade(g, isUrdu)}
               </option>
             ))}
           </select>
 
           <select value={subject} onChange={(e) => setSubject(e.target.value)} className="bb-input text-sm">
-            <option value="">All Subjects</option>
+            <option value="">{t('All Subjects', 'تمام مضامین')}</option>
             {SUBJECTS.map((s) => (
               <option key={s.name} value={s.name}>
-                {s.name}
+                {trSubject(s.name, isUrdu)}
               </option>
             ))}
           </select>
 
           <select value={paperType} onChange={(e) => setPaperType(e.target.value)} className="bb-input text-sm">
-            <option value="">All Paper Types</option>
-            <option value="Past Paper">Past Paper</option>
-            <option value="Model Paper">Model Paper</option>
-            <option value="Guess Paper">Guess Paper</option>
-            <option value="Syllabus Guide">Syllabus Guide</option>
+            <option value="">{t('All Paper Types', 'تمام اقسام کے پرچے')}</option>
+            <option value="Past Paper">{trPaperType('Past Paper', isUrdu)}</option>
+            <option value="Model Paper">{trPaperType('Model Paper', isUrdu)}</option>
+            <option value="Guess Paper">{trPaperType('Guess Paper', isUrdu)}</option>
+            <option value="Syllabus Guide">{trPaperType('Syllabus Guide', isUrdu)}</option>
           </select>
         </div>
       </div>
@@ -89,7 +96,9 @@ export const ClassPapersPage: React.FC = () => {
       {/* Papers Grid */}
       {filtered.length === 0 ? (
         <div className="bb-panel a text-center py-12">
-          <p className="text-lg font-bold">No class papers found for those filters.</p>
+          <p className="text-lg font-bold">
+            {t('No class papers found for those filters.', 'منتخب فلٹرز کے مطابق کوئی پیپر نہیں ملا۔')}
+          </p>
           <button
             type="button"
             onClick={() => {
@@ -100,7 +109,7 @@ export const ClassPapersPage: React.FC = () => {
             }}
             className="bb-btn sm mt-4"
           >
-            Show All Papers
+            {t('Show All Papers', 'تمام پرچے دکھائیں')}
           </button>
         </div>
       ) : (
@@ -115,15 +124,19 @@ export const ClassPapersPage: React.FC = () => {
               >
                 <div>
                   <div className="text-xs font-bold mb-1.5" style={{ color }}>
-                    {paper.board} · {paper.grade}
+                    {trBoard(paper.board, isUrdu)} · {trGrade(paper.grade, isUrdu)}
                   </div>
-                  <h3 className="text-lg font-extrabold leading-snug mb-2">{paper.title}</h3>
+                  <h3 className="text-lg font-extrabold leading-snug mb-2" dir="auto">
+                    {paper.title}
+                  </h3>
                   <div className="text-xs text-[var(--mut)] space-y-1 mb-4 tabular-nums">
                     <div>
-                      {paper.subject} · {paper.paperType} · {paper.year}
+                      {trSubject(paper.subject, isUrdu)} · {trPaperType(paper.paperType, isUrdu)} ·{' '}
+                      {paper.year}
                     </div>
                     <div>
-                      Duration: {paper.durationMinutes} mins · Total Marks: {paper.totalMarks}
+                      {t('Duration:', 'وقت:')} {paper.durationMinutes} {t('mins', 'منٹ')} ·{' '}
+                      {t('Total Marks:', 'کل نمبر:')} {paper.totalMarks}
                     </div>
                   </div>
                 </div>
@@ -135,7 +148,7 @@ export const ClassPapersPage: React.FC = () => {
                     className="bb-btn sm te flex-1"
                   >
                     <Eye className="w-4 h-4" />
-                    <span>View Online</span>
+                    <span>{t('View Online', 'آن لائن دیکھیں')}</span>
                   </button>
                   <button
                     type="button"
@@ -155,21 +168,25 @@ export const ClassPapersPage: React.FC = () => {
       {/* Online Paper Viewer Modal */}
       {activePaper && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bb-panel max-w-3xl w-full max-h-[88vh] overflow-y-auto relative">
+          <div className="bb-panel max-w-3xl w-full max-h-[88vh] overflow-y-auto relative text-start">
             <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--ln)]">
               <div>
                 <div className="text-xs font-bold text-[var(--co)]">
-                  {activePaper.board} · {activePaper.grade} · {activePaper.subject} ({activePaper.year})
+                  {trBoard(activePaper.board, isUrdu)} · {trGrade(activePaper.grade, isUrdu)} ·{' '}
+                  {trSubject(activePaper.subject, isUrdu)} ({activePaper.year})
                 </div>
-                <h2 className="text-2xl font-extrabold mt-1">{activePaper.title}</h2>
+                <h2 className="text-2xl font-extrabold mt-1" dir="auto">
+                  {activePaper.title}
+                </h2>
                 <div className="text-xs text-[var(--mut)] mt-1 tabular-nums">
-                  {activePaper.paperType} · {activePaper.durationMinutes} minutes · {activePaper.totalMarks} marks
+                  {trPaperType(activePaper.paperType, isUrdu)} · {activePaper.durationMinutes}{' '}
+                  {t('minutes', 'منٹ')} · {activePaper.totalMarks} {t('marks', 'نمبر')}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setActivePaper(null)}
-                aria-label="Close paper viewer"
+                aria-label={t('Close paper viewer', 'پرچہ بند کریں')}
                 className="w-9 h-9 rounded-full border border-[var(--ln)] grid place-items-center bg-[var(--surface-alt)] text-[var(--ink)] cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
@@ -181,15 +198,18 @@ export const ClassPapersPage: React.FC = () => {
                 <div key={idx} className="space-y-2.5">
                   <div className="flex items-center gap-2 text-[var(--te)] font-extrabold text-base">
                     <BookOpen className="w-4 h-4 shrink-0" />
-                    <span>{sec.heading}</span>
+                    <span dir="auto">{sec.heading}</span>
                   </div>
                   {sec.instructions && (
-                    <p className="text-xs italic text-[var(--mut)] m-0">{sec.instructions}</p>
+                    <p className="text-xs italic text-[var(--mut)] m-0" dir="auto">
+                      {sec.instructions}
+                    </p>
                   )}
-                  <div className="space-y-2 pl-2">
+                  <div className="space-y-2 ps-2">
                     {sec.items.map((item, iIdx) => (
                       <div
                         key={iIdx}
+                        dir="auto"
                         className="p-3 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] text-sm leading-relaxed"
                       >
                         {item}
@@ -202,11 +222,11 @@ export const ClassPapersPage: React.FC = () => {
 
             <div className="pt-4 border-t border-[var(--ln)] flex flex-wrap justify-end gap-3">
               <button type="button" onClick={() => setActivePaper(null)} className="bb-btn gh sm">
-                Close
+                {t('Close', 'بند کریں')}
               </button>
               <button type="button" onClick={() => exportClassPaperPdf(activePaper)} className="bb-btn sm">
                 <Download className="w-4 h-4" />
-                <span>Download Paper PDF</span>
+                <span>{t('Download Paper PDF', 'پیپر PDF ڈاؤن لوڈ کریں')}</span>
               </button>
             </div>
           </div>

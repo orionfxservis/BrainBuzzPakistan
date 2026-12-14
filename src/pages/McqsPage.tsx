@@ -4,6 +4,7 @@ import { ALL_GRADES, BOARDS, SUBJECTS } from '../data/syllabusData';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { isUrduText, useLanguage } from '../context/LanguageContext';
+import { trBoard, trDifficulty, trGrade, trQuestionLang, trSubject } from '../lib/i18n';
 import type { Question, QuestionLanguage } from '../types';
 
 interface McqsPageProps {
@@ -178,15 +179,28 @@ export const McqsPage: React.FC<McqsPageProps> = ({
 
   const handleBookmark = async (q: Question) => {
     if (!user) {
-      setBookmarkNote('Please sign in with Google to save MCQs to your Student Bookmarks.');
+      setBookmarkNote(
+        t(
+          'Please sign in with Google to save MCQs to your Student Bookmarks.',
+          'اپنے بُک مارکس میں MCQs محفوظ کرنے کے لیے براہ کرم سائن ان کریں۔'
+        )
+      );
       return;
     }
     setBookmarkNote('');
     try {
       const added = await toggleBookmark(q);
-      setBookmarkNote(added ? 'Saved to your Dashboard Bookmarks.' : 'Removed from Bookmarks.');
+      setBookmarkNote(
+        added
+          ? t('Saved to your Dashboard Bookmarks.', 'آپ کے ڈیش بورڈ بُک مارکس میں محفوظ ہو گیا۔')
+          : t('Removed from Bookmarks.', 'بُک مارکس سے ہٹا دیا گیا۔')
+      );
     } catch (err) {
-      setBookmarkNote(err instanceof Error ? err.message : 'Unable to update bookmark.');
+      setBookmarkNote(
+        err instanceof Error
+          ? err.message
+          : t('Unable to update bookmark.', 'بُک مارک اپڈیٹ نہیں ہو سکا۔')
+      );
     }
   };
 
@@ -296,212 +310,230 @@ export const McqsPage: React.FC<McqsPageProps> = ({
 
           <button
             type="button"
-            onClick={() =>
-              onStartQuiz({
-                board: boardScope || undefined,
-                grade: gradeScope || undefined,
-                subject: subject || undefined,
-                count: Math.min(20, Math.max(5, filtered.length || 10)),
-                title: `${boardScope || 'All Sections'} · ${subject || 'Mixed Subjects'} Quiz`,
-              })
-            }
-            className="bb-btn sm"
-            disabled={filtered.length === 0}
-          >
-            <Play className="w-4 h-4" />
-            <span>Quiz Filtered ({filtered.length})</span>
-          </button>
+              onClick={() =>
+                onStartQuiz({
+                  board: boardScope || undefined,
+                  grade: gradeScope || undefined,
+                  subject: subject || undefined,
+                  count: Math.min(20, Math.max(5, filtered.length || 10)),
+                  title: `${boardScope ? trBoard(boardScope, isUrdu) : t('All Sections', 'تمام سیکشنز')} · ${
+                    subject ? trSubject(subject, isUrdu) : t('Mixed Subjects', 'مخلوط مضامین')
+                  } ${t('Quiz', 'کوئز')}`,
+                })
+              }
+              className="bb-btn sm"
+              disabled={filtered.length === 0}
+            >
+              <Play className="w-4 h-4" />
+              <span>
+                {t(`Quiz Filtered (${filtered.length})`, `فلٹر شدہ کوئز (${filtered.length})`)}
+              </span>
+            </button>
+          </div>
         </div>
-      </div>
 
-      {/* Search and Filters Panel */}
-      <div className="bb-panel a mb-7 p-5 sm:p-6 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
-          <div className="sm:col-span-2">
-            <label htmlFor="mcq-search" className="block text-xs font-bold text-[var(--mut)] mb-1.5">
-              Search
-            </label>
-            <div className="relative">
-              <Search className="w-4 h-4 text-[var(--mut)] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                id="mcq-search"
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search questions, chapters, options, or topics..."
-                className="bb-input ps-10 text-sm"
-              />
+        {/* Search and Filters Panel */}
+        <div className="bb-panel a mb-7 p-5 sm:p-6 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
+            <div className="sm:col-span-2">
+              <label htmlFor="mcq-search" className="block text-xs font-bold text-[var(--mut)] mb-1.5">
+                {t('Search', 'تلاش کریں')}
+              </label>
+              <div className="relative">
+                <Search className="w-4 h-4 text-[var(--mut)] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="mcq-search"
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={t(
+                    'Search questions, chapters, options, or topics...',
+                    'سوالات، ابواب، آپشنز یا موضوعات تلاش کریں...'
+                  )}
+                  className="bb-input ps-10 text-sm"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="mcq-subject" className="block text-xs font-bold text-[var(--mut)] mb-1.5">
+                {t('Subject', 'مضمون')}
+              </label>
+              <select
+                id="mcq-subject"
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                className="bb-input text-sm"
+              >
+                <option value="">{t('All Subjects', 'تمام مضامین')}</option>
+                {subjectOptions.map((s) => (
+                  <option key={s} value={s}>
+                    {trSubject(s, isUrdu)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="mcq-difficulty" className="block text-xs font-bold text-[var(--mut)] mb-1.5">
+                {t('Difficulty level', 'مشکل کی سطح')}
+              </label>
+              <select
+                id="mcq-difficulty"
+                value={difficulty}
+                onChange={(e) => setDifficulty(e.target.value)}
+                className="bb-input text-sm"
+              >
+                <option value="">{t('Any Difficulty', 'تمام سطحیں')}</option>
+                <option value="Easy">{t('Easy', 'آسان')}</option>
+                <option value="Medium">{t('Medium', 'درمیانہ')}</option>
+                <option value="Hard">{t('Hard', 'مشکل')}</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="mcq-language" className="block text-xs font-bold text-[var(--mut)] mb-1.5">
+                {t('Language', 'زبان')}
+              </label>
+              <select
+                id="mcq-language"
+                value={language}
+                onChange={(e) => setLanguage(e.target.value)}
+                className="bb-input text-sm"
+              >
+                <option value="">{t('Any Language', 'کوئی بھی زبان')}</option>
+                <option value="English">{t('English', 'انگریزی')}</option>
+                <option value="Urdu">{t('Urdu', 'اردو')}</option>
+                <option value="Bilingual">{t('Bilingual', 'دو لسانی')}</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="mcq-sort" className="block text-xs font-bold text-[var(--mut)] mb-1.5">
+                {t('Sort', 'ترتیب')}
+              </label>
+              <select
+                id="mcq-sort"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortOption)}
+                className="bb-input text-sm"
+              >
+                <option value="newest">{t('Latest / Newest First', 'تازہ ترین پہلے')}</option>
+                <option value="oldest">{t('Oldest First', 'پرانے پہلے')}</option>
+                <option value="easy-hard">{t('Difficulty (Easy → Hard)', 'سطح (آسان ← مشکل)')}</option>
+                <option value="hard-easy">{t('Difficulty (Hard → Easy)', 'سطح (مشکل ← آسان)')}</option>
+                <option value="subject">{t('Subject (A–Z)', 'مضمون کے لحاظ سے')}</option>
+                <option value="marks">{t('Highest Marks', 'زیادہ نمبر')}</option>
+              </select>
             </div>
           </div>
 
-          <div>
-            <label htmlFor="mcq-subject" className="block text-xs font-bold text-[var(--mut)] mb-1.5">
-              Subject
-            </label>
+          {/* Optional Board & Class Quick Narrowing */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-[var(--ln)]">
             <select
-              id="mcq-subject"
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              className="bb-input text-sm"
+              aria-label={t('Filter by board section', 'بورڈ کے لحاظ سے فلٹر کریں')}
+              value={boardScope}
+              onChange={(e) => setBoardScope(e.target.value)}
+              className="bb-input text-xs py-2"
             >
-              <option value="">All Subjects</option>
-              {subjectOptions.map((s) => (
-                <option key={s} value={s}>
-                  {s}
+              <option value="">{t('All Boards & Sections', 'تمام بورڈز اور سیکشنز')}</option>
+              {BOARDS.map((b) => (
+                <option key={b.name} value={b.name}>
+                  {trBoard(b.name, isUrdu)}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label={t('Filter by class or grade', 'جماعت کے لحاظ سے فلٹر کریں')}
+              value={gradeScope}
+              onChange={(e) => setGradeScope(e.target.value)}
+              className="bb-input text-xs py-2"
+            >
+              <option value="">{t('All Classes / Grades', 'تمام جماعتیں')}</option>
+              {ALL_GRADES.map((g) => (
+                <option key={g} value={g}>
+                  {trGrade(g, isUrdu)}
                 </option>
               ))}
             </select>
           </div>
 
-          <div>
-            <label htmlFor="mcq-difficulty" className="block text-xs font-bold text-[var(--mut)] mb-1.5">
-              Difficulty level
-            </label>
-            <select
-              id="mcq-difficulty"
-              value={difficulty}
-              onChange={(e) => setDifficulty(e.target.value)}
-              className="bb-input text-sm"
-            >
-              <option value="">Any Difficulty</option>
-              <option value="Easy">Easy</option>
-              <option value="Medium">Medium</option>
-              <option value="Hard">Hard</option>
-            </select>
-          </div>
+          <div className="pt-2 border-t border-[var(--ln)] flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--mut)]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="tabular-nums font-semibold">
+                {t('Showing', 'دکھائے جا رہے ہیں:')}{' '}
+                <strong className="text-[var(--ink)]">{filtered.length}</strong>{' '}
+                {t(`of ${questions.length} MCQs across all sections`, `کل ${questions.length} سوالات میں سے`)}
+              </span>
+              {boardScope && (
+                <button
+                  type="button"
+                  onClick={() => setBoardScope('')}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--surface-soft)] text-[var(--co)] font-bold border border-[var(--ln)] cursor-pointer"
+                >
+                  <span>
+                    {t('Board:', 'بورڈ:')} {trBoard(boardScope, isUrdu)}
+                  </span>
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+              {gradeScope && (
+                <button
+                  type="button"
+                  onClick={() => setGradeScope('')}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--surface-soft)] text-[var(--te)] font-bold border border-[var(--ln)] cursor-pointer"
+                >
+                  <span>
+                    {t('Class:', 'جماعت:')} {trGrade(gradeScope, isUrdu)}
+                  </span>
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+            </div>
 
-          <div>
-            <label htmlFor="mcq-language" className="block text-xs font-bold text-[var(--mut)] mb-1.5">
-              Language
-            </label>
-            <select
-              id="mcq-language"
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-              className="bb-input text-sm"
-            >
-              <option value="">Any Language</option>
-              <option value="English">English</option>
-              <option value="Urdu">Urdu</option>
-              <option value="Bilingual">Bilingual</option>
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="mcq-sort" className="block text-xs font-bold text-[var(--mut)] mb-1.5">
-              Sort
-            </label>
-            <select
-              id="mcq-sort"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="bb-input text-sm"
-            >
-              <option value="newest">Latest / Newest First</option>
-              <option value="oldest">Oldest First</option>
-              <option value="easy-hard">Difficulty (Easy → Hard)</option>
-              <option value="hard-easy">Difficulty (Hard → Easy)</option>
-              <option value="subject">Subject (A–Z)</option>
-              <option value="marks">Highest Marks</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Optional Board & Class Quick Narrowing */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-[var(--ln)]">
-          <select
-            aria-label="Filter by board section"
-            value={boardScope}
-            onChange={(e) => setBoardScope(e.target.value)}
-            className="bb-input text-xs py-2"
-          >
-            <option value="">All Boards &amp; Sections</option>
-            {BOARDS.map((b) => (
-              <option key={b.name} value={b.name}>
-                {b.name}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Filter by class or grade"
-            value={gradeScope}
-            onChange={(e) => setGradeScope(e.target.value)}
-            className="bb-input text-xs py-2"
-          >
-            <option value="">All Classes / Grades</option>
-            {ALL_GRADES.map((g) => (
-              <option key={g} value={g}>
-                {g}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="pt-2 border-t border-[var(--ln)] flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--mut)]">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="tabular-nums font-semibold">
-              Showing <strong className="text-[var(--ink)]">{filtered.length}</strong> of {questions.length} MCQs across all sections
-            </span>
-            {boardScope && (
+            {hasActiveFilters && (
               <button
                 type="button"
-                onClick={() => setBoardScope('')}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--surface-soft)] text-[var(--co)] font-bold border border-[var(--ln)] cursor-pointer"
+                onClick={() => {
+                  setSearch('');
+                  setBoardScope('');
+                  setGradeScope('');
+                  setSubject('');
+                  setDifficulty('');
+                  setLanguage('');
+                  setSortBy('newest');
+                }}
+                className="inline-flex items-center gap-1 font-bold text-[var(--co)] bg-transparent border-0 cursor-pointer"
               >
-                <span>Board: {boardScope}</span>
-                <X className="w-3 h-3" />
-              </button>
-            )}
-            {gradeScope && (
-              <button
-                type="button"
-                onClick={() => setGradeScope('')}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--surface-soft)] text-[var(--te)] font-bold border border-[var(--ln)] cursor-pointer"
-              >
-                <span>Class: {gradeScope}</span>
-                <X className="w-3 h-3" />
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>{t('Reset Filters', 'فلٹرز صاف کریں')}</span>
               </button>
             )}
           </div>
 
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearch('');
-                setBoardScope('');
-                setGradeScope('');
-                setSubject('');
-                setDifficulty('');
-                setLanguage('');
-                setSortBy('newest');
-              }}
-              className="inline-flex items-center gap-1 font-bold text-[var(--co)] bg-transparent border-0 cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset Filters</span>
-            </button>
+          {bookmarkNote && (
+            <div className="text-xs font-bold text-[var(--co)]">{bookmarkNote}</div>
           )}
         </div>
 
-        {bookmarkNote && (
-          <div className="text-xs font-bold text-[var(--co)]">{bookmarkNote}</div>
-        )}
-      </div>
-
-      {/* All Sections Questions & Answers List */}
-      {filtered.length === 0 ? (
-        <div className="bb-panel a text-center py-12">
-          <p className="text-lg font-bold">No MCQs match those filters yet.</p>
-          <p className="text-sm text-[var(--mut)] mt-1">
-            Try clearing a filter or switching Language / Difficulty level back to Any.
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
-          {filtered.map((q, idx) => {
-            const revealed = revealAll || Boolean(revealedIds[q.id]);
-            const boardColor = BOARDS.find((b) => b.name === q.board)?.color || '#0fb5a8';
+        {/* All Sections Questions & Answers List */}
+        {filtered.length === 0 ? (
+          <div className="bb-panel a text-center py-12">
+            <p className="text-lg font-bold">
+              {t('No MCQs match those filters yet.', 'ان فلٹرز کے مطابق کوئی MCQ نہیں ملا۔')}
+            </p>
+            <p className="text-sm text-[var(--mut)] mt-1">
+              {t(
+                'Try clearing a filter or switching Language / Difficulty level back to Any.',
+                'کوئی فلٹر ہٹائیں یا زبان/سطح کو دوبارہ "تمام" پر سیٹ کریں۔'
+              )}
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+            {filtered.map((q, idx) => {
+              const revealed = revealAll || Boolean(revealedIds[q.id]);
+              const boardColor = BOARDS.find((b) => b.name === q.board)?.color || '#0fb5a8';
             const qLang = getQuestionLanguage(q);
             const safeId = q.id.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128);
             const isBookmarked = bookmarkedSet.has(safeId);
@@ -517,12 +549,12 @@ export const McqsPage: React.FC<McqsPageProps> = ({
                 <div className="flex flex-wrap items-start justify-between gap-2 text-xs text-[var(--mut)] mb-2.5">
                   <div className="flex flex-wrap items-center gap-1.5 font-semibold min-w-0">
                     <span className="font-bold" style={{ color: boardColor }}>
-                      {q.board}
+                      {trBoard(q.board, isUrdu)}
                     </span>
                     <span>·</span>
-                    <span>{q.grade}</span>
+                    <span>{trGrade(q.grade, isUrdu)}</span>
                     <span>·</span>
-                    <span>{q.subject}</span>
+                    <span>{trSubject(q.subject, isUrdu)}</span>
                     {q.chapter && (
                       <>
                         <span>·</span>
@@ -530,25 +562,29 @@ export const McqsPage: React.FC<McqsPageProps> = ({
                       </>
                     )}
                     <span>·</span>
-                    <span>{q.difficulty}</span>
+                    <span>{trDifficulty(q.difficulty, isUrdu)}</span>
                     <span>·</span>
-                    <span>{qLang}</span>
+                    <span>{trQuestionLang(qLang, isUrdu)}</span>
                     <span>·</span>
                     <span className="tabular-nums">
-                      {q.marks} mark{q.marks > 1 ? 's' : ''}
+                      {q.marks} {isUrdu ? 'نمبر' : `mark${q.marks > 1 ? 's' : ''}`}
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center justify-end gap-x-2.5 gap-y-1 shrink-0">
                     <button
                       type="button"
                       onClick={() => handleBookmark(q)}
-                      aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark question'}
+                      aria-label={
+                        isBookmarked
+                          ? t('Remove bookmark', 'بُک مارک ہٹائیں')
+                          : t('Bookmark question', 'سوال محفوظ کریں')
+                      }
                       className={`inline-flex items-center gap-1 text-xs font-bold bg-transparent border-0 cursor-pointer whitespace-nowrap ${
                         isBookmarked ? 'text-[var(--co)]' : 'text-[var(--mut)] hover:text-[var(--ink)]'
                       }`}
                     >
                       <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-current' : ''}`} />
-                      <span>{isBookmarked ? 'Saved' : 'Save'}</span>
+                      <span>{isBookmarked ? t('Saved', 'محفوظ') : t('Save', 'محفوظ کریں')}</span>
                     </button>
                     <button
                       type="button"
@@ -556,7 +592,11 @@ export const McqsPage: React.FC<McqsPageProps> = ({
                       className="inline-flex items-center gap-1 text-xs font-bold text-[var(--te)] bg-transparent border-0 cursor-pointer whitespace-nowrap"
                     >
                       {revealed ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                      <span>{revealed ? 'Hide Answer' : 'Show Answer & Explanation'}</span>
+                      <span>
+                        {revealed
+                          ? t('Hide Answer', 'جواب چھپائیں')
+                          : t('Show Answer & Explanation', 'جواب اور وضاحت دکھائیں')}
+                      </span>
                     </button>
                     <button
                       type="button"
@@ -583,6 +623,7 @@ export const McqsPage: React.FC<McqsPageProps> = ({
                     return (
                       <div
                         key={oIdx}
+                        dir="auto"
                         className={`px-3.5 py-2.5 rounded-xl border text-sm font-semibold flex items-center gap-2 transition-colors ${
                           showOk
                             ? 'border-emerald-500 bg-emerald-500/15 text-emerald-500'
@@ -598,11 +639,14 @@ export const McqsPage: React.FC<McqsPageProps> = ({
                 </div>
 
                 {revealed && (
-                  <div className="mt-3 pt-3 border-t border-[var(--ln)] text-sm text-[var(--mut)]">
-                    <strong className="text-[var(--ink)]">Answer &amp; Explanation: </strong>
+                  <div className="mt-3 pt-3 border-t border-[var(--ln)] text-sm text-[var(--mut)]" dir="auto">
+                    <strong className="text-[var(--ink)]">
+                      {t('Answer & Explanation:', 'جواب اور وضاحت:')}{' '}
+                    </strong>
                     {isUrdu && q.urduExplanation
                       ? q.urduExplanation
-                      : q.explanation || 'Correct answer highlighted above.'}
+                      : q.explanation ||
+                        t('Correct answer highlighted above.', 'درست جواب اوپر نمایاں کیا گیا ہے۔')}
                   </div>
                 )}
               </div>

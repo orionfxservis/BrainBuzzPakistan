@@ -18,6 +18,14 @@ import { useData } from '../context/DataContext';
 import { useLanguage } from '../context/LanguageContext';
 import { getBoardPath, getSubjectPath, PRIORITY_CLUSTER_LINKS } from '../data/seoCatalog';
 import { BOARDS, SUBJECTS } from '../data/syllabusData';
+import {
+  trBoard,
+  trBoardSub,
+  trGrade,
+  trQuestionLang,
+  trResourceType,
+  trSubject,
+} from '../lib/i18n';
 import { toHref } from '../lib/router';
 import type { PageRoute } from '../types';
 
@@ -397,7 +405,9 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
 
             <div className="fc f3 absolute w-[205px] end-2 bottom-4 text-start">
-              <div className="text-3xl font-extrabold leading-none tabular-nums">2 Modes</div>
+              <div className="text-3xl font-extrabold leading-none tabular-nums">
+                {t('2 Modes', '2 طریقے')}
+              </div>
               <div className="font-bold text-sm mt-1.5">
                 {t('Practice & Timed Mock + PDF', 'پریکٹس اور ماک ٹیسٹ + PDF')}
               </div>
@@ -574,7 +584,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="text-xs sm:text-sm font-extrabold" style={{ color: item.accent }}>
                   {isUrdu ? item.urduLabel : item.label}
                 </div>
-                <div className="text-[11px] text-[var(--mut)] mt-0.5 line-clamp-1">{item.sublabel}</div>
+                <div className="text-[11px] text-[var(--mut)] mt-0.5 line-clamp-1">
+                  {isUrdu ? item.urduSublabel : item.sublabel}
+                </div>
               </a>
             ))}
           </div>
@@ -622,8 +634,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                 >
                   {board.icon}
                 </div>
-                <h3 className="text-xl font-extrabold mb-1">{board.name}</h3>
-                <p className="text-xs text-[var(--mut)] mb-2">{board.subtitle}</p>
+                <h3 className="text-xl font-extrabold mb-1">{trBoard(board.name, isUrdu)}</h3>
+                <p className="text-xs text-[var(--mut)] mb-2">
+                  {trBoardSub(board.name, board.subtitle, isUrdu)}
+                </p>
                 <div className="text-xs font-semibold text-[var(--mut)] tabular-nums">
                   {qCount} {t('MCQs', 'سوالات')} · {pCount} {t('Papers', 'پرچے')}
                 </div>
@@ -994,13 +1008,16 @@ export const HomePage: React.FC<HomePageProps> = ({
             >
               <div className="space-y-2">
                 <div className="text-xs font-extrabold text-[var(--ok)]">
-                  {res.resourceType} · {res.language} · {res.grade}
+                  {trResourceType(res.resourceType, isUrdu)} · {trQuestionLang(res.language, isUrdu)} ·{' '}
+                  {trGrade(res.grade, isUrdu)}
                 </div>
-                <h3 className="text-base sm:text-lg font-extrabold m-0 leading-snug">{res.title}</h3>
+                <h3 dir="auto" className="text-base sm:text-lg font-extrabold m-0 leading-snug">
+                  {res.title}
+                </h3>
                 <div className="text-xs font-semibold text-[var(--mut)]">
-                  {res.board} · {res.subject}
+                  {trBoard(res.board, isUrdu)} · {trSubject(res.subject, isUrdu)}
                 </div>
-                <p className="text-xs text-[var(--mut)] line-clamp-3 m-0 leading-relaxed">
+                <p dir="auto" className="text-xs text-[var(--mut)] line-clamp-3 m-0 leading-relaxed">
                   {res.content}
                 </p>
               </div>

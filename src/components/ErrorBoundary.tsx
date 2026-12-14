@@ -25,20 +25,30 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
 
   override render() {
     if (this.state.hasError) {
+      let isUrdu = false;
+      try {
+        isUrdu = localStorage.getItem('brainbuzz_lang') === 'ur';
+      } catch {
+        isUrdu = false;
+      }
       let displayMsg = this.state.message;
       try {
         const parsed = JSON.parse(this.state.message);
         if (parsed && parsed.error) {
-          displayMsg = `Database permission or connection issue: ${parsed.error}`;
+          displayMsg = isUrdu
+            ? `ڈیٹابیس اجازت یا کنکشن کا مسئلہ: ${parsed.error}`
+            : `Database permission or connection issue: ${parsed.error}`;
         }
       } catch {
         // Plain text error
       }
       return (
-        <div className="min-h-screen flex items-center justify-center p-6">
+        <div className="min-h-screen flex items-center justify-center p-6" dir={isUrdu ? 'rtl' : 'ltr'}>
           <div className="bb-panel max-w-lg w-full text-center space-y-4">
             <div className="text-4xl">🐝</div>
-            <h2 className="text-2xl font-extrabold">Something went wrong</h2>
+            <h2 className="text-2xl font-extrabold">
+              {isUrdu ? 'کچھ خرابی پیش آ گئی' : 'Something went wrong'}
+            </h2>
             <p className="text-sm text-[var(--mut)] break-words">{displayMsg}</p>
             <button
               className="bb-btn"
@@ -48,7 +58,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
                 window.location.reload();
               }}
             >
-              Reload BrainBuzzPakistan
+              {isUrdu ? 'BrainBuzzPakistan دوبارہ لوڈ کریں' : 'Reload BrainBuzzPakistan'}
             </button>
           </div>
         </div>

@@ -4,6 +4,7 @@ import { BOARDS, CLASS_METADATA } from '../data/syllabusData';
 import { getClassPath } from '../data/seoCatalog';
 import { useData } from '../context/DataContext';
 import { useLanguage } from '../context/LanguageContext';
+import { trBoard, trGrade, trSubject } from '../lib/i18n';
 import { toHref } from '../lib/router';
 import type { PageRoute } from '../types';
 import type { ActiveQuizConfig } from './QuizPage';
@@ -14,6 +15,49 @@ interface ClassesPageProps {
   onStartQuiz: (config: ActiveQuizConfig) => void;
   onOpenMcqs: (queryText: string, boardName?: string, gradeName?: string) => void;
 }
+
+const CLASS_URDU_INFO: Record<string, { audience: string; description: string }> = {
+  'Grade 9': {
+    audience: 'سندھ، فیڈرل، پنجاب اور آغا خان بورڈ',
+    description:
+      'جماعت نہم کے طلباء کے لیے بنیادی SLOs، بورڈ کے مطابق MCQs، حل شدہ عددی سوالات اور ابواب کے نوٹس۔',
+  },
+  'Grade 10': {
+    audience: 'سندھ، فیڈرل، پنجاب اور آغا خان بورڈ',
+    description:
+      'میٹرک بورڈ امتحانات کی مکمل تیاری، ماڈل پیپرز، گیس پیپرز اور فل ماک ٹیسٹ۔',
+  },
+  'Grade 11': {
+    audience: 'سندھ، فیڈرل، پنجاب اور آغا خان بورڈ',
+    description:
+      'پری میڈیکل، پری انجینئرنگ، ICS اور کامرس پارٹ اول کے MCQs، اخذ شدہ فارمولے اور تصوراتی نوٹس۔',
+  },
+  'Grade 12': {
+    audience: 'سندھ، فیڈرل، پنجاب اور آغا خان بورڈ',
+    description:
+      'ایف ایس سی / آئی سی ایس پارٹ دوم بورڈ امتحانات کے ساتھ MDCAT، ECAT اور یونیورسٹی انٹری ٹیسٹ کی تیاری۔',
+  },
+  'O-Level': {
+    audience: 'کیمبرج او لیول امیدوار',
+    description:
+      'کیمبرج 5054، 5070، 5090، 4024، 2210، 2058 اور 2059 کے موضوعاتی MCQs اور منظم مشق۔',
+  },
+  'AS-Level': {
+    audience: 'کیمبرج ایئر 12 امیدوار',
+    description:
+      'پیپر 1 MCQs اسپیڈ ٹریننگ، سائنسی و تجزیاتی نوٹس اور AS لیول فارمولا شیٹس۔',
+  },
+  'A2-Level': {
+    audience: 'کیمبرج ایئر 13 امیدوار',
+    description:
+      'ایڈوانس موضوعات، آرگینک کیمسٹری، کیلکولس پریکٹس اور مکمل A2 لیول ماک ٹیسٹ۔',
+  },
+  General: {
+    audience: 'CSS، PMS، FPSC، PPSC، NTS اور NCCIA',
+    description:
+      'MPT اسکریننگ، ون پیپر MCQs، FIA/NCCIA سائبر ونگ ٹیکنیکل تیاری اور عمومی کوئز۔',
+  },
+};
 
 export const ClassesPage: React.FC<ClassesPageProps> = ({
   onNavigate,
@@ -58,7 +102,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({
   );
 
   return (
-    <div className="w-full px-4 sm:px-6 lg:px-10 pt-8 pb-8 space-y-6">
+    <div className="w-full px-4 sm:px-6 lg:px-10 pt-8 pb-8 space-y-6 text-start">
       {/* Header */}
       <div className="bb-panel a flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="max-w-3xl">
@@ -78,7 +122,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({
 
         <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
           <select
-            aria-label="Filter classes by educational board"
+            aria-label={t('Filter classes by educational board', 'تعلیمی بورڈ کے لحاظ سے جماعتیں فلٹر کریں')}
             value={selectedBoard}
             onChange={(e) => setSelectedBoard(e.target.value)}
             className="bb-input text-sm sm:w-56"
@@ -86,7 +130,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({
             <option value="">{t('All Pakistani & CAIE Boards', 'تمام تعلیمی بورڈز')}</option>
             {BOARDS.map((b) => (
               <option key={b.name} value={b.name}>
-                {b.name} ({b.shortName})
+                {trBoard(b.name, isUrdu)} ({b.shortName})
               </option>
             ))}
           </select>
@@ -112,23 +156,28 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({
                   {isUrdu ? focusedClass.urduTitle : focusedClass.title}
                 </h2>
                 <div className="text-xs text-[var(--mut)] font-semibold">
-                  {focusedClass.audience} ·{' '}
+                  {isUrdu
+                    ? CLASS_URDU_INFO[focusedClass.grade]?.audience || focusedClass.audience
+                    : focusedClass.audience}{' '}
+                  ·{' '}
                   <span className="tabular-nums font-bold text-[var(--ink)]">
-                    {focusedClass.mcqCount} MCQs
+                    {focusedClass.mcqCount} {t('MCQs', 'سوالات')}
                   </span>{' '}
                   ·{' '}
                   <span className="tabular-nums font-bold text-[var(--ink)]">
-                    {focusedClass.paperCount} Papers
+                    {focusedClass.paperCount} {t('Papers', 'پرچے')}
                   </span>{' '}
                   ·{' '}
                   <span className="tabular-nums font-bold text-[var(--ink)]">
-                    {focusedClass.resourceCount} Study Guides
+                    {focusedClass.resourceCount} {t('Study Guides', 'اسٹڈی گائیڈز')}
                   </span>
                 </div>
               </div>
             </div>
             <p className="text-sm text-[var(--mut)] m-0 max-w-2xl">
-              {focusedClass.description}
+              {isUrdu
+                ? CLASS_URDU_INFO[focusedClass.grade]?.description || focusedClass.description
+                : focusedClass.description}
             </p>
           </div>
 
@@ -157,7 +206,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({
                   grade: focusedClass.grade,
                   count: 15,
                   mode: 'practice',
-                  title: `${focusedClass.grade} Comprehensive Practice`,
+                  title: `${trGrade(focusedClass.grade, isUrdu)} ${t('Comprehensive Practice', 'مکمل مشق')}`,
                 })
               }
               className="bb-btn te sm"
@@ -173,6 +222,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {classStats.map((cls) => {
           const isSelected = focusedClass?.grade === cls.grade;
+          const urduMeta = CLASS_URDU_INFO[cls.grade];
           return (
             <div
               key={cls.grade}
@@ -185,7 +235,7 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({
                 <div className="flex items-start justify-between gap-2 mb-3">
                   <span className="text-3xl">{cls.icon}</span>
                   <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--mut)] tabular-nums">
-                    {cls.mcqCount} MCQs
+                    {cls.mcqCount} {t('MCQs', 'سوالات')}
                   </span>
                 </div>
 
@@ -203,22 +253,31 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({
                     {isUrdu ? cls.urduTitle : cls.title}
                   </a>
                 </h3>
-                <div className="text-xs font-semibold text-[var(--co)] mt-1">{cls.audience}</div>
+                <div className="text-xs font-semibold text-[var(--co)] mt-1">
+                  {isUrdu && urduMeta ? urduMeta.audience : cls.audience}
+                </div>
                 <p className="text-xs sm:text-sm text-[var(--mut)] mt-2 mb-3 leading-relaxed">
-                  {cls.description}
+                  {isUrdu && urduMeta ? urduMeta.description : cls.description}
                 </p>
 
                 <div className="text-xs text-[var(--mut)] font-semibold mb-3">
                   <strong className="text-[var(--ink)]">{t('Core Subjects:', 'اہم مضامین:')}</strong>{' '}
-                  {cls.focusSubjects.slice(0, 5).join(' · ')}
+                  {cls.focusSubjects
+                    .slice(0, 5)
+                    .map((s) => trSubject(s, isUrdu))
+                    .join(' · ')}
                   {cls.focusSubjects.length > 5 ? ` +${cls.focusSubjects.length - 5}` : ''}
                 </div>
               </div>
 
               <div className="space-y-2 pt-2 border-t border-[var(--ln)]">
                 <div className="flex items-center justify-between text-xs text-[var(--mut)] font-bold tabular-nums">
-                  <span>{cls.paperCount} Past Papers</span>
-                  <span>{cls.resourceCount} Notes &amp; Guides</span>
+                  <span>
+                    {cls.paperCount} {t('Past Papers', 'پرانے پرچے')}
+                  </span>
+                  <span>
+                    {cls.resourceCount} {t('Notes & Guides', 'نوٹس و گائیڈز')}
+                  </span>
                 </div>
 
                 <div className="flex flex-wrap gap-2">
@@ -244,13 +303,13 @@ export const ClassesPage: React.FC<ClassesPageProps> = ({
                         grade: cls.grade,
                         count: 15,
                         mode: 'mock',
-                        title: `${cls.grade} Timed Assessment`,
+                        title: `${trGrade(cls.grade, isUrdu)} ${t('Timed Assessment', 'ٹائمڈ ٹیسٹ')}`,
                       });
                     }}
                     className="bb-btn sm flex-1"
                   >
                     <span>{t('Mock Test', 'ٹیسٹ')}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className={`w-3.5 h-3.5 ${isUrdu ? 'rotate-180' : ''}`} />
                   </button>
                 </div>
               </div>

@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import { BOARDS, getGradesForBoard } from '../data/syllabusData';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
+import { trBoard, trGrade, trRole } from '../lib/i18n';
 import type { PageRoute, UserRole } from '../types';
 
 interface LoginPageProps {
@@ -42,6 +44,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
     sendUserPasswordReset,
     logout,
   } = useAuth();
+  const { isUrdu, t } = useLanguage();
 
   const [tab, setTab] = useState<AuthTab>('signin');
 
@@ -87,17 +90,24 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
     setLocalError('');
     setLocalNotice('');
     if (!loginEmail.trim() || !loginPassword) {
-      setLocalError('Enter both email and password.');
+      setLocalError(t('Enter both email and password.', 'ای میل اور پاس ورڈ دونوں درج کریں۔'));
       return;
     }
     setBusyAction(true);
     try {
       const res = await loginWithEmail(loginEmail, loginPassword);
       if (!res.verified) {
-        setLocalNotice('Please verify your email address before continuing.');
+        setLocalNotice(
+          t(
+            'Please verify your email address before continuing.',
+            'آگے بڑھنے سے پہلے براہ کرم اپنا ای میل پتہ تصدیق کریں۔'
+          )
+        );
       }
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : 'Unable to sign in.');
+      setLocalError(
+        err instanceof Error ? err.message : t('Unable to sign in.', 'سائن ان نہیں ہو سکا۔')
+      );
     } finally {
       setBusyAction(false);
     }
@@ -109,19 +119,29 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
     setLocalNotice('');
 
     if (!fullName.trim()) {
-      setLocalError('Please enter your full name.');
+      setLocalError(t('Please enter your full name.', 'براہ کرم اپنا پورا نام درج کریں۔'));
       return;
     }
     if (!signupEmail.trim() || !signupEmail.includes('@')) {
-      setLocalError('Please enter a valid email address.');
+      setLocalError(t('Please enter a valid email address.', 'براہ کرم درست ای میل پتہ درج کریں۔'));
       return;
     }
     if (password.length < 6) {
-      setLocalError('Password must be at least 6 characters long.');
+      setLocalError(
+        t(
+          'Password must be at least 6 characters long.',
+          'پاس ورڈ کم از کم 6 حروف پر مشتمل ہونا چاہیے۔'
+        )
+      );
       return;
     }
     if (password !== confirmPassword) {
-      setLocalError('Password and Confirm Password do not match.');
+      setLocalError(
+        t(
+          'Password and Confirm Password do not match.',
+          'پاس ورڈ اور تصدیقی پاس ورڈ آپس میں مطابقت نہیں رکھتے۔'
+        )
+      );
       return;
     }
 
@@ -136,10 +156,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
         grade,
       });
       setLocalNotice(
-        `Verification link sent to ${signupEmail.trim()}. Check your inbox, click the link, then click "I've Verified — Check Status".`
+        t(
+          `Verification link sent to ${signupEmail.trim()}. Check your inbox, click the link, then click "I've Verified — Check Status".`,
+          `تصدیقی لنک ${signupEmail.trim()} پر بھیج دیا گیا ہے۔ اپنا ان باکس چیک کریں، لنک پر کلک کریں اور پھر "میں نے تصدیق کر دی ہے" بٹن دبائیں۔`
+        )
       );
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : 'Unable to register account.');
+      setLocalError(
+        err instanceof Error ? err.message : t('Unable to register account.', 'اکاؤنٹ رجسٹر نہیں ہو سکا۔')
+      );
     } finally {
       setBusyAction(false);
     }
@@ -151,16 +176,28 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
     setLocalNotice('');
     const target = resetEmail.trim() || loginEmail.trim();
     if (!target) {
-      setLocalError('Enter your registered email address to receive a password reset link.');
+      setLocalError(
+        t(
+          'Enter your registered email address to receive a password reset link.',
+          'پاس ورڈ ری سیٹ لنک حاصل کرنے کے لیے اپنا رجسٹرڈ ای میل پتہ درج کریں۔'
+        )
+      );
       return;
     }
     setBusyAction(true);
     try {
       await sendUserPasswordReset(target);
-      setLocalNotice(`Password reset email sent to ${target}. Check your inbox and spam folder.`);
+      setLocalNotice(
+        t(
+          `Password reset email sent to ${target}. Check your inbox and spam folder.`,
+          `پاس ورڈ ری سیٹ ای میل ${target} پر بھیج دی گئی ہے۔ ان باکس اور اسپیم فولڈر چیک کریں۔`
+        )
+      );
       setForgotMode(false);
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : 'Failed to send reset link.');
+      setLocalError(
+        err instanceof Error ? err.message : t('Failed to send reset link.', 'ری سیٹ لنک بھیجنے میں ناکامی ہوئی۔')
+      );
     } finally {
       setBusyAction(false);
     }
@@ -169,7 +206,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
   // Gate 1: Signed-in with Firebase Auth, waiting for Email Verification
   if (user && !user.emailVerified) {
     return (
-      <section className="w-full px-4 sm:px-6 lg:px-10 py-12">
+      <section className="w-full px-4 sm:px-6 lg:px-10 py-12 text-start">
         <div className="bb-panel a max-w-[540px] mx-auto space-y-5">
           <div className="flex items-center gap-3">
             <div
@@ -179,21 +216,31 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
               <MailCheck className="w-6 h-6 text-[var(--te)]" />
             </div>
             <div>
-              <h1 className="text-2xl font-extrabold m-0">Verify Your Email</h1>
+              <h1 className="text-2xl font-extrabold m-0">
+                {t('Verify Your Email', 'اپنے ای میل کی تصدیق کریں')}
+              </h1>
               <p className="text-xs text-[var(--mut)] m-0">
-                Step 2 of 3 · Account activation requires email verification
+                {t(
+                  'Step 2 of 3 · Account activation requires email verification',
+                  'مرحلہ 2 از 3 · اکاؤنٹ فعال کرنے کے لیے ای میل تصدیق ضروری ہے'
+                )}
               </p>
             </div>
           </div>
 
           <div className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-2 text-sm">
             <p className="m-0">
-              A verification email was sent to{' '}
-              <strong className="text-[var(--co)]">{user.email}</strong>.
+              {t('A verification email was sent to', 'تصدیقی ای میل اس پتے پر بھیجی گئی ہے:')}{' '}
+              <strong dir="ltr" className="text-[var(--co)]">
+                {user.email}
+              </strong>
+              .
             </p>
             <p className="m-0 text-xs text-[var(--mut)]">
-              Open the verification link in your inbox (check spam/promotions if needed), then click
-              the verification check button below.
+              {t(
+                'Open the verification link in your inbox (check spam/promotions if needed), then click the verification check button below.',
+                'اپنے ان باکس (یا اسپیم/پروموشنز) میں موجود لنک کھولیں اور نیچے تصدیق چیک کرنے کے بٹن پر کلک کریں۔'
+              )}
             </p>
           </div>
 
@@ -212,14 +259,21 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                 const ok = await refreshVerificationStatus();
                 if (!ok) {
                   setLocalError(
-                    'Email is not verified yet. Click the link in your email first, then try again.'
+                    t(
+                      'Email is not verified yet. Click the link in your email first, then try again.',
+                      'ای میل ابھی تصدیق نہیں ہوئی۔ پہلے ای میل میں موجود لنک پر کلک کریں اور دوبارہ کوشش کریں۔'
+                    )
                   );
                 }
               }}
               className="bb-btn flex-1 min-w-[200px]"
             >
               <RefreshCw className="w-4 h-4" />
-              <span>{signingIn ? 'Checking...' : "I've Verified — Check Status"}</span>
+              <span>
+                {signingIn
+                  ? t('Checking...', 'چیک ہو رہا ہے...')
+                  : t("I've Verified — Check Status", 'میں نے تصدیق کر دی ہے — چیک کریں')}
+              </span>
             </button>
 
             <button
@@ -231,28 +285,37 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                 setBusyAction(true);
                 try {
                   await resendVerificationEmail();
-                  setLocalNotice(`Verification email resent to ${user.email}.`);
+                  setLocalNotice(
+                    t(
+                      `Verification email resent to ${user.email}.`,
+                      `تصدیقی ای میل دوبارہ ${user.email} پر بھیج دی گئی ہے۔`
+                    )
+                  );
                 } catch (err) {
-                  setLocalError(err instanceof Error ? err.message : 'Unable to resend email.');
+                  setLocalError(
+                    err instanceof Error
+                      ? err.message
+                      : t('Unable to resend email.', 'ای میل دوبارہ نہیں بھیجی جا سکی۔')
+                  );
                 } finally {
                   setBusyAction(false);
                 }
               }}
               className="bb-btn gh sm"
             >
-              Resend Email
+              {t('Resend Email', 'ای میل دوبارہ بھیجیں')}
             </button>
           </div>
 
           <div className="pt-3 border-t border-[var(--ln)] flex justify-between items-center text-xs text-[var(--mut)]">
-            <span>Wrong email address?</span>
+            <span>{t('Wrong email address?', 'غلط ای میل پتہ؟')}</span>
             <button
               type="button"
               onClick={logout}
               className="font-bold text-rose-500 bg-transparent border-0 cursor-pointer flex items-center gap-1"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span>Sign Out</span>
+              <span>{t('Sign Out', 'لاگ آؤٹ')}</span>
             </button>
           </div>
         </div>
@@ -264,7 +327,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
   if (user && user.emailVerified && profile && !isAccountApproved) {
     const isHeld = accountStatus === 'hold';
     return (
-      <section className="w-full px-4 sm:px-6 lg:px-10 py-12">
+      <section className="w-full px-4 sm:px-6 lg:px-10 py-12 text-start">
         <div className="bb-panel a max-w-[540px] mx-auto space-y-5">
           <div className="flex items-center gap-3">
             <div
@@ -281,10 +344,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
             </div>
             <div>
               <h1 className="text-2xl font-extrabold m-0">
-                {isHeld ? 'Account Currently On Hold' : 'Pending Administrator Approval'}
+                {isHeld
+                  ? t('Account Currently On Hold', 'اکاؤنٹ فی الحال ہولڈ پر ہے')
+                  : t('Pending Administrator Approval', 'ایڈمن کی منظوری درکار ہے')}
               </h1>
               <p className="text-xs text-[var(--mut)] m-0">
-                Signed in as {profile.email}
+                {t('Signed in as', 'سائن ان ای میل:')}{' '}
+                <span dir="ltr">{profile.email}</span>
               </p>
             </div>
           </div>
@@ -292,21 +358,24 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
           <div className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-2 text-sm">
             {isHeld ? (
               <p className="m-0 text-[var(--mut)]">
-                Your BrainBuzzPakistan account has been placed <strong>On Hold</strong> by an
-                administrator. Please contact the platform administrator to reactivate your access.
+                {t(
+                  'Your BrainBuzzPakistan account has been placed On Hold by an administrator. Please contact the platform administrator to reactivate your access.',
+                  'آپ کا BrainBuzzPakistan اکاؤنٹ ایڈمنسٹریٹر کی جانب سے عارضی طور پر ہولڈ پر رکھا گیا ہے۔ بحالی کے لیے ایڈمنسٹریٹر سے رابطہ کریں۔'
+                )}
               </p>
             ) : (
               <>
                 <p className="m-0">
-                  Requested Role:{' '}
-                  <strong className="capitalize text-[var(--co)]">
-                    {profile.requestedRole || profile.role}
+                  {t('Requested Role:', 'درخواست کردہ کردار:')}{' '}
+                  <strong className="text-[var(--co)]">
+                    {trRole(profile.requestedRole || profile.role, isUrdu)}
                   </strong>
                 </p>
                 <p className="m-0 text-xs text-[var(--mut)] leading-relaxed">
-                  Your email is verified. An administrator will approve your account and assign your
-                  permitted boards, classes, and management sections in{' '}
-                  <strong>Profile &amp; Language → Manage Users</strong>.
+                  {t(
+                    'Your email is verified. An administrator will approve your account and assign your permitted boards, classes, and management sections in Profile & Language → Manage Users.',
+                    'آپ کی ای میل تصدیق ہو چکی ہے۔ ایڈمنسٹریٹر پروفائل اور زبان → صارفین کا انتظام میں آپ کا اکاؤنٹ منظور کر کے بورڈز، جماعتیں اور سیکشنز مقرر کرے گا۔'
+                  )}
                 </p>
               </>
             )}
@@ -319,7 +388,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
               className="bb-btn te sm"
             >
               <RefreshCw className="w-4 h-4" />
-              <span>Check Approval Status</span>
+              <span>{t('Check Approval Status', 'منظوری کا اسٹیٹس چیک کریں')}</span>
             </button>
             <button
               type="button"
@@ -330,7 +399,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
               className="bb-btn gh sm"
             >
               <LogOut className="w-4 h-4" />
-              <span>Sign Out</span>
+              <span>{t('Sign Out', 'لاگ آؤٹ')}</span>
             </button>
           </div>
         </div>
@@ -339,7 +408,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
   }
 
   return (
-    <section className="w-full px-4 sm:px-6 lg:px-10 py-10 space-y-8">
+    <section className="w-full px-4 sm:px-6 lg:px-10 py-10 space-y-8 text-start">
       {/* Main Auth Window */}
       <div className="bb-panel a max-w-[780px] mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--ln)]">
@@ -352,10 +421,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
             </div>
             <div>
               <h1 className="text-2xl sm:text-3xl font-extrabold m-0">
-                BrainBuzzPakistan Portal
+                {t('BrainBuzzPakistan Portal', 'BrainBuzzPakistan پورٹل')}
               </h1>
               <p className="text-xs sm:text-sm text-[var(--mut)] m-0">
-                Unified Sign In &amp; Role-Based Sign Up for Students, Teachers, Parents &amp; Admin
+                {t(
+                  'Unified Sign In & Role-Based Sign Up for Students, Teachers, Parents & Admin',
+                  'طلباء، اساتذہ، والدین اور ایڈمن کے لیے یکجا سائن ان اور رجسٹریشن پورٹل'
+                )}
               </p>
             </div>
           </div>
@@ -379,7 +451,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                   : 'bg-transparent text-[var(--mut)]'
               }`}
             >
-              Sign In
+              {t('Sign In', 'سائن ان')}
             </button>
             <button
               type="button"
@@ -394,7 +466,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                   : 'bg-transparent text-[var(--mut)]'
               }`}
             >
-              Sign Up
+              {t('Sign Up', 'رجسٹریشن (سائن اپ)')}
             </button>
           </div>
         </div>
@@ -417,9 +489,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
               <form onSubmit={handleSignIn} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold mb-1.5">Email Address</label>
+                    <label className="block text-xs font-bold mb-1.5">
+                      {t('Email Address', 'ای میل پتہ')}
+                    </label>
                     <input
                       type="email"
+                      dir="ltr"
                       required
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
@@ -428,21 +503,27 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold mb-1.5">Password</label>
+                    <label className="block text-xs font-bold mb-1.5">
+                      {t('Password', 'پاس ورڈ')}
+                    </label>
                     <div className="relative">
                       <input
                         type={showLoginPwd ? 'text' : 'password'}
                         required
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
-                        placeholder="Enter password"
-                        className="bb-input text-sm pr-10"
+                        placeholder={t('Enter password', 'پاس ورڈ درج کریں')}
+                        className="bb-input text-sm pe-10"
                       />
                       <button
                         type="button"
                         onClick={() => setShowLoginPwd((v) => !v)}
-                        aria-label={showLoginPwd ? 'Hide password' : 'Show password'}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 bg-transparent border-0 text-[var(--mut)] cursor-pointer p-1"
+                        aria-label={
+                          showLoginPwd
+                            ? t('Hide password', 'پاس ورڈ چھپائیں')
+                            : t('Show password', 'پاس ورڈ دکھائیں')
+                        }
+                        className="absolute end-2.5 top-1/2 -translate-y-1/2 bg-transparent border-0 text-[var(--mut)] cursor-pointer p-1"
                       >
                         {showLoginPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -462,7 +543,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                     className="text-xs font-bold text-[var(--te)] bg-transparent border-0 cursor-pointer p-0 flex items-center gap-1"
                   >
                     <KeyRound className="w-3.5 h-3.5" />
-                    <span>Forgot / Reset Password?</span>
+                    <span>{t('Forgot / Reset Password?', 'پاس ورڈ بھول گئے / ری سیٹ کریں؟')}</span>
                   </button>
 
                   <button
@@ -471,19 +552,29 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                     className="bb-btn sm"
                   >
                     <LogIn className="w-4 h-4" />
-                    <span>{busyAction ? 'Signing In...' : 'Sign In with Email'}</span>
+                    <span>
+                      {busyAction
+                        ? t('Signing In...', 'سائن ان ہو رہا ہے...')
+                        : t('Sign In with Email', 'ای میل کے ذریعے سائن ان')}
+                    </span>
                   </button>
                 </div>
               </form>
             ) : (
               <form onSubmit={handleSendReset} className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-3">
-                <div className="text-sm font-extrabold">Reset Your Password</div>
+                <div className="text-sm font-extrabold">
+                  {t('Reset Your Password', 'اپنا پاس ورڈ ری سیٹ کریں')}
+                </div>
                 <p className="text-xs text-[var(--mut)] m-0">
-                  Enter your account email and we will send a secure Firebase password reset link.
+                  {t(
+                    'Enter your account email and we will send a secure Firebase password reset link.',
+                    'اپنا اکاؤنٹ ای میل درج کریں، ہم آپ کو محفوظ پاس ورڈ ری سیٹ لنک بھیج دیں گے۔'
+                  )}
                 </p>
                 <div className="flex flex-wrap gap-2.5">
                   <input
                     type="email"
+                    dir="ltr"
                     required
                     value={resetEmail}
                     onChange={(e) => setResetEmail(e.target.value)}
@@ -491,14 +582,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                     className="bb-input text-sm flex-1 min-w-[200px]"
                   />
                   <button type="submit" disabled={busyAction} className="bb-btn sm">
-                    {busyAction ? 'Sending...' : 'Send Reset Link'}
+                    {busyAction
+                      ? t('Sending...', 'بھیجا جا رہا ہے...')
+                      : t('Send Reset Link', 'ری سیٹ لنک بھیجیں')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setForgotMode(false)}
                     className="bb-btn gh sm"
                   >
-                    Back to Sign In
+                    {t('Back to Sign In', 'واپس سائن ان پر')}
                   </button>
                 </div>
               </form>
@@ -506,7 +599,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
 
             <div className="flex items-center gap-3 text-xs text-[var(--mut)]">
               <div className="h-px flex-1 bg-[var(--ln)]" />
-              <span>OR</span>
+              <span>{t('OR', 'یا')}</span>
               <div className="h-px flex-1 bg-[var(--ln)]" />
             </div>
 
@@ -517,7 +610,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
               className="bb-btn gh w-full"
             >
               <LogIn className="w-4 h-4 text-[var(--co)]" />
-              <span>{signingIn ? 'Connecting Google...' : 'Continue with Google'}</span>
+              <span>
+                {signingIn
+                  ? t('Connecting Google...', 'گوگل سے رابطہ ہو رہا ہے...')
+                  : t('Continue with Google', 'گوگل کے ذریعے جاری رکھیں')}
+              </span>
             </button>
           </div>
         )}
@@ -532,8 +629,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                   1
                 </span>
                 <div className="min-w-0">
-                  <div className="text-xs font-extrabold truncate">Role</div>
-                  <div className="text-[11px] text-[var(--mut)] capitalize truncate">{role}</div>
+                  <div className="text-xs font-extrabold truncate">{t('Role', 'کردار')}</div>
+                  <div className="text-[11px] text-[var(--mut)] truncate">
+                    {trRole(role, isUrdu)}
+                  </div>
                 </div>
               </div>
               <div className="p-3 rounded-xl border border-[var(--te)] bg-[var(--surface-alt)] flex items-center gap-2">
@@ -541,8 +640,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                   2
                 </span>
                 <div className="min-w-0">
-                  <div className="text-xs font-extrabold truncate">Verify</div>
-                  <div className="text-[11px] text-[var(--mut)] truncate">Email Verification</div>
+                  <div className="text-xs font-extrabold truncate">{t('Verify', 'تصدیق')}</div>
+                  <div className="text-[11px] text-[var(--mut)] truncate">
+                    {t('Email Verification', 'ای میل کی تصدیق')}
+                  </div>
                 </div>
               </div>
               <div className="p-3 rounded-xl border border-[var(--sk)] bg-[var(--surface-alt)] flex items-center gap-2">
@@ -550,9 +651,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                   3
                 </span>
                 <div className="min-w-0">
-                  <div className="text-xs font-extrabold truncate">Password</div>
+                  <div className="text-xs font-extrabold truncate">{t('Password', 'پاس ورڈ')}</div>
                   <div className="text-[11px] text-[var(--mut)] truncate">
-                    {password.length >= 6 ? 'Ready' : '6+ chars'}
+                    {password.length >= 6 ? t('Ready', 'تیار') : t('6+ chars', 'کم از کم 6 حروف')}
                   </div>
                 </div>
               </div>
@@ -561,33 +662,39 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
             {/* Step 1: Role & Identity */}
             <div className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-3.5">
               <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--co)]">
-                1. Role &amp; Account Details
+                {t('1. Role & Account Details', '1۔ کردار اور اکاؤنٹ کی تفصیلات')}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-bold mb-1">Role</label>
+                  <label className="block text-xs font-bold mb-1">{t('Role', 'کردار')}</label>
                   <select
                     value={role}
                     onChange={(e) => setRole(e.target.value as UserRole)}
                     className="bb-input text-sm font-bold"
                   >
-                    <option value="student">Student</option>
-                    <option value="teacher">Teacher (Requires Admin Approval)</option>
-                    <option value="parent">Parent (Requires Admin Approval)</option>
-                    <option value="admin">Admin (Requires Admin Approval)</option>
+                    <option value="student">{t('Student', 'طالب علم')}</option>
+                    <option value="teacher">
+                      {t('Teacher (Requires Admin Approval)', 'استاد / ٹیچر (ایڈمن منظوری درکار)')}
+                    </option>
+                    <option value="parent">
+                      {t('Parent (Requires Admin Approval)', 'والدین (ایڈمن منظوری درکار)')}
+                    </option>
+                    <option value="admin">
+                      {t('Admin (Requires Admin Approval)', 'ایڈمن (ایڈمن منظوری درکار)')}
+                    </option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold mb-1">Full Name</label>
+                  <label className="block text-xs font-bold mb-1">{t('Full Name', 'پورا نام')}</label>
                   <input
                     type="text"
                     required
                     maxLength={120}
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g. Ali Raza"
+                    placeholder={t('e.g. Ali Raza', 'مثلاً علی رضا')}
                     className="bb-input text-sm"
                   />
                 </div>
@@ -595,7 +702,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-bold mb-1">Exam Board</label>
+                  <label className="block text-xs font-bold mb-1">
+                    {t('Exam Board', 'تعلیمی بورڈ')}
+                  </label>
                   <select
                     value={board}
                     onChange={(e) => {
@@ -610,14 +719,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                   >
                     {BOARDS.map((b) => (
                       <option key={b.name} value={b.name}>
-                        {b.name}
+                        {trBoard(b.name, isUrdu)}
                       </option>
                     ))}
                   </select>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold mb-1">Class / Grade Level</label>
+                  <label className="block text-xs font-bold mb-1">
+                    {t('Class / Grade Level', 'جماعت / کلاس')}
+                  </label>
                   <select
                     value={grade}
                     onChange={(e) => setGrade(e.target.value)}
@@ -625,7 +736,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                   >
                     {availableGrades.map((g) => (
                       <option key={g} value={g}>
-                        {g}
+                        {trGrade(g, isUrdu)}
                       </option>
                     ))}
                   </select>
@@ -635,20 +746,23 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
 
             {/* Step 2: Verify */}
             <div className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--te)]">
-                  2. Verify Email Address
+                  {t('2. Verify Email Address', '2۔ ای میل پتہ تصدیق کریں')}
                 </div>
                 <span className="text-[11px] font-bold text-[var(--te)] flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  Verification Link Sent on Submit
+                  {t('Verification Link Sent on Submit', 'جمع کرانے پر تصدیقی لنک بھیجا جائے گا')}
                 </span>
               </div>
 
               <div>
-                <label className="block text-xs font-bold mb-1">Email Address (Verification Target)</label>
+                <label className="block text-xs font-bold mb-1">
+                  {t('Email Address (Verification Target)', 'ای میل پتہ (تصدیق کے لیے)')}
+                </label>
                 <input
                   type="email"
+                  dir="ltr"
                   required
                   maxLength={256}
                   value={signupEmail}
@@ -660,9 +774,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
 
               {(role === 'teacher' || role === 'parent' || role === 'admin') && (
                 <p className="text-[11px] text-[var(--mut)] m-0">
-                  After verifying your email, your <strong className="capitalize">{role}</strong>{' '}
-                  request appears in Admin&apos;s <strong>Manage Users</strong> panel for approval
-                  and section assignment.
+                  {t(
+                    `After verifying your email, your ${role} request appears in Admin's Manage Users panel for approval and section assignment.`,
+                    `ای میل تصدیق کے بعد آپ کی ${trRole(role, true)} درخواست منظوری اور سیکشن تفویض کے لیے ایڈمن کے "صارفین کا انتظام" پینل میں نظر آئے گی۔`
+                  )}
                 </p>
               )}
             </div>
@@ -670,12 +785,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
             {/* Step 3: Password */}
             <div className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-3">
               <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--sk)]">
-                3. Set Password
+                {t('3. Set Password', '3۔ پاس ورڈ مقرر کریں')}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-bold mb-1">Password (min 6 characters)</label>
+                  <label className="block text-xs font-bold mb-1">
+                    {t('Password (min 6 characters)', 'پاس ورڈ (کم از کم 6 حروف)')}
+                  </label>
                   <div className="relative">
                     <input
                       type={showSignupPwd ? 'text' : 'password'}
@@ -683,14 +800,18 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                       minLength={6}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Create strong password"
-                      className="bb-input text-sm pr-10"
+                      placeholder={t('Create strong password', 'مضبوط پاس ورڈ بنائیں')}
+                      className="bb-input text-sm pe-10"
                     />
                     <button
                       type="button"
                       onClick={() => setShowSignupPwd((v) => !v)}
-                      aria-label={showSignupPwd ? 'Hide password' : 'Show password'}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 bg-transparent border-0 text-[var(--mut)] cursor-pointer p-1"
+                      aria-label={
+                        showSignupPwd
+                          ? t('Hide password', 'پاس ورڈ چھپائیں')
+                          : t('Show password', 'پاس ورڈ دکھائیں')
+                      }
+                      className="absolute end-2.5 top-1/2 -translate-y-1/2 bg-transparent border-0 text-[var(--mut)] cursor-pointer p-1"
                     >
                       {showSignupPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -698,14 +819,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold mb-1">Confirm Password</label>
+                  <label className="block text-xs font-bold mb-1">
+                    {t('Confirm Password', 'پاس ورڈ کی تصدیق')}
+                  </label>
                   <input
                     type={showSignupPwd ? 'text' : 'password'}
                     required
                     minLength={6}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Re-enter password"
+                    placeholder={t('Re-enter password', 'پاس ورڈ دوبارہ درج کریں')}
                     className="bb-input text-sm"
                   />
                 </div>
@@ -721,8 +844,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                 <UserPlus className="w-4 h-4" />
                 <span>
                   {busyAction
-                    ? 'Creating Account...'
-                    : `Create ${role.charAt(0).toUpperCase() + role.slice(1)} Account & Verify`}
+                    ? t('Creating Account...', 'اکاؤنٹ بنایا جا رہا ہے...')
+                    : t(
+                        `Create ${role.charAt(0).toUpperCase() + role.slice(1)} Account & Verify`,
+                        `${trRole(role, true)} اکاؤنٹ بنائیں اور تصدیق کریں`
+                      )}
                 </span>
               </button>
 
@@ -740,7 +866,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                 className="bb-btn gh"
               >
                 <LogIn className="w-4 h-4 text-[var(--co)]" />
-                <span>Google Sign Up ({role.charAt(0).toUpperCase() + role.slice(1)})</span>
+                <span>
+                  {t(
+                    `Google Sign Up (${role.charAt(0).toUpperCase() + role.slice(1)})`,
+                    `گوگل سائن اپ (${trRole(role, true)})`
+                  )}
+                </span>
               </button>
             </div>
           </form>
@@ -750,9 +881,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
       {/* Role Portal Boxes Under Login / Sign Up Window: Teachers, Parents, Admin */}
       <div className="max-w-[980px] mx-auto space-y-3">
         <div className="text-center">
-          <h2 className="text-lg font-extrabold m-0">Dedicated Role Portals</h2>
+          <h2 className="text-lg font-extrabold m-0">
+            {t('Dedicated Role Portals', 'مخصوص کردار پورٹلز')}
+          </h2>
           <p className="text-xs text-[var(--mut)] m-0 mt-1">
-            Select a role box below to pre-configure Sign Up for Teachers, Parents, or Admin.
+            {t(
+              'Select a role box below to pre-configure Sign Up for Teachers, Parents, or Admin.',
+              'اساتذہ، والدین یا ایڈمن رجسٹریشن کے لیے نیچے اپنا متعلقہ پورٹل منتخب کریں۔'
+            )}
           </p>
         </div>
 
@@ -766,10 +902,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
               <div className="w-10 h-10 rounded-xl bg-[var(--te)]/15 text-[var(--te)] grid place-items-center">
                 <GraduationCap className="w-5 h-5" />
               </div>
-              <h3 className="text-lg font-extrabold m-0">Teachers</h3>
+              <h3 className="text-lg font-extrabold m-0">{t('Teachers', 'اساتذہ')}</h3>
               <p className="text-xs text-[var(--mut)] leading-relaxed m-0">
-                Create MCQs, upload past papers, publish study resources, and grade student
-                quizzes within admin-assigned boards, grades, and studio sections.
+                {t(
+                  'Create MCQs, upload past papers, publish study resources, and grade student quizzes within admin-assigned boards, grades, and studio sections.',
+                  'ایڈمن کے تفویض کردہ بورڈز، جماعتوں اور سیکشنز میں MCQs بنائیں، پرانے پرچے اور نوٹس اپ لوڈ کریں اور طلباء کے کوئز چیک کریں۔'
+                )}
               </p>
             </div>
             <button
@@ -777,7 +915,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
               onClick={() => selectPortalRole('teacher')}
               className="bb-btn te sm w-full"
             >
-              Sign Up as Teacher →
+              {t('Sign Up as Teacher →', 'بطور استاد سائن اپ کریں ←')}
             </button>
           </div>
 
@@ -790,10 +928,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
               <div className="w-10 h-10 rounded-xl bg-[var(--sk)]/15 text-[var(--sk)] grid place-items-center">
                 <Users className="w-5 h-5" />
               </div>
-              <h3 className="text-lg font-extrabold m-0">Parents</h3>
+              <h3 className="text-lg font-extrabold m-0">{t('Parents', 'والدین')}</h3>
               <p className="text-xs text-[var(--mut)] leading-relaxed m-0">
-                Monitor your child&apos;s board preparation, receive verified assessment alerts,
-                review teacher feedback, and track performance milestones.
+                {t(
+                  "Monitor your child's board preparation, receive verified assessment alerts, review teacher feedback, and track performance milestones.",
+                  'اپنے بچے کی بورڈ تیاری کی نگرانی کریں، تصدیق شدہ رزلٹ اطلاعات حاصل کریں اور اساتذہ کے ریمارکس دیکھیں۔'
+                )}
               </p>
             </div>
             <button
@@ -801,7 +941,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
               onClick={() => selectPortalRole('parent')}
               className="bb-btn gh sm w-full"
             >
-              Sign Up as Parent →
+              {t('Sign Up as Parent →', 'بطور والدین سائن اپ کریں ←')}
             </button>
           </div>
 
@@ -814,10 +954,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
               <div className="w-10 h-10 rounded-xl bg-[var(--co)]/15 text-[var(--co)] grid place-items-center">
                 <Shield className="w-5 h-5" />
               </div>
-              <h3 className="text-lg font-extrabold m-0">Admin</h3>
+              <h3 className="text-lg font-extrabold m-0">{t('Admin', 'ایڈمن')}</h3>
               <p className="text-xs text-[var(--mut)] leading-relaxed m-0">
-                Approve pending users, put accounts on hold, delete users, send password resets,
-                and assign exact sections teachers can manage.
+                {t(
+                  'Approve pending users, put accounts on hold, delete users, send password resets, and assign exact sections teachers can manage.',
+                  'زیر التواء صارفین منظور کریں، اکاؤنٹس ہولڈ یا حذف کریں، پاس ورڈ ری سیٹ بھیجیں اور اساتذہ کے سیکشن اختیارات مقرر کریں۔'
+                )}
               </p>
             </div>
             <button
@@ -825,7 +967,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
               onClick={() => selectPortalRole('admin')}
               className="bb-btn sm w-full"
             >
-              Admin Access →
+              {t('Admin Access →', 'ایڈمن رسائی ←')}
             </button>
           </div>
         </div>

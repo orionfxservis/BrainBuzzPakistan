@@ -4,6 +4,7 @@ import { BOARDS } from '../data/syllabusData';
 import { getBoardPath } from '../data/seoCatalog';
 import { useData } from '../context/DataContext';
 import { useLanguage } from '../context/LanguageContext';
+import { trBoard, trBoardSub, trGrade, trSubject } from '../lib/i18n';
 import { toHref } from '../lib/router';
 import type { BoardName, PageRoute } from '../types';
 import type { ActiveQuizConfig } from './QuizPage';
@@ -30,6 +31,21 @@ const BOARD_NOTES: Record<BoardName, string> = {
     'CSS MPT, PMS, FPSC, PPSC, NTS, and FIA/NCCIA Cyber Wing technical & one-paper recruitment prep.',
 };
 
+const BOARD_NOTES_UR: Record<BoardName, string> = {
+  'Sindh Board':
+    'کراچی (BSEK / BIEK)، حیدرآباد، سکھر، لاڑکانہ اور میرپورخاص بورڈز کے جماعت 9 تا 12 اور جنرل امتحانات کا نصاب۔',
+  'Federal Board':
+    'اسلام آباد اور اوورسیز مراکز کے لیے SLO پر مبنی تصوراتی MCQs، مختصر سوالات اور FBISE ماڈل پیپر پیٹرن۔',
+  'Punjab Board':
+    'لاہور، راولپنڈی، ملتان، فیصل آباد اور گوجرانوالہ بورڈز کی درسی کتب کے مطابق انگریزی و اردو میڈیم تیاری۔',
+  'O & A Level':
+    'کیمبرج انٹرنیشنل GCE او لیول (5054, 5070, 5090, 4024, 2210)، AS لیول اور A2 پیپر 1 کی مکمل مشق۔',
+  'Aga Khan University':
+    'جماعت 9 تا 12 کے لیے آغا خان یونیورسٹی ایگزامینیشن بورڈ کے اعلیٰ علمی MCQs اور میڈیکل انٹری ٹیسٹ تیاری۔',
+  'Competitive Exams':
+    'CSS MPT، PMS، FPSC، PPSC، NTS اور FIA/NCCIA سائبر ونگ ٹیکنیکل و ون پیپر بھرتی ٹیسٹ کی تیاری۔',
+};
+
 export const BoardsPage: React.FC<BoardsPageProps> = ({
   onNavigate,
   onOpenPath,
@@ -37,7 +53,7 @@ export const BoardsPage: React.FC<BoardsPageProps> = ({
   onOpenMcqs,
 }) => {
   const { questions, papers, studyResources } = useData();
-  const { t } = useLanguage();
+  const { t, isUrdu } = useLanguage();
   const [selectedGradeByBoard, setSelectedGradeByBoard] = useState<Record<string, string>>({});
 
   const boardMetrics = useMemo(() => {
@@ -62,7 +78,7 @@ export const BoardsPage: React.FC<BoardsPageProps> = ({
   }, [questions, papers, studyResources]);
 
   return (
-    <div className="w-full px-4 sm:px-6 lg:px-10 pt-8 pb-8 space-y-6">
+    <div className="w-full px-4 sm:px-6 lg:px-10 pt-8 pb-8 space-y-6 text-start">
       <div className="bb-panel a flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="max-w-3xl">
           <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--te)]">
@@ -116,22 +132,26 @@ export const BoardsPage: React.FC<BoardsPageProps> = ({
                           }}
                           className="text-[var(--ink)] hover:text-[var(--co)] no-underline"
                         >
-                          {board.name}
+                          {trBoard(board.name, isUrdu)}
                         </a>
                       </h2>
                       <div className="text-xs font-bold text-[var(--co)]">
-                        {board.shortName} · {board.subtitle}
+                        {board.shortName} · {trBoardSub(board.name, board.subtitle, isUrdu)}
                       </div>
                     </div>
                   </div>
-                  <div className="text-right shrink-0 text-xs font-bold text-[var(--mut)] tabular-nums">
-                    <div>{board.mcqCount} MCQs</div>
-                    <div>{board.paperCount} Papers</div>
+                  <div className="text-end shrink-0 text-xs font-bold text-[var(--mut)] tabular-nums">
+                    <div>
+                      {board.mcqCount} {t('MCQs', 'سوالات')}
+                    </div>
+                    <div>
+                      {board.paperCount} {t('Papers', 'پرچے')}
+                    </div>
                   </div>
                 </div>
 
                 <p className="text-xs sm:text-sm text-[var(--mut)] mt-3 mb-3 leading-relaxed">
-                  {BOARD_NOTES[board.name]}
+                  {isUrdu ? BOARD_NOTES_UR[board.name] : BOARD_NOTES[board.name]}
                 </p>
 
                 <div className="p-3.5 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-2">
@@ -140,7 +160,7 @@ export const BoardsPage: React.FC<BoardsPageProps> = ({
                       {t('Choose Grade / Standard:', 'جماعت منتخب کریں:')}
                     </span>
                     <span className="text-xs font-semibold text-[var(--mut)] tabular-nums">
-                      {board.resourceCount} Study Guides
+                      {board.resourceCount} {t('Study Guides', 'اسٹڈی گائیڈز')}
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -157,7 +177,7 @@ export const BoardsPage: React.FC<BoardsPageProps> = ({
                             : 'bg-[var(--surface)] text-[var(--ink)] border-[var(--ln)] hover:border-[var(--co)]'
                         }`}
                       >
-                        {g}
+                        {trGrade(g, isUrdu)}
                       </button>
                     ))}
                   </div>
@@ -166,8 +186,8 @@ export const BoardsPage: React.FC<BoardsPageProps> = ({
                 <div className="mt-3 text-xs text-[var(--mut)] font-semibold">
                   <strong className="text-[var(--ink)]">{t('Active Subjects:', 'مضامین:')}</strong>{' '}
                   {board.subjectsCovered.length > 0
-                    ? board.subjectsCovered.join(' · ')
-                    : 'General Academic Syllabus'}
+                    ? board.subjectsCovered.map((s) => trSubject(s, isUrdu)).join(' · ')
+                    : t('General Academic Syllabus', 'عمومی تعلیمی نصاب')}
                 </div>
               </div>
 
@@ -201,14 +221,16 @@ export const BoardsPage: React.FC<BoardsPageProps> = ({
                       grade: activeGrade || undefined,
                       count: 15,
                       mode: 'practice',
-                      title: `${board.name}${activeGrade ? ` (${activeGrade})` : ''} Practice`,
+                      title: `${trBoard(board.name, isUrdu)}${
+                        activeGrade ? ` (${trGrade(activeGrade, isUrdu)})` : ''
+                      } ${t('Practice', 'پریکٹس')}`,
                     })
                   }
                   className="bb-btn te sm"
                 >
                   <Play className="w-4 h-4" />
                   <span>{t('Practice Test', 'پریکٹس ٹیسٹ')}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className={`w-3.5 h-3.5 ${isUrdu ? 'rotate-180' : ''}`} />
                 </button>
               </div>
             </div>

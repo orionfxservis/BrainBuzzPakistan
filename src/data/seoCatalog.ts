@@ -131,6 +131,7 @@ export const PRIORITY_CLUSTER_LINKS: Array<{
   label: string;
   urduLabel: string;
   sublabel: string;
+  urduSublabel: string;
   accent: string;
 }> = [
   {
@@ -138,6 +139,7 @@ export const PRIORITY_CLUSTER_LINKS: Array<{
     label: 'Class 9 MCQs',
     urduLabel: 'جماعت نہم MCQs',
     sublabel: '9th Class Physics, Biology & Past Papers',
+    urduSublabel: 'جماعت نہم فزکس، بائیولوجی اور پرانے پرچے',
     accent: '#ff6a3d',
   },
   {
@@ -145,6 +147,7 @@ export const PRIORITY_CLUSTER_LINKS: Array<{
     label: 'Class 10 MCQs',
     urduLabel: 'جماعت دہم MCQs',
     sublabel: 'Matric Chemistry, Maths & Online Tests',
+    urduSublabel: 'میٹرک کیمسٹری، ریاضی اور آن لائن ٹیسٹ',
     accent: '#0fb5a8',
   },
   {
@@ -152,6 +155,7 @@ export const PRIORITY_CLUSTER_LINKS: Array<{
     label: 'First Year MCQs',
     urduLabel: 'فرسٹ ایئر MCQs',
     sublabel: 'Class 11 FSc Physics, Biology & Notes',
+    urduSublabel: 'گیارہویں ایف ایس سی فزکس، بائیولوجی اور نوٹس',
     accent: '#3b82f6',
   },
   {
@@ -159,6 +163,7 @@ export const PRIORITY_CLUSTER_LINKS: Array<{
     label: 'Second Year MCQs',
     urduLabel: 'سیکنڈ ایئر MCQs',
     sublabel: 'Class 12 FSc Chemistry, Maths & Papers',
+    urduSublabel: 'بارہویں ایف ایس سی کیمسٹری، ریاضی اور پرچے',
     accent: '#8b5cf6',
   },
   {
@@ -166,6 +171,7 @@ export const PRIORITY_CLUSTER_LINKS: Array<{
     label: 'Sindh Board MCQs',
     urduLabel: 'سندھ بورڈ MCQs',
     sublabel: 'Karachi Board BSEK & BIEK Prep',
+    urduSublabel: 'کراچی بورڈ BSEK اور BIEK تیاری',
     accent: '#f59e0b',
   },
   {
@@ -173,6 +179,7 @@ export const PRIORITY_CLUSTER_LINKS: Array<{
     label: 'Federal Board MCQs',
     urduLabel: 'فیڈرل بورڈ MCQs',
     sublabel: 'FBISE SLO-Based Conceptual Tests',
+    urduSublabel: 'فیڈرل بورڈ SLO پر مبنی ٹیسٹ',
     accent: '#16a34a',
   },
   {
@@ -180,6 +187,7 @@ export const PRIORITY_CLUSTER_LINKS: Array<{
     label: 'Physics MCQs',
     urduLabel: 'طبیعیات MCQs',
     sublabel: 'Chapter-Wise Physics & Formulas',
+    urduSublabel: 'ابواب کے لحاظ سے فزکس اور فارمولے',
     accent: '#0ea5e9',
   },
   {
@@ -187,6 +195,7 @@ export const PRIORITY_CLUSTER_LINKS: Array<{
     label: 'Chemistry MCQs',
     urduLabel: 'کیمیا MCQs',
     sublabel: 'Objective Chemistry Class 9–12',
+    urduSublabel: 'معروضی کیمسٹری جماعت 9 تا 12',
     accent: '#ec4899',
   },
   {
@@ -194,6 +203,7 @@ export const PRIORITY_CLUSTER_LINKS: Array<{
     label: 'CSS MPT & FPSC',
     urduLabel: 'CSS اور FPSC تیاری',
     sublabel: 'Screening, GK & Current Affairs',
+    urduSublabel: 'اسکریننگ، جنرل نالج اور حالاتِ حاضرہ',
     accent: '#7c3aed',
   },
   {
@@ -201,6 +211,7 @@ export const PRIORITY_CLUSTER_LINKS: Array<{
     label: 'MDCAT Practice Tests',
     urduLabel: 'MDCAT پریکٹس ٹیسٹ',
     sublabel: 'Biology, Chemistry, Physics & English',
+    urduSublabel: 'بائیولوجی، کیمسٹری، فزکس اور انگریزی',
     accent: '#e11d48',
   },
 ];

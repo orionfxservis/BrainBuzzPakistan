@@ -4,6 +4,7 @@ import { ALL_GRADES, BOARDS } from '../data/syllabusData';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { useLanguage } from '../context/LanguageContext';
+import { trBoard, trGrade } from '../lib/i18n';
 import type { PageRoute } from '../types';
 
 interface LeaderboardPageProps {
@@ -11,20 +12,64 @@ interface LeaderboardPageProps {
 }
 
 const BADGE_LEGEND = [
-  { name: 'First Steps', desc: 'Completed your first online quiz or daily sprint' },
-  { name: 'Daily Challenger', desc: 'Completed a Daily Challenge sprint' },
-  { name: '3-Day Streak', desc: 'Maintained a 3-day consecutive Daily Challenge streak' },
-  { name: '7-Day Streak', desc: 'Maintained a 7-day consecutive Daily Challenge streak' },
-  { name: 'Top Scorer', desc: 'Achieved 85%+ average score across quizzes' },
-  { name: 'Quiz Explorer', desc: 'Completed 5 or more quizzes' },
-  { name: 'Exam Master', desc: 'Completed 15 or more quizzes' },
-  { name: 'Honor Roll', desc: 'Earned 500+ total points on BrainBuzzPakistan' },
+  {
+    name: 'First Steps',
+    urName: 'پہلا قدم',
+    desc: 'Completed your first online quiz or daily sprint',
+    urDesc: 'پہلا آن لائن کوئز یا ڈیلی چیلنج مکمل کیا',
+  },
+  {
+    name: 'Daily Challenger',
+    urName: 'ڈیلی چیلنجر',
+    desc: 'Completed a Daily Challenge sprint',
+    urDesc: 'روزانہ ڈیلی چیلنج مکمل کیا',
+  },
+  {
+    name: '3-Day Streak',
+    urName: '3 دن کی اسٹرک',
+    desc: 'Maintained a 3-day consecutive Daily Challenge streak',
+    urDesc: 'مسلسل 3 دن ڈیلی چیلنج مکمل کیا',
+  },
+  {
+    name: '7-Day Streak',
+    urName: '7 دن کی اسٹرک',
+    desc: 'Maintained a 7-day consecutive Daily Challenge streak',
+    urDesc: 'مسلسل 7 دن ڈیلی چیلنج مکمل کیا',
+  },
+  {
+    name: 'Top Scorer',
+    urName: 'ٹاپ اسکورر',
+    desc: 'Achieved 85%+ average score across quizzes',
+    urDesc: 'کوئز میں 85% یا زائد اوسط نمبر حاصل کیے',
+  },
+  {
+    name: 'Quiz Explorer',
+    urName: 'کوئز ایکسپلورر',
+    desc: 'Completed 5 or more quizzes',
+    urDesc: '5 یا اس سے زائد کوئز مکمل کیے',
+  },
+  {
+    name: 'Exam Master',
+    urName: 'امتحانی ماہر',
+    desc: 'Completed 15 or more quizzes',
+    urDesc: '15 یا اس سے زائد کوئز مکمل کیے',
+  },
+  {
+    name: 'Honor Roll',
+    urName: 'آنر رول',
+    desc: 'Earned 500+ total points on BrainBuzzPakistan',
+    urDesc: 'BrainBuzzPakistan پر 500+ مجموعی پوائنٹس حاصل کیے',
+  },
 ];
+
+const BADGE_NAME_UR: Record<string, string> = Object.fromEntries(
+  BADGE_LEGEND.map((b) => [b.name, b.urName])
+);
 
 export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ onNavigate }) => {
   const { user } = useAuth();
   const { leaderboard } = useData();
-  const { t } = useLanguage();
+  const { t, isUrdu } = useLanguage();
 
   const [boardFilter, setBoardFilter] = useState('');
   const [gradeFilter, setGradeFilter] = useState('');
@@ -49,7 +94,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ onNavigate }) 
   const myEntry = myRankIndex >= 0 ? filtered[myRankIndex] : null;
 
   return (
-    <div className="w-full px-4 sm:px-6 lg:px-10 pt-8 pb-8 space-y-6">
+    <div className="w-full px-4 sm:px-6 lg:px-10 pt-8 pb-8 space-y-6 text-start">
       {/* Header */}
       <div className="bb-panel a flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="max-w-3xl">
@@ -83,7 +128,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ onNavigate }) 
       <div className="bb-panel a flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 max-w-xl">
           <select
-            aria-label="Filter leaderboard by board"
+            aria-label={t('Filter leaderboard by board', 'بورڈ کے لحاظ سے لیڈربورڈ فلٹر کریں')}
             value={boardFilter}
             onChange={(e) => setBoardFilter(e.target.value)}
             className="bb-input text-sm"
@@ -91,12 +136,12 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ onNavigate }) 
             <option value="">{t('All Boards', 'تمام بورڈز')}</option>
             {BOARDS.map((b) => (
               <option key={b.name} value={b.name}>
-                {b.name}
+                {trBoard(b.name, isUrdu)}
               </option>
             ))}
           </select>
           <select
-            aria-label="Filter leaderboard by grade"
+            aria-label={t('Filter leaderboard by grade', 'جماعت کے لحاظ سے لیڈربورڈ فلٹر کریں')}
             value={gradeFilter}
             onChange={(e) => setGradeFilter(e.target.value)}
             className="bb-input text-sm"
@@ -104,7 +149,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ onNavigate }) 
             <option value="">{t('All Classes / Grades', 'تمام جماعتیں')}</option>
             {ALL_GRADES.map((g) => (
               <option key={g} value={g}>
-                {g}
+                {trGrade(g, isUrdu)}
               </option>
             ))}
           </select>
@@ -112,11 +157,18 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ onNavigate }) 
 
         {myEntry ? (
           <div className="text-xs sm:text-sm font-bold flex flex-wrap items-center gap-3 tabular-nums">
-            <span className="text-[var(--co)]">Your Rank: #{myRankIndex + 1}</span>
+            <span className="text-[var(--co)]">
+              {t('Your Rank:', 'آپ کا رینک:')} #{myRankIndex + 1}
+            </span>
             <span>·</span>
-            <span>{myEntry.totalPoints} pts</span>
+            <span>
+              {myEntry.totalPoints} {t('pts', 'پوائنٹس')}
+            </span>
             <span>·</span>
-            <span>{myEntry.currentStreak}d streak</span>
+            <span>
+              {myEntry.currentStreak}
+              {t('d streak', ' دن اسٹرک')}
+            </span>
           </div>
         ) : (
           <div className="text-xs font-semibold text-[var(--mut)]">
@@ -138,7 +190,11 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ onNavigate }) 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {topThree.map((entry, idx) => {
             const colors = ['#f59e0b', '#64748b', '#d97706'];
-            const labels = ['1st Place', '2nd Place', '3rd Place'];
+            const labels = [
+              t('1st Place', 'پہلی پوزیشن'),
+              t('2nd Place', 'دوسری پوزیشن'),
+              t('3rd Place', 'تیسری پوزیشن'),
+            ];
             return (
               <div
                 key={entry.id}
@@ -151,16 +207,17 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ onNavigate }) 
                     <span>{labels[idx]}</span>
                   </span>
                   <span className="text-xl font-extrabold tabular-nums text-[var(--ink)]">
-                    {entry.totalPoints} pts
+                    {entry.totalPoints} {t('pts', 'پوائنٹس')}
                   </span>
                 </div>
                 <h2 className="text-lg font-extrabold m-0 truncate">{entry.displayName}</h2>
                 <div className="text-xs text-[var(--mut)] font-semibold">
-                  {entry.board} · {entry.grade}
+                  {trBoard(entry.board, isUrdu)} · {trGrade(entry.grade, isUrdu)}
                 </div>
                 <div className="text-xs font-bold text-[var(--ink)] pt-1 tabular-nums">
-                  {entry.quizzesCompleted} Quizzes · {entry.averagePercentage}% Avg ·{' '}
-                  {entry.bestStreak}d Best Streak
+                  {entry.quizzesCompleted} {t('Quizzes', 'کوئز')} · {entry.averagePercentage}%{' '}
+                  {t('Avg', 'اوسط')} · {entry.bestStreak}
+                  {t('d Best Streak', ' دن بہترین اسٹرک')}
                 </div>
               </div>
             );
@@ -192,22 +249,29 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ onNavigate }) 
             </button>
           </div>
         ) : (
-          <table className="w-full text-left border-collapse text-sm">
+          <table className="w-full text-start border-collapse text-sm">
             <thead>
               <tr className="border-b border-[var(--ln)] text-xs uppercase tracking-wider text-[var(--mut)]">
-                <th className="py-3 pr-4">Rank</th>
-                <th className="py-3 pr-4">Student</th>
-                <th className="py-3 pr-4">Board &amp; Class</th>
-                <th className="py-3 pr-4 text-right">Quizzes</th>
-                <th className="py-3 pr-4 text-right">Avg %</th>
-                <th className="py-3 pr-4 text-right">Streak</th>
-                <th className="py-3 pr-4 text-right">Points</th>
-                <th className="py-3">Badges</th>
+                <th className="py-3 pe-4">{t('Rank', 'رینک')}</th>
+                <th className="py-3 pe-4">{t('Student', 'طالب علم')}</th>
+                <th className="py-3 pe-4">{t('Board & Class', 'بورڈ اور جماعت')}</th>
+                <th className="py-3 pe-4 text-end">{t('Quizzes', 'کوئز')}</th>
+                <th className="py-3 pe-4 text-end">{t('Avg %', 'اوسط %')}</th>
+                <th className="py-3 pe-4 text-end">{t('Streak', 'اسٹرک')}</th>
+                <th className="py-3 pe-4 text-end">{t('Points', 'پوائنٹس')}</th>
+                <th className="py-3">{t('Badges', 'بیجز')}</th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((entry, idx) => {
                 const isMe = user?.uid === entry.uid;
+                const badgeLabels =
+                  entry.badges.length > 0
+                    ? entry.badges
+                        .slice(0, 3)
+                        .map((b) => (isUrdu ? BADGE_NAME_UR[b] || b : b))
+                        .join(' · ')
+                    : t('Learner', 'طالب علم');
                 return (
                   <tr
                     key={entry.id}
@@ -215,24 +279,22 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ onNavigate }) 
                       isMe ? 'bg-[var(--surface-soft)] font-bold' : ''
                     }`}
                   >
-                    <td className="py-3 pr-4 font-extrabold tabular-nums">#{idx + 1}</td>
-                    <td className="py-3 pr-4">
-                      {entry.displayName} {isMe ? '(You)' : ''}
+                    <td className="py-3 pe-4 font-extrabold tabular-nums">#{idx + 1}</td>
+                    <td className="py-3 pe-4">
+                      {entry.displayName} {isMe ? t('(You)', '(آپ)') : ''}
                     </td>
-                    <td className="py-3 pr-4 text-xs text-[var(--mut)]">
-                      {entry.board} · {entry.grade}
+                    <td className="py-3 pe-4 text-xs text-[var(--mut)]">
+                      {trBoard(entry.board, isUrdu)} · {trGrade(entry.grade, isUrdu)}
                     </td>
-                    <td className="py-3 pr-4 text-right tabular-nums">{entry.quizzesCompleted}</td>
-                    <td className="py-3 pr-4 text-right tabular-nums">{entry.averagePercentage}%</td>
-                    <td className="py-3 pr-4 text-right tabular-nums">
+                    <td className="py-3 pe-4 text-end tabular-nums">{entry.quizzesCompleted}</td>
+                    <td className="py-3 pe-4 text-end tabular-nums">{entry.averagePercentage}%</td>
+                    <td className="py-3 pe-4 text-end tabular-nums">
                       {entry.currentStreak}d / {entry.bestStreak}d
                     </td>
-                    <td className="py-3 pr-4 text-right font-extrabold text-[var(--co)] tabular-nums">
+                    <td className="py-3 pe-4 text-end font-extrabold text-[var(--co)] tabular-nums">
                       {entry.totalPoints}
                     </td>
-                    <td className="py-3 text-xs text-[var(--mut)]">
-                      {entry.badges.length > 0 ? entry.badges.slice(0, 3).join(' · ') : 'Learner'}
-                    </td>
+                    <td className="py-3 text-xs text-[var(--mut)]">{badgeLabels}</td>
                   </tr>
                 );
               })}
@@ -262,12 +324,14 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({ onNavigate }) 
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-extrabold">{b.name}</span>
+                  <span className="text-sm font-extrabold">{isUrdu ? b.urName : b.name}</span>
                   <span className="text-[11px] font-bold text-[var(--mut)]">
-                    {unlocked ? 'Unlocked' : 'Locked'}
+                    {unlocked ? t('Unlocked', 'حاصل شدہ') : t('Locked', 'مقفل')}
                   </span>
                 </div>
-                <p className="text-xs text-[var(--mut)] mt-1 mb-0">{b.desc}</p>
+                <p className="text-xs text-[var(--mut)] mt-1 mb-0">
+                  {isUrdu ? b.urDesc : b.desc}
+                </p>
               </div>
             );
           })}
