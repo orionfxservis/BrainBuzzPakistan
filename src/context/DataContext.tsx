@@ -3,6 +3,7 @@ import {
   addDoc,
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -16,6 +17,7 @@ import {
 import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { db, storage } from '../lib/firebase';
 import { handleFirestoreError, OperationType } from '../lib/firestoreError';
+import { getAppBasePrefix } from '../lib/router';
 import {
   SEED_BLOG_POSTS,
   SEED_PAPERS,
@@ -116,13 +118,17 @@ interface DataContextValue {
   loadingData: boolean;
   refreshData: () => Promise<void>;
   addQuestion: (input: CreateQuestionInput) => Promise<void>;
+  updateQuestion: (id: string, input: CreateQuestionInput) => Promise<void>;
   deleteQuestion: (id: string) => Promise<void>;
   addClassPaper: (input: CreatePaperInput) => Promise<void>;
+  updateClassPaper: (id: string, input: CreatePaperInput) => Promise<void>;
   deleteClassPaper: (id: string) => Promise<void>;
   addStudyResource: (input: CreateStudyResourceInput) => Promise<void>;
+  updateStudyResource: (id: string, input: CreateStudyResourceInput) => Promise<void>;
   deleteStudyResource: (id: string) => Promise<void>;
   uploadResourceFile: (file: File) => Promise<{ fileUrl: string; fileName: string }>;
   addBlogPost: (input: CreateBlogPostInput) => Promise<void>;
+  updateBlogPost: (id: string, input: CreateBlogPostInput) => Promise<void>;
   deleteBlogPost: (id: string) => Promise<void>;
   toggleBookmark: (question: Question) => Promise<boolean>;
   submitContactMessage: (input: {
@@ -200,13 +206,17 @@ const DataContext = createContext<DataContextValue>({
   loadingData: false,
   refreshData: async () => {},
   addQuestion: async () => {},
+  updateQuestion: async () => {},
   deleteQuestion: async () => {},
   addClassPaper: async () => {},
+  updateClassPaper: async () => {},
   deleteClassPaper: async () => {},
   addStudyResource: async () => {},
+  updateStudyResource: async () => {},
   deleteStudyResource: async () => {},
   uploadResourceFile: async () => ({ fileUrl: '', fileName: '' }),
   addBlogPost: async () => {},
+  updateBlogPost: async () => {},
   deleteBlogPost: async () => {},
   toggleBookmark: async () => false,
   submitContactMessage: async () => {},
@@ -274,9 +284,61 @@ function computeBadges(entry: {
   return badges.slice(0, 12);
 }
 
+interface CompactMcqPayload {
+  grades: string[];
+  subjects: string[];
+  difficulties: string[];
+  rows: Array<[string, number, number, string, number, string, string[], number, string]>;
+}
+
+let cachedSindhQuestions: Question[] | null = null;
+let sindhLoadPromise: Promise<Question[]> | null = null;
+
+async function loadSindhBoardMcqs(): Promise<Question[]> {
+  if (cachedSindhQuestions) return cachedSindhQuestions;
+  if (sindhLoadPromise) return sindhLoadPromise;
+
+  sindhLoadPromise = (async () => {
+    try {
+      const base = getAppBasePrefix();
+      const res = await fetch(`${base}/data/sindh-board-mcqs.json?v=2`);
+      if (!res.ok) return [];
+      const payload = (await res.json()) as CompactMcqPayload;
+      const { grades, subjects, difficulties, rows } = payload;
+      const decoded: Question[] = rows.map(
+        ([idShort, gIdx, sIdx, chapter, dIdx, qText, opts, cIdx, exp]) => ({
+          id: `seed_stbb_${idShort}`,
+          authorId: 'system_seed',
+          authorName: 'Sindh Textbook Board Bank',
+          board: 'Sindh Board',
+          grade: grades[gIdx] || 'Grade 9',
+          subject: subjects[sIdx] || 'Physics',
+          ...(chapter ? { chapter } : {}),
+          difficulty: (difficulties[dIdx] as Difficulty) || 'Easy',
+          language: 'English' as QuestionLanguage,
+          questionText: qText,
+          options: opts.map((text, idx) => ({ text, isCorrect: idx === cIdx })),
+          explanation: exp,
+          marks: 1,
+          isPublished: true,
+        })
+      );
+      cachedSindhQuestions = decoded;
+      return decoded;
+    } catch {
+      return [];
+    }
+  })();
+
+  return sindhLoadPromise;
+}
+
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, profile, authReady, isAccountApproved, isAdmin, isTeacherOrAdmin } = useAuth();
   const [liveQuestions, setLiveQuestions] = useState<Question[]>([]);
+  const [sindhBoardQuestions, setSindhBoardQuestions] = useState<Question[]>(
+    () => cachedSindhQuestions || []
+  );
   const [livePapers, setLivePapers] = useState<ClassPaper[]>([]);
   const [liveStudyResources, setLiveStudyResources] = useState<StudyResource[]>([]);
   const [liveBlogPosts, setLiveBlogPosts] = useState<BlogPost[]>([]);
@@ -438,11 +500,27 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [user, profile, isAccountApproved, isAdmin, isTeacherOrAdmin]);
 
   useEffect(() => {
+    if (cachedSindhQuestions) return;
+    let active = true;
+    loadSindhBoardMcqs().then((loaded) => {
+      if (active && loaded.length > 0) {
+        setSindhBoardQuestions(loaded);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
     if (!authReady) return;
     refreshData();
   }, [authReady, refreshData]);
 
-  const questions = useMemo(() => [...liveQuestions, ...SEED_QUESTIONS], [liveQuestions]);
+  const questions = useMemo(
+    () => [...liveQuestions, ...SEED_QUESTIONS, ...sindhBoardQuestions],
+    [liveQuestions, sindhBoardQuestions]
+  );
   const papers = useMemo(() => [...livePapers, ...SEED_PAPERS], [livePapers]);
   const studyResources = useMemo(
     () => [...liveStudyResources, ...SEED_STUDY_RESOURCES],
@@ -568,6 +646,43 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const updateQuestion = async (id: string, input: CreateQuestionInput) => {
+    if (!user || !profile) throw new Error('Sign in required.');
+    if (id.startsWith('seed_')) {
+      throw new Error('Sample questions are read-only. Clone as a new question to save edits.');
+    }
+    const payload: Record<string, unknown> = {
+      authorName: profile.displayName.slice(0, 120),
+      board: input.board.trim().slice(0, 80),
+      grade: input.grade.trim().slice(0, 40),
+      subject: input.subject.trim().slice(0, 80),
+      chapter: input.chapter?.trim() ? input.chapter.trim().slice(0, 100) : deleteField(),
+      difficulty: input.difficulty,
+      language: input.language || 'English',
+      questionText: input.questionText.trim().slice(0, 1500),
+      urduQuestionText: input.urduQuestionText?.trim()
+        ? input.urduQuestionText.trim().slice(0, 1500)
+        : deleteField(),
+      options: input.options.slice(0, 5).map((o) => ({
+        text: o.text.trim().slice(0, 400),
+        isCorrect: Boolean(o.isCorrect),
+      })),
+      explanation: input.explanation.trim().slice(0, 2000),
+      urduExplanation: input.urduExplanation?.trim()
+        ? input.urduExplanation.trim().slice(0, 2000)
+        : deleteField(),
+      marks: Math.max(1, Math.min(20, Number(input.marks) || 1)),
+      isPublished: Boolean(input.isPublished),
+      updatedAt: serverTimestamp(),
+    };
+    try {
+      await updateDoc(doc(db, 'questions', id), payload);
+      await refreshData();
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `questions/${id}`);
+    }
+  };
+
   const deleteQuestion = async (id: string) => {
     if (id.startsWith('seed_')) return;
     try {
@@ -604,6 +719,36 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await refreshData();
     } catch (err) {
       handleFirestoreError(err, OperationType.CREATE, 'class_papers');
+    }
+  };
+
+  const updateClassPaper = async (id: string, input: CreatePaperInput) => {
+    if (!user) throw new Error('Sign in required.');
+    if (id.startsWith('paper_')) {
+      throw new Error('Sample papers are read-only. Clone as a new paper to save edits.');
+    }
+    const payload = {
+      title: input.title.trim().slice(0, 200),
+      board: input.board.trim().slice(0, 80),
+      grade: input.grade.trim().slice(0, 40),
+      subject: input.subject.trim().slice(0, 80),
+      year: input.year.trim().slice(0, 20),
+      paperType: input.paperType,
+      durationMinutes: Math.max(5, Math.min(360, Number(input.durationMinutes) || 120)),
+      totalMarks: Math.max(5, Math.min(500, Number(input.totalMarks) || 75)),
+      sections: input.sections.slice(0, 20).map((s) => ({
+        heading: s.heading.trim().slice(0, 160),
+        instructions: s.instructions.trim().slice(0, 400),
+        items: s.items.slice(0, 30).map((it) => it.trim().slice(0, 400)).filter(Boolean),
+      })),
+      isPublished: Boolean(input.isPublished),
+      updatedAt: serverTimestamp(),
+    };
+    try {
+      await updateDoc(doc(db, 'class_papers', id), payload);
+      await refreshData();
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `class_papers/${id}`);
     }
   };
 
@@ -663,6 +808,34 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const updateStudyResource = async (id: string, input: CreateStudyResourceInput) => {
+    if (!user || !profile) throw new Error('Sign in required.');
+    if (id.startsWith('res_')) {
+      throw new Error('Sample resources are read-only. Clone as a new resource to save edits.');
+    }
+    const payload: Record<string, unknown> = {
+      title: input.title.trim().slice(0, 200),
+      board: input.board.trim().slice(0, 80),
+      grade: input.grade.trim().slice(0, 40),
+      subject: input.subject.trim().slice(0, 80),
+      chapter: input.chapter?.trim() ? input.chapter.trim().slice(0, 100) : deleteField(),
+      resourceType: input.resourceType,
+      language: input.language,
+      content: input.content.trim().slice(0, 5000),
+      fileUrl: input.fileUrl?.trim() ? input.fileUrl.trim().slice(0, 1000) : deleteField(),
+      fileName: input.fileName?.trim() ? input.fileName.trim().slice(0, 200) : deleteField(),
+      authorName: profile.displayName.slice(0, 120),
+      isPublished: Boolean(input.isPublished),
+      updatedAt: serverTimestamp(),
+    };
+    try {
+      await updateDoc(doc(db, 'study_resources', id), payload);
+      await refreshData();
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `study_resources/${id}`);
+    }
+  };
+
   const deleteStudyResource = async (id: string) => {
     if (id.startsWith('res_')) return;
     try {
@@ -692,6 +865,29 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await refreshData();
     } catch (err) {
       handleFirestoreError(err, OperationType.CREATE, 'blog_posts');
+    }
+  };
+
+  const updateBlogPost = async (id: string, input: CreateBlogPostInput) => {
+    if (!user || !profile) throw new Error('Sign in required.');
+    if (id.startsWith('blog_')) {
+      throw new Error('Sample articles are read-only. Clone as a new article to save edits.');
+    }
+    const payload = {
+      title: input.title.trim().slice(0, 200),
+      category: input.category,
+      language: input.language,
+      summary: input.summary.trim().slice(0, 500),
+      content: input.content.trim().slice(0, 6000),
+      authorName: profile.displayName.slice(0, 120),
+      isPublished: Boolean(input.isPublished),
+      updatedAt: serverTimestamp(),
+    };
+    try {
+      await updateDoc(doc(db, 'blog_posts', id), payload);
+      await refreshData();
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `blog_posts/${id}`);
     }
   };
 
@@ -1276,13 +1472,17 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loadingData,
         refreshData,
         addQuestion,
+        updateQuestion,
         deleteQuestion,
         addClassPaper,
+        updateClassPaper,
         deleteClassPaper,
         addStudyResource,
+        updateStudyResource,
         deleteStudyResource,
         uploadResourceFile,
         addBlogPost,
+        updateBlogPost,
         deleteBlogPost,
         toggleBookmark,
         submitContactMessage,

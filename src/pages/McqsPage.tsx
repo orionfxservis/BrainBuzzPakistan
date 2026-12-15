@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, Bookmark, CheckCircle2, Eye, EyeOff, Flag, Play, RotateCcw, Search, X } from 'lucide-react';
-import { ALL_GRADES, BOARDS, SUBJECTS } from '../data/syllabusData';
+import { ALL_GRADES, BOARDS, SUBJECTS, getGradesForBoard } from '../data/syllabusData';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { isUrduText, useLanguage } from '../context/LanguageContext';
@@ -16,6 +16,27 @@ interface McqsPageProps {
 }
 
 type SortOption = 'newest' | 'oldest' | 'easy-hard' | 'hard-easy' | 'subject' | 'marks';
+
+const MCQS_PAGE_SIZE = 40;
+
+const SINDH_SUBJECTS_BY_GRADE: Record<string, string[]> = {
+  'Grade 9': [
+    'Biology',
+    'Physics',
+    'Chemistry',
+    'Mathematics',
+    'English',
+    'Islamic Studies',
+  ],
+  'Grade 10': [
+    'English',
+    'Chemistry',
+    'Biology',
+    'Physics',
+    'Mathematics',
+    'Pakistan Studies',
+  ],
+};
 
 const DIFFICULTY_RANK: Record<string, number> = {
   Easy: 1,
@@ -60,9 +81,11 @@ export const McqsPage: React.FC<McqsPageProps> = ({
   const [boardScope, setBoardScope] = useState(initialBoard);
   const [gradeScope, setGradeScope] = useState(initialGrade);
   const [subject, setSubject] = useState(initialSubject);
+  const [chapter, setChapter] = useState('');
   const [difficulty, setDifficulty] = useState('');
   const [language, setLanguage] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
+  const [page, setPage] = useState(1);
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
   const [revealAll, setRevealAll] = useState(false);
   const [bookmarkNote, setBookmarkNote] = useState('');
@@ -97,13 +120,96 @@ export const McqsPage: React.FC<McqsPageProps> = ({
     return new Set(bookmarks.map((b) => b.questionId));
   }, [bookmarks]);
 
+  const gradeOptions = useMemo(
+    () => (boardScope ? getGradesForBoard(boardScope) : ALL_GRADES),
+    [boardScope]
+  );
+
   const subjectOptions = useMemo(() => {
-    const names = new Set<string>(SUBJECTS.map((s) => s.name));
-    questions.forEach((q) => {
-      if (q.subject) names.add(q.subject);
+    if (boardScope === 'Sindh Board' && SINDH_SUBJECTS_BY_GRADE[gradeScope]) {
+      return SINDH_SUBJECTS_BY_GRADE[gradeScope];
+    }
+    const scoped = questions.filter((q) => {
+      if (boardScope && q.board !== boardScope) return false;
+      if (gradeScope && q.grade !== gradeScope) return false;
+      return true;
     });
-    return Array.from(names);
-  }, [questions]);
+    const present = new Set<string>();
+    scoped.forEach((q) => {
+      if (q.subject) present.add(q.subject);
+    });
+    if (!boardScope && !gradeScope) {
+      SUBJECTS.forEach((s) => present.add(s.name));
+    }
+    const canonicalOrder = SUBJECTS.map((s) => s.name);
+    const ordered = canonicalOrder.filter((name) => present.has(name));
+    present.forEach((name) => {
+      if (!ordered.includes(name)) ordered.push(name);
+    });
+    return ordered;
+  }, [questions, boardScope, gradeScope]);
+
+  const chapterOptions = useMemo(() => {
+    const ordered: string[] = [];
+    const seen = new Set<string>();
+    questions.forEach((q) => {
+      if (!q.chapter) return;
+      if (boardScope && q.board !== boardScope) return;
+      if (gradeScope && q.grade !== gradeScope) return;
+      if (subject && q.subject !== subject) return;
+      if (!seen.has(q.chapter)) {
+        seen.add(q.chapter);
+        ordered.push(q.chapter);
+      }
+    });
+    const idxMap = new Map(ordered.map((ch, idx) => [ch, idx]));
+    return ordered.sort((a, b) => {
+      const ma = a.match(/^(?:Ch|Unit)\s+(\d+)/i);
+      const mb = b.match(/^(?:Ch|Unit)\s+(\d+)/i);
+      if (ma && mb) return parseInt(ma[1], 10) - parseInt(mb[1], 10);
+      return (idxMap.get(a) ?? 0) - (idxMap.get(b) ?? 0);
+    });
+  }, [questions, boardScope, gradeScope, subject]);
+
+  const handleBoardChange = (nextBoard: string) => {
+    setBoardScope(nextBoard);
+    const validGrades = nextBoard ? getGradesForBoard(nextBoard) : ALL_GRADES;
+    const nextGrade = gradeScope && validGrades.includes(gradeScope) ? gradeScope : '';
+    if (nextGrade !== gradeScope) setGradeScope(nextGrade);
+    const validSubjects =
+      nextBoard === 'Sindh Board' && SINDH_SUBJECTS_BY_GRADE[nextGrade]
+        ? new Set(SINDH_SUBJECTS_BY_GRADE[nextGrade])
+        : new Set(
+            questions
+              .filter((q) => (!nextBoard || q.board === nextBoard) && (!nextGrade || q.grade === nextGrade))
+              .map((q) => q.subject)
+          );
+    if (subject && !validSubjects.has(subject)) {
+      setSubject('');
+    }
+    setChapter('');
+  };
+
+  const handleGradeChange = (nextGrade: string) => {
+    setGradeScope(nextGrade);
+    const validSubjects =
+      boardScope === 'Sindh Board' && SINDH_SUBJECTS_BY_GRADE[nextGrade]
+        ? new Set(SINDH_SUBJECTS_BY_GRADE[nextGrade])
+        : new Set(
+            questions
+              .filter((q) => (!boardScope || q.board === boardScope) && (!nextGrade || q.grade === nextGrade))
+              .map((q) => q.subject)
+          );
+    if (subject && !validSubjects.has(subject)) {
+      setSubject('');
+    }
+    setChapter('');
+  };
+
+  const handleSubjectChange = (nextSubject: string) => {
+    setSubject(nextSubject);
+    setChapter('');
+  };
 
   const filtered = useMemo(() => {
     const qLower = search.trim().toLowerCase();
@@ -111,6 +217,7 @@ export const McqsPage: React.FC<McqsPageProps> = ({
       if (boardScope && item.board !== boardScope) return false;
       if (gradeScope && item.grade !== gradeScope) return false;
       if (subject && item.subject !== subject) return false;
+      if (chapter && (item.chapter || '') !== chapter) return false;
       if (difficulty && item.difficulty !== difficulty) return false;
       if (language) {
         const qLang = getQuestionLanguage(item);
@@ -163,7 +270,19 @@ export const McqsPage: React.FC<McqsPageProps> = ({
     });
 
     return withIndex.map((entry) => entry.item);
-  }, [questions, search, boardScope, gradeScope, subject, difficulty, language, sortBy]);
+  }, [questions, search, boardScope, gradeScope, subject, chapter, difficulty, language, sortBy]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search, boardScope, gradeScope, subject, chapter, difficulty, language, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / MCQS_PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageStartIdx = (safePage - 1) * MCQS_PAGE_SIZE;
+  const paginatedQuestions = useMemo(
+    () => filtered.slice(pageStartIdx, pageStartIdx + MCQS_PAGE_SIZE),
+    [filtered, pageStartIdx]
+  );
 
   const toggleReveal = (id: string) => {
     setRevealedIds((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -279,7 +398,7 @@ export const McqsPage: React.FC<McqsPageProps> = ({
   };
 
   const hasActiveFilters = Boolean(
-    search || boardScope || gradeScope || subject || difficulty || language || sortBy !== 'newest'
+    search || boardScope || gradeScope || subject || chapter || difficulty || language || sortBy !== 'newest'
   );
 
   return (
@@ -334,8 +453,9 @@ export const McqsPage: React.FC<McqsPageProps> = ({
 
         {/* Search and Filters Panel */}
         <div className="bb-panel a mb-7 p-5 sm:p-6 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5">
-            <div className="sm:col-span-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {/* 1. Search bar */}
+            <div>
               <label htmlFor="mcq-search" className="block text-xs font-bold text-[var(--mut)] mb-1.5">
                 {t('Search', 'تلاش کریں')}
               </label>
@@ -355,28 +475,97 @@ export const McqsPage: React.FC<McqsPageProps> = ({
               </div>
             </div>
 
+            {/* 2. Exam Category (All Boards) */}
             <div>
-              <label htmlFor="mcq-subject" className="block text-xs font-bold text-[var(--mut)] mb-1.5">
-                {t('Subject', 'مضمون')}
+              <label htmlFor="mcq-board" className="block text-xs font-bold text-[var(--mut)] mb-1.5">
+                {t('Exam Category', 'امتحانی کیٹیگری')}
               </label>
               <select
-                id="mcq-subject"
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
+                id="mcq-board"
+                aria-label={t('Filter by board section', 'بورڈ کے لحاظ سے فلٹر کریں')}
+                value={boardScope}
+                onChange={(e) => handleBoardChange(e.target.value)}
                 className="bb-input text-sm"
               >
-                <option value="">{t('All Subjects', 'تمام مضامین')}</option>
-                {subjectOptions.map((s) => (
-                  <option key={s} value={s}>
-                    {trSubject(s, isUrdu)}
+                <option value="">{t('All Boards', 'تمام بورڈز')}</option>
+                {BOARDS.map((b) => (
+                  <option key={b.name} value={b.name}>
+                    {trBoard(b.name, isUrdu)}
                   </option>
                 ))}
               </select>
             </div>
 
+            {/* 3. Class / Level *Required */}
+            <div>
+              <label htmlFor="mcq-grade" className="block text-xs font-bold text-[var(--mut)] mb-1.5">
+                <span>{t('Class / Level', 'جماعت / لیول')}</span>
+                <span className="text-[var(--co)] ms-1 font-extrabold">{t('*Required', '*لازمی')}</span>
+              </label>
+              <select
+                id="mcq-grade"
+                aria-label={t('Filter by class or grade', 'جماعت کے لحاظ سے فلٹر کریں')}
+                value={gradeScope}
+                onChange={(e) => handleGradeChange(e.target.value)}
+                className="bb-input text-sm"
+              >
+                <option value="">{t('Select Class / Level', 'جماعت / لیول منتخب کریں')}</option>
+                {gradeOptions.map((g) => (
+                  <option key={g} value={g}>
+                    {trGrade(g, isUrdu)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* 4. Subject *Required */}
+            <div>
+              <label htmlFor="mcq-subject" className="block text-xs font-bold text-[var(--mut)] mb-1.5">
+                <span>{t('Subject', 'مضمون')}</span>
+                <span className="text-[var(--co)] ms-1 font-extrabold">{t('*Required', '*لازمی')}</span>
+              </label>
+              <select
+                id="mcq-subject"
+                value={subject}
+                onChange={(e) => handleSubjectChange(e.target.value)}
+                className="bb-input text-sm"
+              >
+                <option value="">{t('Select Subject', 'مضمون منتخب کریں')}</option>
+                {subjectOptions.map((s) => (
+                  <option key={s} value={s}>
+                    {boardScope === 'Sindh Board' && s === 'Islamic Studies' && !isUrdu
+                      ? 'Islamiat'
+                      : trSubject(s, isUrdu)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* 5. Chapter / Unit *Required */}
+            <div>
+              <label htmlFor="mcq-chapter" className="block text-xs font-bold text-[var(--mut)] mb-1.5">
+                <span>{t('Chapter / Unit', 'باب / یونٹ')}</span>
+                <span className="text-[var(--co)] ms-1 font-extrabold">{t('*Required', '*لازمی')}</span>
+              </label>
+              <select
+                id="mcq-chapter"
+                value={chapter}
+                onChange={(e) => setChapter(e.target.value)}
+                className="bb-input text-sm"
+              >
+                <option value="">{t('Select Chapter / Unit', 'باب / یونٹ منتخب کریں')}</option>
+                {chapterOptions.map((ch) => (
+                  <option key={ch} value={ch}>
+                    {ch}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* 6. Difficulty */}
             <div>
               <label htmlFor="mcq-difficulty" className="block text-xs font-bold text-[var(--mut)] mb-1.5">
-                {t('Difficulty level', 'مشکل کی سطح')}
+                {t('Difficulty', 'مشکل کی سطح')}
               </label>
               <select
                 id="mcq-difficulty"
@@ -391,6 +580,7 @@ export const McqsPage: React.FC<McqsPageProps> = ({
               </select>
             </div>
 
+            {/* 7. Language */}
             <div>
               <label htmlFor="mcq-language" className="block text-xs font-bold text-[var(--mut)] mb-1.5">
                 {t('Language', 'زبان')}
@@ -408,6 +598,7 @@ export const McqsPage: React.FC<McqsPageProps> = ({
               </select>
             </div>
 
+            {/* 8. Sort */}
             <div>
               <label htmlFor="mcq-sort" className="block text-xs font-bold text-[var(--mut)] mb-1.5">
                 {t('Sort', 'ترتیب')}
@@ -428,47 +619,26 @@ export const McqsPage: React.FC<McqsPageProps> = ({
             </div>
           </div>
 
-          {/* Optional Board & Class Quick Narrowing */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-[var(--ln)]">
-            <select
-              aria-label={t('Filter by board section', 'بورڈ کے لحاظ سے فلٹر کریں')}
-              value={boardScope}
-              onChange={(e) => setBoardScope(e.target.value)}
-              className="bb-input text-xs py-2"
-            >
-              <option value="">{t('All Boards & Sections', 'تمام بورڈز اور سیکشنز')}</option>
-              {BOARDS.map((b) => (
-                <option key={b.name} value={b.name}>
-                  {trBoard(b.name, isUrdu)}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label={t('Filter by class or grade', 'جماعت کے لحاظ سے فلٹر کریں')}
-              value={gradeScope}
-              onChange={(e) => setGradeScope(e.target.value)}
-              className="bb-input text-xs py-2"
-            >
-              <option value="">{t('All Classes / Grades', 'تمام جماعتیں')}</option>
-              {ALL_GRADES.map((g) => (
-                <option key={g} value={g}>
-                  {trGrade(g, isUrdu)}
-                </option>
-              ))}
-            </select>
-          </div>
-
           <div className="pt-2 border-t border-[var(--ln)] flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--mut)]">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="tabular-nums font-semibold">
-                {t('Showing', 'دکھائے جا رہے ہیں:')}{' '}
-                <strong className="text-[var(--ink)]">{filtered.length}</strong>{' '}
-                {t(`of ${questions.length} MCQs across all sections`, `کل ${questions.length} سوالات میں سے`)}
-              </span>
+              {filtered.length > 0 ? (
+                <span className="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-extrabold tabular-nums border border-[var(--te)]/45 bg-[var(--te)]/10 text-[#0c7269] dark:text-[#2dd4bf]">
+                  {t(
+                    `Questions ${pageStartIdx + 1}-${Math.min(pageStartIdx + MCQS_PAGE_SIZE, filtered.length)} of ${filtered.length} (Page ${safePage}/${totalPages})`,
+                    `سوالات ${pageStartIdx + 1}-${Math.min(pageStartIdx + MCQS_PAGE_SIZE, filtered.length)} از ${filtered.length} (صفحہ ${safePage}/${totalPages})`
+                  )}
+                </span>
+              ) : (
+                <span className="tabular-nums font-semibold">
+                  {t('Showing', 'دکھائے جا رہے ہیں:')}{' '}
+                  <strong className="text-[var(--ink)]">0</strong>{' '}
+                  {t(`of ${questions.length} MCQs across all sections`, `کل ${questions.length} سوالات میں سے`)}
+                </span>
+              )}
               {boardScope && (
                 <button
                   type="button"
-                  onClick={() => setBoardScope('')}
+                  onClick={() => handleBoardChange('')}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--surface-soft)] text-[var(--co)] font-bold border border-[var(--ln)] cursor-pointer"
                 >
                   <span>
@@ -480,11 +650,23 @@ export const McqsPage: React.FC<McqsPageProps> = ({
               {gradeScope && (
                 <button
                   type="button"
-                  onClick={() => setGradeScope('')}
+                  onClick={() => handleGradeChange('')}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--surface-soft)] text-[var(--te)] font-bold border border-[var(--ln)] cursor-pointer"
                 >
                   <span>
                     {t('Class:', 'جماعت:')} {trGrade(gradeScope, isUrdu)}
+                  </span>
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+              {chapter && (
+                <button
+                  type="button"
+                  onClick={() => setChapter('')}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--surface-soft)] text-[var(--ink)] font-bold border border-[var(--ln)] cursor-pointer"
+                >
+                  <span>
+                    {t('Chapter:', 'باب:')} {chapter}
                   </span>
                   <X className="w-3 h-3" />
                 </button>
@@ -499,6 +681,7 @@ export const McqsPage: React.FC<McqsPageProps> = ({
                   setBoardScope('');
                   setGradeScope('');
                   setSubject('');
+                  setChapter('');
                   setDifficulty('');
                   setLanguage('');
                   setSortBy('newest');
@@ -530,15 +713,17 @@ export const McqsPage: React.FC<McqsPageProps> = ({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
-            {filtered.map((q, idx) => {
-              const revealed = revealAll || Boolean(revealedIds[q.id]);
-              const boardColor = BOARDS.find((b) => b.name === q.board)?.color || '#0fb5a8';
-            const qLang = getQuestionLanguage(q);
-            const safeId = q.id.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128);
-            const isBookmarked = bookmarkedSet.has(safeId);
-            const showUrduPrompt = isUrdu && Boolean(q.urduQuestionText);
-            const displayPrompt = showUrduPrompt ? q.urduQuestionText! : q.questionText;
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+              {paginatedQuestions.map((q, idx) => {
+                const displayNumber = pageStartIdx + idx + 1;
+                const revealed = revealAll || Boolean(revealedIds[q.id]);
+                const boardColor = BOARDS.find((b) => b.name === q.board)?.color || '#0fb5a8';
+                const qLang = getQuestionLanguage(q);
+                const safeId = q.id.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128);
+                const isBookmarked = bookmarkedSet.has(safeId);
+                const showUrduPrompt = isUrdu && Boolean(q.urduQuestionText);
+                const displayPrompt = showUrduPrompt ? q.urduQuestionText! : q.questionText;
 
             return (
               <div
@@ -600,7 +785,7 @@ export const McqsPage: React.FC<McqsPageProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => openReportModal(q, idx + 1)}
+                      onClick={() => openReportModal(q, displayNumber)}
                       aria-label={t('Report Problem', 'مسئلہ رپورٹ کریں')}
                       className="inline-flex items-center gap-1 text-xs font-bold text-rose-500 hover:text-rose-400 bg-transparent border-0 cursor-pointer whitespace-nowrap"
                     >
@@ -614,7 +799,7 @@ export const McqsPage: React.FC<McqsPageProps> = ({
                   dir={showUrduPrompt || isUrduText(displayPrompt) ? 'rtl' : 'ltr'}
                   className="text-base sm:text-lg font-extrabold mb-3"
                 >
-                  {idx + 1}. {displayPrompt}
+                  {displayNumber}. {displayPrompt}
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -652,8 +837,44 @@ export const McqsPage: React.FC<McqsPageProps> = ({
               </div>
             );
           })}
-        </div>
-      )}
+            </div>
+
+            {filtered.length > MCQS_PAGE_SIZE && (
+              <div className="bb-panel a mt-6 p-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+                <span className="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-extrabold tabular-nums border border-[var(--te)]/45 bg-[var(--te)]/10 text-[#0c7269] dark:text-[#2dd4bf]">
+                  {t(
+                    `Questions ${pageStartIdx + 1}-${Math.min(pageStartIdx + MCQS_PAGE_SIZE, filtered.length)} of ${filtered.length} (Page ${safePage}/${totalPages})`,
+                    `سوالات ${pageStartIdx + 1}-${Math.min(pageStartIdx + MCQS_PAGE_SIZE, filtered.length)} از ${filtered.length} (صفحہ ${safePage}/${totalPages})`
+                  )}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={safePage <= 1}
+                    onClick={() => {
+                      setPage((p) => Math.max(1, p - 1));
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="bb-btn gh sm"
+                  >
+                    {t('Previous', 'پچھلا')}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages}
+                    onClick={() => {
+                      setPage((p) => Math.min(totalPages, p + 1));
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="bb-btn gh sm"
+                  >
+                    {t('Next', 'اگلا')}
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
 
       {/* Report a Problem Modal */}
       {reportingItem && (
