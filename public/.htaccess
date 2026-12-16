@@ -6,4 +6,13 @@
   RewriteRule ^ index.html [L]
 </IfModule>
 
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|htm)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "(og-brainbuzz\.jpg|favicon\.ico|favicon\.png|favicon-192\.png|apple-touch-icon\.png)$">
+    Header set Cache-Control "public, max-age=3600, must-revalidate"
+  </FilesMatch>
+</IfModule>
+
 ErrorDocument 404 /404.html
