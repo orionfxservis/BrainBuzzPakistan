@@ -87,20 +87,137 @@ export default defineConfig(() => {
 
           const baseHtml = fs.readFileSync(rootIndexPath, 'utf-8');
           const routes = JSON.parse(fs.readFileSync(manifestPath, 'utf-8')) as SeoManifestItem[];
-          const siteOrigin = (
-            process.env.VITE_SITE_URL || 'https://brainbuzzpakistan.site.je'
-          ).replace(/\/+$/, '');
+          const siteOrigin = 'https://brainbuzzpakistan.site.je';
           const ogImageUrl = `${siteOrigin}/assets/og-brainbuzz.jpg`;
+          const rootLinkPrefix = basePath.startsWith('/') ? basePath : '/';
+          const rootEntry = routes.find((r) => r.path === '/');
+          const rootFaqsHtml =
+            rootEntry?.faqs && rootEntry.faqs.length > 0
+              ? `<section><h2>Frequently Asked Questions</h2>${rootEntry.faqs
+                  .map((f) => `<h3>${escapeHtmlAttr(f.q)}</h3><p>${escapeHtmlAttr(f.a)}</p>`)
+                  .join('')}</section>`
+              : '';
 
-          // Ensure root dist/index.html carries canonical link & crawlable noscript headings
-          const rootNoscript =
-            '<noscript><main style="padding:24px;font-family:sans-serif"><h1>Online MCQ Practice &amp; Examination Preparation in Pakistan</h1><h2>Prepare for Matric &amp; Intermediate Examinations</h2><h2>Explore Pakistani Education Boards</h2><h2>Practise Subject-Wise MCQs</h2><h2>Take Online Mock Examinations</h2><h2>Prepare for CSS, FPSC, NTS &amp; MDCAT</h2><h2>Access Free Study Notes &amp; Past Papers</h2></main></noscript>';
-          const updatedRootHtml = baseHtml
-            .replace(
-              '</head>',
-              `    <link rel="canonical" href="${escapeHtmlAttr(`${siteOrigin}/`)}" />\n  </head>`
-            )
-            .replace('</body>', `    ${rootNoscript}\n  </body>`);
+          const rootNavHtml = `<header><nav aria-label="Primary navigation"><a href="${escapeHtmlAttr(
+            rootLinkPrefix
+          )}">Home</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}classes/`
+          )}">Classes 9–12</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}boards/`
+          )}">Education Boards</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}subjects/`
+          )}">Subjects</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}mcqs/`
+          )}">MCQs Bank</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}mock/`
+          )}">Mock Tests</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}study-resources/`
+          )}">Study Resources</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}about/`
+          )}">About Us</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}contact/`
+          )}">Contact</a></nav></header>`;
+
+          const rootFooterHtml = `<footer><p>BrainBuzz Pakistan — Independent online MCQ practice and examination preparation platform operated by Orion Fx. Contact: <a href="mailto:info@orionfx.net">info@orionfx.net</a>.</p><nav aria-label="Footer navigation"><a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}about/`
+          )}">About Us</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}contact/`
+          )}">Contact</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}privacy-policy/`
+          )}">Privacy Policy</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}terms-of-service/`
+          )}">Terms of Service</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}cookies-policy/`
+          )}">Cookies Policy</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}student-code-of-conduct/`
+          )}">Student Code of Conduct</a></nav></footer>`;
+
+          // Ensure root dist/index.html carries canonical link to brainbuzzpakistan.site.je,
+          // no keywords meta tag, and full semantic noscript content with paragraphs, links, FAQs & footer.
+          const rootNoscript = `<noscript><div style="padding:24px;font-family:sans-serif;line-height:1.6;max-width:960px;margin:0 auto">${rootNavHtml}<main><h1>Online MCQ Practice &amp; Examination Preparation in Pakistan</h1><p>BrainBuzz Pakistan offers free MCQ tests for Matric, Intermediate, CSS, NTS and MDCAT, with instant results in English and Urdu. Students can practise chapter-wise objective questions, review solved board past papers and take timed mock exams.</p><p><a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}quiz/`
+          )}">Start Online Quiz</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}classes/`
+          )}">Browse Classes</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}mcqs/`
+          )}">Explore MCQs Bank</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}study-resources/past-papers/`
+          )}">Solved Past Papers</a></p><section><h2>Prepare for Matric &amp; Intermediate Examinations</h2><p>Jump directly into Class 9, Class 10, First Year (Class 11), Second Year (Class 12), and Cambridge O &amp; A Level study hubs organised by board syllabus. Each class hub includes chapter-wise objective MCQs, bilingual study notes, and solved board past papers to guide consistent revision.</p><p><a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}classes/class-9/`
+          )}">Class 9 MCQs</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}classes/class-10/`
+          )}">Class 10 MCQs</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}classes/first-year/`
+          )}">First Year MCQs</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}classes/second-year/`
+          )}">Second Year MCQs</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}classes/o-level/`
+          )}">Cambridge O-Level</a></p></section><section><h2>Explore Pakistani Education Boards</h2><p>Select your examination board to practise questions aligned with regional textbooks and official paper patterns across Pakistan. Coverage includes Sindh Board (BSEK Karachi &amp; BIEK), Federal Board (FBISE SLO-based), Punjab Board (BISE Lahore &amp; Rawalpindi), Aga Khan Board (AKU-EB), and Cambridge CAIE.</p><p><a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}boards/sindh-board/`
+          )}">Sindh Board MCQs</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}boards/federal-board/`
+          )}">Federal Board (FBISE) MCQs</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}boards/punjab-board/`
+          )}">Punjab Board MCQs</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}boards/aga-khan-board/`
+          )}">AKU-EB MCQs</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}boards/cambridge-caie/`
+          )}">Cambridge CAIE</a></p></section><section><h2>Practise Subject-Wise MCQs</h2><p>Focus your revision on individual science, humanities, commerce, or language subjects without searching through unorganised files. Students can practise Physics, Chemistry, Biology, Mathematics, Computer Science, English, Pakistan Studies, Islamic Studies, General Knowledge, and Urdu chapter by chapter.</p><p><a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}subjects/physics/`
+          )}">Physics MCQs</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}subjects/chemistry/`
+          )}">Chemistry MCQs</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}subjects/biology/`
+          )}">Biology MCQs</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}subjects/mathematics/`
+          )}">Mathematics MCQs</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}subjects/computer-science/`
+          )}">Computer Science MCQs</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}subjects/english/`
+          )}">English MCQs</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}subjects/urdu/`
+          )}">Urdu MCQs</a></p></section><section><h2>Take Online Mock Examinations</h2><p>Test your exam readiness using step-by-step Practice Mode with instant explanations or Timed Mock Test Mode with realistic countdowns. Every test checks your score automatically, highlights weak topics, and generates a downloadable PDF scorecard for revision.</p><p><a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}quiz/`
+          )}">Start Practice Quiz</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}mock/`
+          )}">Open Timed Mock Exams</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}daily-challenge/`
+          )}">Daily 5-MCQ Challenge</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}leaderboard/`
+          )}">Student Leaderboard</a></p></section><section><h2>Prepare for CSS, FPSC, NTS &amp; MDCAT</h2><p>Competitive and university entry-test candidates can practise screening blueprints and high-frequency objective questions in one structured hub. Dedicated sections cover CSS MPT, FPSC, PPSC, SPSC, NTS NAT &amp; GAT, MDCAT Pre-Medical, and FIA/NCCIA test preparation.</p><p><a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}competitive-exams/css/`
+          )}">CSS MPT &amp; PMS</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}competitive-exams/fpsc/`
+          )}">FPSC / PPSC / SPSC</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}competitive-exams/nts/`
+          )}">NTS NAT &amp; GAT</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}competitive-exams/mdcat/`
+          )}">MDCAT Practice Tests</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}competitive-exams/nccia/`
+          )}">NCCIA Preparation</a></p></section><section><h2>Access Free Study Notes &amp; Past Papers</h2><p>Review chapter summaries, formula sheets, Urdu grammar guides, and solved multiple-choice collections prepared for quick revision before exams. Learners can read board past papers online or export clean PDF copies for offline study.</p><p><a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}study-resources/`
+          )}">All Study Resources</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}study-resources/past-papers/`
+          )}">Solved Past Papers PDF</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}study-resources/notes/`
+          )}">Chapter Notes &amp; Formula Sheets</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}study-resources/solved-questions/`
+          )}">Solved Questions</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}blog/`
+          )}">Study Blog</a></p></section>${rootFaqsHtml}</main>${rootFooterHtml}</div></noscript>`;
+
+          const cleanBaseHtml = baseHtml.replace(/<meta\s+name="keywords"[\s\S]*?\/>\s*/gi, '');
+          const updatedRootHtml = (
+            /<link\s+rel="canonical"[^>]*>/i.test(cleanBaseHtml)
+              ? cleanBaseHtml.replace(
+                  /<link\s+rel="canonical"[^>]*>/i,
+                  `<link rel="canonical" href="${escapeHtmlAttr(`${siteOrigin}/`)}" />`
+                )
+              : cleanBaseHtml.replace(
+                  '</head>',
+                  `    <link rel="canonical" href="${escapeHtmlAttr(`${siteOrigin}/`)}" />\n  </head>`
+                )
+          ).replace('</body>', `    ${rootNoscript}\n  </body>`);
           fs.writeFileSync(rootIndexPath, updatedRootHtml, 'utf-8');
 
           for (const item of routes) {
@@ -116,7 +233,7 @@ export default defineConfig(() => {
             const ogDescription = item.ogDescription || item.description;
             const imageAlt = item.imageAlt || item.title;
 
-            let pageHtml = baseHtml;
+            let pageHtml = cleanBaseHtml;
             if (basePath === './') {
               // Adjust Vite's ./ relative references for nested directory depth
               pageHtml = pageHtml
@@ -126,53 +243,55 @@ export default defineConfig(() => {
             pageHtml = pageHtml
               .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtmlAttr(item.title)}</title>`)
               .replace(
-                /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
+                /<meta\s+name="description"[\s\S]*?\/>/,
                 `<meta name="description" content="${escapeHtmlAttr(item.description)}" />`
               )
               .replace(
-                /<meta\s+name="keywords"\s+content="[^"]*"\s*\/>/,
-                `<meta name="keywords" content="${escapeHtmlAttr(item.keywords)}" />`
-              )
-              .replace(
-                /<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/,
+                /<meta\s+property="og:title"[\s\S]*?\/>/,
                 `<meta property="og:title" content="${escapeHtmlAttr(ogTitle)}" />`
               )
               .replace(
-                /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
+                /<meta\s+property="og:description"[\s\S]*?\/>/,
                 `<meta property="og:description" content="${escapeHtmlAttr(ogDescription)}" />`
               )
               .replace(
-                /<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/,
+                /<meta\s+property="og:url"[\s\S]*?\/>/,
                 `<meta property="og:url" content="${escapeHtmlAttr(fullPageUrl)}" />`
               )
               .replace(
-                /<meta\s+property="og:image"\s+content="[^"]*"\s*\/>/,
+                /<meta\s+property="og:image"[\s\S]*?\/>/,
                 `<meta property="og:image" content="${escapeHtmlAttr(ogImageUrl)}" />`
               )
               .replace(
-                /<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/>/,
+                /<meta\s+property="og:image:alt"[\s\S]*?\/>/,
                 `<meta property="og:image:alt" content="${escapeHtmlAttr(imageAlt)}" />`
               )
               .replace(
-                /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/,
+                /<meta\s+name="twitter:title"[\s\S]*?\/>/,
                 `<meta name="twitter:title" content="${escapeHtmlAttr(ogTitle)}" />`
               )
               .replace(
-                /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
+                /<meta\s+name="twitter:description"[\s\S]*?\/>/,
                 `<meta name="twitter:description" content="${escapeHtmlAttr(ogDescription)}" />`
               )
               .replace(
-                /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/,
+                /<meta\s+name="twitter:image"[\s\S]*?\/>/,
                 `<meta name="twitter:image" content="${escapeHtmlAttr(ogImageUrl)}" />`
               )
               .replace(
-                /<meta\s+name="twitter:image:alt"\s+content="[^"]*"\s*\/>/,
+                /<meta\s+name="twitter:image:alt"[\s\S]*?\/>/,
                 `<meta name="twitter:image:alt" content="${escapeHtmlAttr(imageAlt)}" />`
-              )
-              .replace(
-                '</head>',
-                `    <link rel="canonical" href="${escapeHtmlAttr(fullPageUrl)}" />\n  </head>`
               );
+
+            pageHtml = /<link\s+rel="canonical"[^>]*>/i.test(pageHtml)
+              ? pageHtml.replace(
+                  /<link\s+rel="canonical"[^>]*>/i,
+                  `<link rel="canonical" href="${escapeHtmlAttr(fullPageUrl)}" />`
+                )
+              : pageHtml.replace(
+                  '</head>',
+                  `    <link rel="canonical" href="${escapeHtmlAttr(fullPageUrl)}" />\n  </head>`
+                );
 
             const breadcrumbItems: Array<Record<string, unknown>> = [
               {
@@ -220,7 +339,7 @@ export default defineConfig(() => {
                   url: `${siteOrigin}/`,
                   email: 'info@orionfx.net',
                   description:
-                    'BrainBuzz Pakistan offers free online MCQ practice, Matric and Intermediate exam preparation, board past papers, chapter-wise tests and CSS, NTS and competitive exam resources in English and Urdu.',
+                    'Free online MCQ tests for Matric, Intermediate, CSS, NTS and MDCAT. Chapter-wise practice, board past papers and instant results in English and Urdu.',
                 },
                 ...(item.path === '/about/'
                   ? [
@@ -277,14 +396,14 @@ export default defineConfig(() => {
 
             const faqHtml =
               item.faqs && item.faqs.length > 0
-                ? `<section>${item.faqs
-                    .map((f) => `<h2>${escapeHtmlAttr(f.q)}</h2><p>${escapeHtmlAttr(f.a)}</p>`)
+                ? `<section><h2>Frequently Asked Questions</h2>${item.faqs
+                    .map((f) => `<h3>${escapeHtmlAttr(f.q)}</h3><p>${escapeHtmlAttr(f.a)}</p>`)
                     .join('')}</section>`
                 : '';
 
-            const noscriptSummary = `<noscript><main style="padding:24px;font-family:sans-serif"><h1>${escapeHtmlAttr(
+            const noscriptSummary = `<noscript><div style="padding:24px;font-family:sans-serif;line-height:1.6;max-width:960px;margin:0 auto">${rootNavHtml}<main><h1>${escapeHtmlAttr(
               item.h1
-            )}</h1><p>${escapeHtmlAttr(item.intro)}</p>${topicsHtml}${faqHtml}</main></noscript>`;
+            )}</h1><p>${escapeHtmlAttr(item.intro)}</p>${topicsHtml}${faqHtml}</main>${rootFooterHtml}</div></noscript>`;
             pageHtml = pageHtml.replace('</body>', `    ${noscriptSummary}\n  </body>`);
 
             fs.writeFileSync(path.join(targetDir, 'index.html'), pageHtml, 'utf-8');

@@ -7,19 +7,37 @@
     "cluster": "core",
     "inSitemap": true,
     "title": "BrainBuzz Pakistan | Online MCQ Tests & Exam Preparation",
-    "description": "BrainBuzz Pakistan offers free online MCQ practice, Matric and Intermediate exam preparation, board past papers, chapter-wise tests and CSS, NTS and competitive exam resources in English and Urdu.",
+    "description": "Free online MCQ tests for Matric, Intermediate, CSS, NTS and MDCAT. Chapter-wise practice, board past papers and instant results in English and Urdu.",
     "keywords": "BrainBuzz Pakistan, Free online MCQ tests Pakistan, Class 9 MCQs Pakistan, Class 10 MCQs Pakistan, 1st Year MCQs Pakistan, 2nd Year MCQs Pakistan, Sindh Board MCQs, Federal Board MCQs, CSS MPT MCQs, MDCAT practice tests",
     "h1": "Online MCQ Practice & Examination Preparation in Pakistan",
     "eyebrow": "School · College · Competitive Exams",
-    "intro": "BrainBuzz Pakistan offers free online MCQ practice, Matric and Intermediate exam preparation, board past papers, chapter-wise tests and CSS, NTS and competitive exam resources in English and Urdu.",
+    "intro": "BrainBuzz Pakistan offers free MCQ tests for Matric, Intermediate, CSS, NTS and MDCAT, with instant results in English and Urdu. Students can practise chapter-wise objective questions, review solved board past papers and take timed mock exams.",
+    "ogDescription": "Free online MCQ tests for Matric, Intermediate, CSS, NTS and MDCAT. Chapter-wise practice, board past papers and instant results in English and Urdu.",
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/",
     "faqs": [
       {
         "q": "Which Pakistani boards and classes are covered on BrainBuzz Pakistan?",
-        "a": "BrainBuzz Pakistan covers Class 9, Class 10, First Year (Class 11), and Second Year (Class 12) across Sindh Board (BSEK/BIEK), Federal Board (FBISE SLO-based), Punjab Board (BISE Lahore), Aga Khan Board (AKU-EB), Cambridge O & A Level, plus CSS MPT, FPSC, PPSC, NTS, and MDCAT preparation."
+        "a": "BrainBuzz Pakistan covers Class 9, Class 10, First Year (Class 11), and Second Year (Class 12) across Sindh Board (BSEK/BIEK), Federal Board (FBISE SLO-based), Punjab Board (BISE Lahore), Aga Khan Board (AKU-EB), and Cambridge O & A Level tracks."
       },
       {
-        "q": "Are online MCQ tests, past papers, and study notes free?",
-        "a": "Yes. All chapter-wise MCQs, Practice Mode quizzes, Timed Mock Tests, study notes, past papers, and downloadable PDF scorecards are completely free in English and Urdu."
+        "q": "Can I practise CSS, FPSC, NTS and MDCAT MCQs here?",
+        "a": "Yes. Dedicated competitive and entry-test hubs cover CSS MPT, PMS, FPSC, PPSC, SPSC, NTS NAT/GAT, MDCAT, and NCCIA practice tests with verified explanations."
+      },
+      {
+        "q": "Are online MCQ tests available in both English and Urdu?",
+        "a": "Yes. Students can switch the interface between English and Urdu and practise English, Urdu, and bilingual chapter-wise MCQs with instant answer checking."
+      },
+      {
+        "q": "Does BrainBuzz Pakistan offer chapter-wise MCQs and solved past papers?",
+        "a": "Yes. Questions are organised by board, class, subject, and chapter, alongside downloadable board past papers, study notes, and formula sheets."
+      },
+      {
+        "q": "How do Practice Mode and Timed Mock Tests work?",
+        "a": "Practice Mode provides instant feedback and explanations after each question, while Timed Mock Tests simulate exam conditions with a countdown timer and downloadable PDF scorecard."
+      },
+      {
+        "q": "Is BrainBuzz Pakistan free to use, and are paid class packages available?",
+        "a": "BrainBuzz Pakistan offers free access to online MCQ practice, quizzes, and study guides, while extended class packages are available for PKR 299 per selected class for one examination season."
       }
     ]
   },

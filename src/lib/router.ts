@@ -160,13 +160,11 @@ function upsertFavicon(rel: string, type: string | null, href: string): void {
   link.setAttribute('href', href);
 }
 
+const CANONICAL_ORIGIN = 'https://brainbuzzpakistan.site.je';
+
 function buildStructuredData(entry: SeoRouteEntry, canonicalUrl: string): Record<string, unknown> {
-  const origin =
-    typeof window !== 'undefined'
-      ? window.location.origin
-      : 'https://brainbuzzpakistan.site.je';
-  const orgId = `${origin}${toHref('/')}#organization`;
-  const websiteId = `${origin}${toHref('/')}#website`;
+  const orgId = `${CANONICAL_ORIGIN}/#organization`;
+  const websiteId = `${CANONICAL_ORIGIN}/#website`;
   const isAbout = entry.path === '/about/';
 
   const graph: Array<Record<string, unknown>> = [
@@ -174,17 +172,17 @@ function buildStructuredData(entry: SeoRouteEntry, canonicalUrl: string): Record
       '@type': 'EducationalOrganization',
       '@id': orgId,
       name: 'BrainBuzz Pakistan',
-      url: `${origin}${toHref('/')}`,
+      url: `${CANONICAL_ORIGIN}/`,
       email: 'info@orionfx.net',
       description:
-        'BrainBuzz Pakistan offers free online MCQ practice, Matric and Intermediate exam preparation, board past papers, chapter-wise tests and CSS, NTS and competitive exam resources in English and Urdu.',
+        'Free online MCQ tests for Matric, Intermediate, CSS, NTS and MDCAT. Chapter-wise practice, board past papers and instant results in English and Urdu.',
     },
     ...(isAbout
       ? [
           {
             '@type': 'WebSite',
             '@id': websiteId,
-            url: `${origin}${toHref('/')}`,
+            url: `${CANONICAL_ORIGIN}/`,
             name: 'BrainBuzz Pakistan',
             publisher: { '@id': orgId },
             inLanguage: ['en', 'ur'],
@@ -212,7 +210,7 @@ function buildStructuredData(entry: SeoRouteEntry, canonicalUrl: string): Record
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: `${origin}${toHref('/')}`,
+        item: `${CANONICAL_ORIGIN}/`,
       },
     ];
     let acc = '';
@@ -237,7 +235,7 @@ function buildStructuredData(entry: SeoRouteEntry, canonicalUrl: string): Record
         '@type': 'ListItem',
         position: idx + 2,
         name: label,
-        item: matched?.canonicalUrl || `${origin}${toHref(`${acc}/`)}`,
+        item: matched?.canonicalUrl || `${CANONICAL_ORIGIN}${normalizeRoutePath(`${acc}/`)}`,
       });
     });
     graph.push({
@@ -269,15 +267,20 @@ function buildStructuredData(entry: SeoRouteEntry, canonicalUrl: string): Record
 export function syncDocumentSeo(descriptivePath: string): void {
   if (typeof document === 'undefined') return;
   const entry = getSeoEntryByPath(descriptivePath) || SEO_ENTRIES[0];
-  const canonicalUrl = entry.canonicalUrl || `${window.location.origin}${toHref(entry.path)}`;
-  const ogImageUrl = `${window.location.origin}${assetUrl('assets/og-brainbuzz.jpg')}`;
+  const canonicalUrl =
+    entry.canonicalUrl ||
+    `${CANONICAL_ORIGIN}${entry.path === '/' ? '/' : normalizeRoutePath(entry.path)}`;
+  const ogImageUrl = `${CANONICAL_ORIGIN}/assets/og-brainbuzz.jpg`;
   const ogTitle = entry.ogTitle || entry.title;
   const ogDescription = entry.ogDescription || entry.description;
   const imageAlt = entry.imageAlt || entry.title;
 
   document.title = entry.title;
   upsertMeta('name', 'description', entry.description);
-  upsertMeta('name', 'keywords', entry.keywords);
+  const existingKeywords = document.querySelector('meta[name="keywords"]');
+  if (existingKeywords) {
+    existingKeywords.remove();
+  }
   upsertMeta('property', 'og:type', 'website');
   upsertMeta('property', 'og:site_name', 'BrainBuzz Pakistan');
   upsertMeta('property', 'og:title', ogTitle);

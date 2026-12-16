@@ -35,11 +35,10 @@ jobs:
           OWNER="${{ github.repository_owner }}"
           if [ "$REPO_NAME" = "${OWNER}.github.io" ]; then
             export VITE_BASE_PATH="/"
-            export VITE_SITE_URL="https://${OWNER}.github.io"
           else
             export VITE_BASE_PATH="/${REPO_NAME}/"
-            export VITE_SITE_URL="https://${OWNER}.github.io/${REPO_NAME}"
           fi
+          export VITE_SITE_URL="https://brainbuzzpakistan.site.je"
           npm run build
 
       - name: Upload GitHub Pages artifact

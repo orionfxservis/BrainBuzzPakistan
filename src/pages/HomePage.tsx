@@ -8,6 +8,7 @@ import {
   FileText,
   Flame,
   GraduationCap,
+  HelpCircle,
   School,
   Sparkles,
   Stethoscope,
@@ -295,8 +296,8 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             <p className="a text-base sm:text-lg text-[var(--mut)] leading-relaxed max-w-[620px] m-0">
               {t(
-                'BrainBuzz Pakistan offers free online MCQ practice, Matric and Intermediate exam preparation, board past papers, chapter-wise tests and CSS, NTS and competitive exam resources in English and Urdu.',
-                'پاکستانی اسکول، کالج اور مسابقتی امتحانات کے طلباء کے لیے مفت MCQs پریکٹس، میٹرک و انٹرمیڈیٹ تیاری، بورڈ کے پرانے پرچے، ابواب کے لحاظ سے ٹیسٹ اور CSS و NTS مواد انگریزی اور اردو میں۔'
+                'BrainBuzz Pakistan offers free MCQ tests for Matric, Intermediate, CSS, NTS and MDCAT, with instant results in English and Urdu. Students can practise chapter-wise objective questions, review solved board past papers and take timed mock exams.',
+                'BrainBuzz Pakistan میٹرک، انٹرمیڈیٹ، CSS، NTS اور MDCAT کے لیے انگریزی اور اردو میں فوری نتائج کے ساتھ مفت MCQs ٹیسٹ فراہم کرتا ہے۔ طلباء ابواب کے لحاظ سے معروضی سوالات، حل شدہ پرانے پرچے اور ٹائمڈ ماک امتحانات کی مشق کر سکتے ہیں۔'
               )}
             </p>
 
@@ -426,8 +427,8 @@ export const HomePage: React.FC<HomePageProps> = ({
             'میٹرک اور انٹرمیڈیٹ امتحانات کی تیاری کریں'
           )}
           subtitle={t(
-            'Jump directly into Class 9, Class 10, First Year, Second Year, or Cambridge O & A Level hubs with syllabus chapters, MCQs, and past papers.',
-            'جماعت نہم، دہم، فرسٹ ایئر، سیکنڈ ایئر اور کیمبرج او/اے لیول کے ابواب، MCQs اور پرانے پرچوں تک فوری رسائی حاصل کریں۔'
+            'Jump directly into Class 9, Class 10, First Year, Second Year, or Cambridge O & A Level study hubs organised by syllabus. Each class page brings together chapter-wise MCQs, solved past papers, and bilingual study guides for focused revision.',
+            'جماعت نہم، دہم، فرسٹ ایئر، سیکنڈ ایئر اور کیمبرج او/اے لیول کے ابواب، MCQs اور پرانے پرچوں تک فوری رسائی حاصل کریں۔ ہر جماعت کا صفحہ منظم نصابی تیاری فراہم کرتا ہے۔'
           )}
           actionLabel={t('View All Classes →', 'تمام کلاسز دیکھیں')}
           onAction={() => onNavigate('classes')}
@@ -600,8 +601,8 @@ export const HomePage: React.FC<HomePageProps> = ({
           eyebrowColor="var(--co)"
           title={t('Explore Pakistani Education Boards', 'پاکستانی تعلیمی بورڈز دریافت کریں')}
           subtitle={t(
-            'Dedicated MCQ banks, syllabus blueprints, and past papers for Sindh, Federal, Punjab, Aga Khan Board & Cambridge International.',
-            'سندھ، فیڈرل، پنجاب، آغا خان بورڈ اور کیمبرج او/اے لیول کے MCQs اور پرانے پرچے۔'
+            'Select your regional or international board to study with dedicated MCQ banks, exam blueprints, and past papers. Coverage spans Sindh Board, Federal Board (FBISE), Punjab Board, Aga Khan Board (AKU-EB), and Cambridge O & A Level.',
+            'سندھ، فیڈرل، پنجاب، آغا خان بورڈ اور کیمبرج او/اے لیول کے نصابی MCQs اور پرانے پرچے حاصل کریں۔ ہر بورڈ کے لیے الگ امتحانی تیاری موجود ہے۔'
           )}
           actionLabel={t('Browse All Boards →', 'تمام بورڈز دیکھیں')}
           onAction={() => onNavigate('boards')}
@@ -658,8 +659,8 @@ export const HomePage: React.FC<HomePageProps> = ({
           eyebrowColor="var(--sk)"
           title={t('Practise Subject-Wise MCQs', 'مضمون کے لحاظ سے MCQs کی مشق کریں')}
           subtitle={t(
-            'Pick Physics, Chemistry, Biology, Mathematics, Computer Science, English, or Urdu to study chapters and practice topic tests.',
-            'طبیعیات، کیمیا، حیاتیات، ریاضی، کمپیوٹر سائنس، انگریزی یا اردو منتخب کر کے ابواب اور کوئز حل کریں۔'
+            'Pick Physics, Chemistry, Biology, Mathematics, Computer Science, English, or Urdu to revise core concepts unit by unit. Subject hubs group MCQs by chapter so you can target weak topics before board or entry tests.',
+            'طبیعیات، کیمیا، حیاتیات، ریاضی، کمپیوٹر سائنس، انگریزی یا اردو منتخب کر کے ابواب اور کوئز حل کریں۔ ہر مضمون ابواب کے لحاظ سے مرتب کیا گیا ہے۔'
           )}
           actionLabel={t('All 14 Subjects & Chapters →', 'تمام 14 مضامین دیکھیں')}
           onAction={() => onNavigate('subjects')}
@@ -720,8 +721,8 @@ export const HomePage: React.FC<HomePageProps> = ({
           eyebrowColor="var(--te)"
           title={t('Take Online Mock Examinations', 'آن لائن ماک امتحانات اور پریکٹس ٹیسٹ دیں')}
           subtitle={t(
-            'Switch smoothly between step-by-step Practice Mode and strict countdown Mock Test Mode with downloadable PDF scorecards.',
-            'اپنی سہولت کے مطابق فوری وضاحت والا پریکٹس موڈ یا ٹائمڈ ماک ٹیسٹ منتخب کریں۔'
+            'Switch smoothly between step-by-step Practice Mode with instant answer feedback and strict countdown Mock Test Mode. Every completed test scores your attempt automatically and exports a clean PDF scorecard for review.',
+            'اپنی سہولت کے مطابق فوری وضاحت والا پریکٹس موڈ یا ٹائمڈ ماک ٹیسٹ منتخب کریں۔ ہر مکمل ہونے والے ٹیسٹ کا خودکار تجزیہ اور PDF اسکورکارڈ دستیاب ہے۔'
           )}
           actionLabel={t('Open Test Center →', 'ٹیسٹ سینٹر کھولیں')}
           onAction={() => onNavigate('quiz')}
@@ -744,13 +745,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                 )}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('quiz')}
-              className="bb-btn te sm w-full"
+            <a
+              href={toHref('/quiz/')}
+              onClick={(e) => openHref(e, '/quiz/')}
+              className="bb-btn te sm w-full no-underline"
             >
               {t('Launch Practice Mode', 'پریکٹس موڈ شروع کریں')}
-            </button>
+            </a>
           </div>
 
           <div className="bb-card a flex flex-col justify-between gap-4 text-start" style={{ '--c': '#ff6a3d' } as React.CSSProperties}>
@@ -769,9 +770,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                 )}
               </p>
             </div>
-            <button type="button" onClick={() => onNavigate('mock')} className="bb-btn sm w-full">
+            <a
+              href={toHref('/mock/')}
+              onClick={(e) => openHref(e, '/mock/')}
+              className="bb-btn sm w-full no-underline"
+            >
               {t('Open Mock Exams', 'ماک امتحانات دیکھیں')}
-            </button>
+            </a>
           </div>
 
           <div className="bb-card a flex flex-col justify-between gap-4 text-start" style={{ '--c': '#3b82f6' } as React.CSSProperties}>
@@ -790,9 +795,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                 )}
               </p>
             </div>
-            <button type="button" onClick={() => onNavigate('mcqs')} className="bb-btn gh sm w-full">
+            <a
+              href={toHref('/mcqs/')}
+              onClick={(e) => openHref(e, '/mcqs/')}
+              className="bb-btn gh sm w-full no-underline"
+            >
               {t('Browse MCQ Bank', 'MCQs بینک کھولیں')}
-            </button>
+            </a>
           </div>
         </div>
 
@@ -849,8 +858,8 @@ export const HomePage: React.FC<HomePageProps> = ({
             'CSS، FPSC، NTS اور MDCAT کی تیاری کریں'
           )}
           subtitle={t(
-            'Dedicated competitive preparation hubs with screening blueprints, verified MCQs, and timed practice sets.',
-            'CSS MPT، FPSC، PPSC، NTS اور میڈیکل انٹری ٹیسٹ MDCAT کے لیے خصوصی پریکٹس ہب۔'
+            'Dedicated competitive and university entry-test hubs featuring screening blueprints, verified MCQs, and timed practice sets. Prepare systematically for CSS MPT, FPSC, PPSC, SPSC, NTS NAT/GAT, and MDCAT.',
+            'CSS MPT، FPSC، PPSC، SPSC، NTS اور میڈیکل انٹری ٹیسٹ MDCAT کے لیے خصوصی پریکٹس ہب۔ تصدیق شدہ MCQs اور ٹائمڈ مشق کے ساتھ تیاری کریں۔'
           )}
           actionLabel={t('Competitive Hub →', 'مسابقتی ہب دیکھیں')}
           onAction={() => (onOpenPath ? onOpenPath('/competitive-exams/') : onNavigate('css-prep'))}
@@ -913,8 +922,8 @@ export const HomePage: React.FC<HomePageProps> = ({
             'مفت اسٹڈی نوٹس اور پرانے پرچے حاصل کریں'
           )}
           subtitle={t(
-            'Download board past papers in PDF, review bilingual formula sheets and notes, and inspect step-by-step solved MCQs.',
-            'بورڈ کے پرانے پرچے PDF میں ڈاؤن لوڈ کریں، فارمولا شیٹس پڑھیں اور حل شدہ سوالات مع وضاحت دیکھیں۔'
+            'Download board past papers in PDF, study bilingual formula sheets and chapter notes, and review step-by-step solved MCQs. Everything is structured to support quick revision before school, college, and entry examinations.',
+            'بورڈ کے پرانے پرچے PDF میں ڈاؤن لوڈ کریں، فارمولا شیٹس پڑھیں اور حل شدہ سوالات مع وضاحت دیکھیں۔ امتحان سے قبل تیز دہرائی کے لیے تمام مواد یکجا ہے۔'
           )}
           actionLabel={t('All Study Resources →', 'تمام اسٹڈی نوٹس دیکھیں')}
           onAction={() => onNavigate('study-resources')}
@@ -1075,6 +1084,103 @@ export const HomePage: React.FC<HomePageProps> = ({
               </p>
             </button>
           ))}
+        </div>
+      </section>
+
+      {/* Visible Home FAQ Block */}
+      <section className="w-full px-4 sm:px-6 lg:px-10 py-6">
+        <div className="bb-panel a space-y-5 text-start">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[var(--te)]">
+                <HelpCircle className="w-4 h-4" />
+                <span>{t('Student Help & Answers', 'طلباء کے عام سوالات')}</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight m-0">
+                {t('Frequently Asked Questions', 'اکثر پوچھے گئے سوالات')}
+              </h2>
+            </div>
+            <a
+              href={toHref('/about/')}
+              onClick={(e) => openHref(e, '/about/')}
+              className="bb-btn gh sm no-underline"
+            >
+              {t('About BrainBuzz Pakistan →', 'ہمارے بارے میں مزید پڑھیں →')}
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[
+              {
+                q: t(
+                  'Which Pakistani boards and classes are covered on BrainBuzz Pakistan?',
+                  'BrainBuzz Pakistan پر کون سے پاکستانی بورڈز اور جماعتیں شامل ہیں؟'
+                ),
+                a: t(
+                  'BrainBuzz Pakistan covers Class 9, Class 10, First Year (Class 11), and Second Year (Class 12) across Sindh Board (BSEK/BIEK), Federal Board (FBISE SLO-based), Punjab Board (BISE Lahore), Aga Khan Board (AKU-EB), and Cambridge O & A Level tracks.',
+                  'یہاں جماعت نہم، دہم، فرسٹ ایئر اور سیکنڈ ایئر کے لیے سندھ، فیڈرل (FBISE)، پنجاب، آغا خان بورڈ (AKU-EB) اور کیمبرج او/اے لیول کی تیاری شامل ہے۔'
+                ),
+              },
+              {
+                q: t(
+                  'Can I practise CSS, FPSC, NTS and MDCAT MCQs here?',
+                  'کیا میں یہاں CSS، FPSC، NTS اور MDCAT کے MCQs کی مشق کر سکتا ہوں؟'
+                ),
+                a: t(
+                  'Yes. Dedicated competitive and entry-test hubs cover CSS MPT, PMS, FPSC, PPSC, SPSC, NTS NAT/GAT, MDCAT, and NCCIA practice tests with verified explanations.',
+                  'جی ہاں۔ CSS MPT، PMS، FPSC، PPSC، SPSC، NTS NAT/GAT، MDCAT اور NCCIA ٹیسٹوں کے لیے الگ پریکٹس ہب اور وضاحتی جوابات موجود ہیں۔'
+                ),
+              },
+              {
+                q: t(
+                  'Are online MCQ tests available in both English and Urdu?',
+                  'کیا آن لائن MCQs ٹیسٹ انگریزی اور اردو دونوں زبانوں میں دستیاب ہیں؟'
+                ),
+                a: t(
+                  'Yes. Students can switch the interface between English and Urdu and practise English, Urdu, and bilingual chapter-wise MCQs with instant answer checking.',
+                  'جی ہاں۔ طلباء کسی بھی وقت انگریزی اور اردو انٹرفیس میں سوئچ کر کے دونوں زبانوں میں ابواب کے لحاظ سے MCQs حل کر سکتے ہیں۔'
+                ),
+              },
+              {
+                q: t(
+                  'Does BrainBuzz Pakistan offer chapter-wise MCQs and solved past papers?',
+                  'کیا یہاں ابواب کے لحاظ سے MCQs اور حل شدہ پرانے پرچے موجود ہیں؟'
+                ),
+                a: t(
+                  'Yes. Questions are organised by board, class, subject, and chapter, alongside downloadable board past papers, study notes, and formula sheets.',
+                  'جی ہاں۔ تمام سوالات بورڈ، جماعت، مضمون اور باب کے مطابق مرتب ہیں اور پرانے پرچے، اسٹڈی نوٹس اور فارمولا شیٹس بھی دستیاب ہیں۔'
+                ),
+              },
+              {
+                q: t(
+                  'How do Practice Mode and Timed Mock Tests work?',
+                  'پریکٹس موڈ اور ٹائمڈ ماک ٹیسٹ کس طرح کام کرتے ہیں؟'
+                ),
+                a: t(
+                  'Practice Mode provides instant feedback and explanations after each question, while Timed Mock Tests simulate exam conditions with a countdown timer and downloadable PDF scorecard.',
+                  'پریکٹس موڈ میں ہر سوال کے فوراً بعد جواب اور وضاحت ملتی ہے جبکہ ٹائمڈ ماک ٹیسٹ میں وقت کی پابندی اور آخر میں PDF اسکورکارڈ ملتا ہے۔'
+                ),
+              },
+              {
+                q: t(
+                  'Is BrainBuzz Pakistan free to use, and are paid class packages available?',
+                  'کیا BrainBuzz Pakistan مفت ہے یا پیڈ کلاس پیکجز بھی دستیاب ہیں؟'
+                ),
+                a: t(
+                  'BrainBuzz Pakistan offers free access to online MCQ practice, quizzes, and study guides, while extended class packages are available for PKR 299 per selected class for one examination season.',
+                  'پلیٹ فارم پر مفت آن لائن پریکٹس، کوئز اور اسٹڈی نوٹس دستیاب ہیں جبکہ منتخب جماعت کے لیے توسیعی رسائی 299 روپے فی امتحانی سیزن میں دستیاب ہے۔'
+                ),
+              },
+            ].map((faq) => (
+              <div
+                key={faq.q}
+                className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-soft)] space-y-1.5"
+              >
+                <h3 className="text-sm sm:text-base font-extrabold text-[var(--ink)] m-0">{faq.q}</h3>
+                <p className="text-xs sm:text-sm text-[var(--mut)] m-0 leading-relaxed">{faq.a}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
