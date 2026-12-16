@@ -1,0 +1,98 @@
+# BrainBuzz Pakistan
+
+> BrainBuzz Pakistan is an independent online educational and examination-preparation platform operated by Orion Fx. It helps students across Pakistan practise multiple-choice questions (MCQs), revise academic subjects and prepare for Matric, Intermediate and competitive examinations through organised educational resources in English and Urdu.
+
+Website: https://brainbuzzpakistan.site.je/
+
+## About BrainBuzz Pakistan
+
+BrainBuzz Pakistan is designed to make online learning and examination preparation more accessible to students in Pakistan.
+
+The platform focuses on:
+- Online MCQ practice.
+- Matric examination preparation.
+- Intermediate examination preparation.
+- Board-wise educational question collections.
+- Subject-wise and chapter-wise practice.
+- English and Urdu educational content.
+- Quizzes and available mock examinations.
+- Educational articles and study resources.
+- Competitive examination preparation resources, where published.
+
+Developer and Operator: Orion Fx
+
+## Main Website Pages
+
+- [Home](https://brainbuzzpakistan.site.je/): Main website and educational platform.
+- [About Us](https://brainbuzzpakistan.site.je/about/): Platform background, mission, vision and services.
+- [Contact](https://brainbuzzpakistan.site.je/contact/): Contact and support information.
+
+## Educational Coverage
+
+The platform's academic structure is designed around:
+
+- Class 9: Matric Part I.
+- Class 10: Matric Part II.
+- Class 11: Intermediate Part I / First Year.
+- Class 12: Intermediate Part II / Second Year.
+
+Academic groups include Science and General, subject to the relevant board scheme.
+
+Initial academic focus: Sindh examination boards.
+
+Other planned or expandable categories include Federal Board, Punjab Board, O & A Level, Aga Khan University and competitive examinations.
+
+Question and subject availability depends on the content actually published on the website.
+
+## Learning Features
+
+- MCQ question practice.
+- Board and class-based organisation.
+- Group and subject filters.
+- Chapter and topic-based organisation, where available.
+- Difficulty-based practice.
+- English and Urdu learning content, where available.
+- Answer review and explanations, where provided.
+- Quizzes and mock tests, where available.
+- Student learning and revision facilities.
+
+## Competitive Examination Resources
+
+BrainBuzz Pakistan's wider educational scope includes preparation resources for examinations such as CSS, NTS and MDCAT, subject to actual content availability.
+
+## Access and Pricing
+
+The published paid access structure is PKR 299 per selected class per examination season.
+
+Eligible subjects, language availability, access duration, mock-test coverage and expiry conditions are subject to the package details displayed on the website.
+
+A separate purchase is required for each additional class.
+
+## Legal and Privacy Policies
+
+- [Privacy Policy](https://brainbuzzpakistan.site.je/privacy-policy/): Information about personal data and privacy practices.
+- [Terms of Service](https://brainbuzzpakistan.site.je/terms-of-service/): Platform usage, accounts, paid access and user responsibilities.
+- [Cookies Policy](https://brainbuzzpakistan.site.je/cookies-policy/): Cookies and similar technologies.
+- [Student Code of Conduct](https://brainbuzzpakistan.site.je/student-code-of-conduct/): Student behaviour and academic integrity standards.
+
+## Important Information
+
+BrainBuzz Pakistan is an independent educational platform operated by Orion Fx.
+
+It does not claim official affiliation with examination boards, universities or government authorities unless a formal relationship is expressly announced.
+
+Students should consult official examination authorities for examination schedules, registration, eligibility, official syllabuses and results.
+
+Educational practice resources do not guarantee examination success, marks, grades or admission.
+
+## Contact
+
+Website: https://brainbuzzpakistan.site.je/
+Email: info@orionfx.net
+Contact page: https://brainbuzzpakistan.site.je/contact/
+
+## Content and Usage
+
+This file provides a general overview of BrainBuzz Pakistan for automated information discovery.
+
+Use the linked public pages as the primary source for current details. Do not infer unpublished services, examination coverage, features or official affiliations.

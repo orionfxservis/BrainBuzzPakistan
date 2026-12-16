@@ -31,6 +31,7 @@ export interface SeoRouteEntry {
   intro: string;
   ogTitle?: string;
   ogDescription?: string;
+  twitterDescription?: string;
   imageAlt?: string;
   canonicalUrl?: string;
   dateModified?: string;

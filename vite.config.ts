@@ -16,6 +16,7 @@ interface SeoManifestItem {
   intro: string;
   ogTitle?: string;
   ogDescription?: string;
+  twitterDescription?: string;
   imageAlt?: string;
   canonicalUrl?: string;
   dateModified?: string;
@@ -231,6 +232,7 @@ export default defineConfig(() => {
             const fullPageUrl = item.canonicalUrl || `${siteOrigin}${item.path}`;
             const ogTitle = item.ogTitle || item.title;
             const ogDescription = item.ogDescription || item.description;
+            const twitterDescription = item.twitterDescription || ogDescription;
             const imageAlt = item.imageAlt || item.title;
 
             let pageHtml = cleanBaseHtml;
@@ -272,7 +274,7 @@ export default defineConfig(() => {
               )
               .replace(
                 /<meta\s+name="twitter:description"[\s\S]*?\/>/,
-                `<meta name="twitter:description" content="${escapeHtmlAttr(ogDescription)}" />`
+                `<meta name="twitter:description" content="${escapeHtmlAttr(twitterDescription)}" />`
               )
               .replace(
                 /<meta\s+name="twitter:image"[\s\S]*?\/>/,
@@ -465,19 +467,22 @@ export default defineConfig(() => {
           fs.writeFileSync(path.join(distDir, '404.html'), fallback404, 'utf-8');
           fs.writeFileSync(path.join(distDir, '.nojekyll'), '', 'utf-8');
 
-          // Generate sitemap.xml ONLY for verified, populated routes (excluding utility/account-deletion routes)
+          // Generate sitemap.xml dynamically from seoRoutesManifest.json for all verified public routes
           const sitemapEntries = routes
             .filter((r) => r.inSitemap !== false)
             .map(
               (r) =>
-                `  <url>\n    <loc>${escapeXml(`${siteOrigin}${r.path}`)}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>${r.priority.toFixed(2)}</priority>\n  </url>`
+                `  <url>\n    <loc>${escapeXml(r.canonicalUrl || `${siteOrigin}${r.path}`)}</loc>\n    <priority>${r.priority.toFixed(1)}</priority>\n  </url>`
             )
-            .join('\n');
-          const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`;
+            .join('\n\n');
+          const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n\n${sitemapEntries}\n\n</urlset>\n`;
           fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
 
-          const robotsTxt = `User-agent: *\nAllow: /\nSitemap: ${siteOrigin}/sitemap.xml\n`;
-          fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt, 'utf-8');
+          const publicRobotsPath = path.resolve(__dirname, 'public/robots.txt');
+          if (!fs.existsSync(publicRobotsPath)) {
+            const robotsTxt = `# BrainBuzz Pakistan - Robots.txt\n# Website: ${siteOrigin}/\n\nUser-agent: *\nAllow: /\n\nDisallow: /manage/\nDisallow: /dashboard/\nDisallow: /profile/\nDisallow: /login/\nDisallow: /delete-account/\n\nSitemap: ${siteOrigin}/sitemap.xml\n`;
+            fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt, 'utf-8');
+          }
         },
       },
     ],

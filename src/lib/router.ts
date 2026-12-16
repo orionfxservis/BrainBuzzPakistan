@@ -275,6 +275,7 @@ export function syncDocumentSeo(descriptivePath: string): void {
   const ogImageUrl = `${CANONICAL_ORIGIN}/assets/og-brainbuzz.jpg`;
   const ogTitle = entry.ogTitle || entry.title;
   const ogDescription = entry.ogDescription || entry.description;
+  const twitterDescription = entry.twitterDescription || ogDescription;
   const imageAlt = entry.imageAlt || entry.title;
 
   document.title = entry.title;
@@ -289,12 +290,15 @@ export function syncDocumentSeo(descriptivePath: string): void {
   upsertMeta('property', 'og:description', ogDescription);
   upsertMeta('property', 'og:url', canonicalUrl);
   upsertMeta('property', 'og:image', ogImageUrl);
+  upsertMeta('property', 'og:image:secure_url', ogImageUrl);
+  upsertMeta('property', 'og:image:type', 'image/jpeg');
   upsertMeta('property', 'og:image:width', '1200');
   upsertMeta('property', 'og:image:height', '630');
   upsertMeta('property', 'og:image:alt', imageAlt);
+  upsertMeta('property', 'og:locale', 'en_PK');
   upsertMeta('name', 'twitter:card', 'summary_large_image');
   upsertMeta('name', 'twitter:title', ogTitle);
-  upsertMeta('name', 'twitter:description', ogDescription);
+  upsertMeta('name', 'twitter:description', twitterDescription);
   upsertMeta('name', 'twitter:image', ogImageUrl);
   upsertMeta('name', 'twitter:image:alt', imageAlt);
   upsertCanonical(canonicalUrl);

@@ -1,0 +1,44 @@
+# BrainBuzz Pakistan - Robots.txt
+# Website: https://brainbuzzpakistan.site.je/
+
+User-agent: *
+Allow: /
+
+# Keep private account and administrative areas out of crawling
+Disallow: /manage/
+Disallow: /dashboard/
+Disallow: /profile/
+Disallow: /login/
+Disallow: /delete-account/
+
+# Sitemap location
+Sitemap: https://brainbuzzpakistan.site.je/sitemap.xml
+
+# AI search and user-requested browsing
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+# AI training crawlers
+# These are separate from search crawlers.
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
