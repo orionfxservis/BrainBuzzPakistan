@@ -18,6 +18,7 @@ interface SeoManifestItem {
   ogDescription?: string;
   imageAlt?: string;
   canonicalUrl?: string;
+  dateModified?: string;
   topics?: string[];
   faqs?: Array<{q: string; a: string}>;
 }
@@ -120,7 +121,7 @@ export default defineConfig(() => {
               // Adjust Vite's ./ relative references for nested directory depth
               pageHtml = pageHtml
                 .replace(/(["'])\.\/assets\//g, `$1${depthPrefix}assets/`)
-                .replace(/(["'])\.\/(favicon\.(?:svg|png)|apple-touch-icon\.png)/g, `$1${depthPrefix}$2`);
+                .replace(/(["'])\.\/(favicon\.(?:ico|svg|png)|apple-touch-icon\.png)/g, `$1${depthPrefix}$2`);
             }
             pageHtml = pageHtml
               .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtmlAttr(item.title)}</title>`)
@@ -205,15 +206,27 @@ export default defineConfig(() => {
               });
             });
 
+            const orgId = `${siteOrigin}/#organization`;
             const jsonLd: Record<string, unknown> = {
               '@context': 'https://schema.org',
               '@graph': [
+                {
+                  '@type': 'EducationalOrganization',
+                  '@id': orgId,
+                  name: 'BrainBuzz Pakistan',
+                  url: `${siteOrigin}/`,
+                  description:
+                    'BrainBuzz Pakistan offers free online MCQ practice, Matric and Intermediate exam preparation, board past papers, chapter-wise tests and CSS, NTS and competitive exam resources in English and Urdu.',
+                },
                 {
                   '@type': 'WebPage',
                   '@id': fullPageUrl,
                   name: item.title,
                   description: item.description,
                   url: fullPageUrl,
+                  isPartOf: {'@id': orgId},
+                  publisher: {'@id': orgId},
+                  ...(item.dateModified ? {dateModified: item.dateModified} : {}),
                   inLanguage: ['en', 'ur'],
                 },
                 {
@@ -268,6 +281,7 @@ export default defineConfig(() => {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="${escapeHtmlAttr(`${iconPrefix}favicon.ico`)}" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="${escapeHtmlAttr(`${iconPrefix}favicon.svg`)}" />
     <link rel="icon" type="image/png" sizes="64x64" href="${escapeHtmlAttr(`${iconPrefix}favicon.png`)}" />
     <link rel="apple-touch-icon" sizes="180x180" href="${escapeHtmlAttr(`${iconPrefix}apple-touch-icon.png`)}" />

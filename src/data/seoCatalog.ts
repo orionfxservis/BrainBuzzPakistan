@@ -33,6 +33,7 @@ export interface SeoRouteEntry {
   ogDescription?: string;
   imageAlt?: string;
   canonicalUrl?: string;
+  dateModified?: string;
   syllabusInfo?: SeoSyllabusInfo;
   topics?: string[];
   faqs: SeoFaqItem[];

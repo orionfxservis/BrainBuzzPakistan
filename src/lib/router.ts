@@ -183,6 +183,8 @@ function buildStructuredData(entry: SeoRouteEntry, canonicalUrl: string): Record
       name: entry.title,
       description: entry.description,
       isPartOf: { '@id': orgId },
+      publisher: { '@id': orgId },
+      ...(entry.dateModified ? { dateModified: entry.dateModified } : {}),
       inLanguage: ['en', 'ur'],
     },
   ];

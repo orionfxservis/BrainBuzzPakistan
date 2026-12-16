@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ContactSection } from './components/ContactSection';
+import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
@@ -426,6 +427,8 @@ function BrainBuzzShell() {
           }}
         />
       )}
+
+      <CookieConsentBanner onNavigate={(r) => navigateWithCurtain(r)} />
     </div>
   );
 }

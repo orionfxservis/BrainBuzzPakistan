@@ -1260,17 +1260,67 @@
     "priority": 0.4,
     "cluster": "legal",
     "inSitemap": true,
-    "title": "Privacy Policy – BrainBuzz Pakistan",
-    "description": "Read the BrainBuzz Pakistan Privacy Policy. Learn how we protect student information, academic records, accounts, data security and user privacy.",
-    "keywords": "BrainBuzz Pakistan Privacy Policy, Student Data Protection Pakistan, Student Privacy Policy, Online Education Privacy, MCQ Website Privacy Policy, Data Security for Students",
+    "title": "BrainBuzz Pakistan Privacy Policy – Student Data & Privacy",
+    "description": "Read the BrainBuzz Pakistan Privacy Policy to understand how student information, academic records, account details and cookies are collected, used, protected and managed.",
+    "keywords": "BrainBuzz Pakistan Privacy Policy, Student Privacy Pakistan, Online Education Privacy Policy, Student Data Protection, BrainBuzz Data Privacy",
     "h1": "Privacy Policy – BrainBuzz Pakistan",
     "eyebrow": "Legal & Privacy",
-    "intro": "Understand how BrainBuzz Pakistan protects student accounts, academic records and personal information.",
-    "ogTitle": "Privacy & Student Data Protection – BrainBuzz Pakistan",
-    "ogDescription": "Understand how BrainBuzz Pakistan protects student accounts, academic records and personal information.",
+    "intro": "Understand how BrainBuzz Pakistan collects, uses, stores, protects and manages student information, academic records, account details and cookies.",
+    "ogTitle": "Privacy Policy – BrainBuzz Pakistan",
+    "ogDescription": "Read the BrainBuzz Pakistan Privacy Policy to understand how student information, academic records, account details and cookies are collected, used, protected and managed.",
     "imageAlt": "BrainBuzz Pakistan Privacy Policy and Student Data Protection",
     "canonicalUrl": "https://brainbuzzpakistan.site.je/privacy-policy/",
-    "faqs": []
+    "dateModified": "2026-12-16",
+    "faqs": [
+      {
+        "q": "What is the Privacy Policy of BrainBuzz Pakistan?",
+        "a": "The BrainBuzz Pakistan Privacy Policy explains how the platform collects, uses, stores, protects and manages personal information belonging to students, teachers, visitors and other users."
+      },
+      {
+        "q": "Does BrainBuzz Pakistan collect student personal information?",
+        "a": "Depending on the facilities used, BrainBuzz Pakistan may process student names, email addresses, examination boards, classes, subjects, quiz results, bookmarks, learning progress and account preferences."
+      },
+      {
+        "q": "Does BrainBuzz Pakistan sell student data?",
+        "a": "No. BrainBuzz Pakistan does not sell, rent or trade student personal information or private academic records to third parties for their independent marketing purposes."
+      },
+      {
+        "q": "How does BrainBuzz Pakistan protect student information?",
+        "a": "The platform aims to protect information through authentication, access restrictions, role-based permissions, appropriate security controls and responsible handling of account information. No internet-based system can guarantee absolute security."
+      },
+      {
+        "q": "Can students delete their BrainBuzz Pakistan accounts?",
+        "a": "Users may request account deletion through the account deletion facility at https://brainbuzzpakistan.site.je/delete-account/. Eligible account-linked information will be handled according to the deletion process and applicable retention requirements."
+      },
+      {
+        "q": "Can parents or guardians request information about a child's account?",
+        "a": "Parents and legal guardians may contact BrainBuzz Pakistan regarding appropriate privacy concerns involving a minor's account. Reasonable verification may be required before information is shared or account changes are made."
+      },
+      {
+        "q": "Does BrainBuzz Pakistan share information with Google or Firebase?",
+        "a": "Google and Firebase may process information required for authentication, cloud storage and application functionality. Their respective privacy policies explain their independent data processing practices."
+      },
+      {
+        "q": "Is student quiz performance publicly visible?",
+        "a": "Private academic records are not intended to be publicly displayed. Where leaderboard functionality is enabled, limited information such as display names, points, rankings and achievement statistics may be visible."
+      },
+      {
+        "q": "Does BrainBuzz Pakistan use cookies?",
+        "a": "The website may use cookies and browser storage to support authentication, language preferences, theme settings and essential website functions. Additional analytics or advertising technologies should be disclosed if introduced."
+      },
+      {
+        "q": "Is BrainBuzz Pakistan an official examination board website?",
+        "a": "No. BrainBuzz Pakistan is an independent educational platform. Students should consult their official examination boards for authoritative notices, examination schedules, syllabi and results."
+      },
+      {
+        "q": "Does BrainBuzz Pakistan provide educational services in Urdu and English?",
+        "a": "Yes. BrainBuzz Pakistan is designed to provide educational and examination preparation resources in English and Urdu, depending on the content and features available."
+      },
+      {
+        "q": "Who developed BrainBuzz Pakistan?",
+        "a": "BrainBuzz Pakistan is designed and developed by Orion Fx. It provides online educational resources, MCQ practice and examination preparation facilities for students in Pakistan."
+      }
+    ]
   },
   {
     "path": "/terms-of-service/",
@@ -1279,17 +1329,83 @@
     "priority": 0.4,
     "cluster": "legal",
     "inSitemap": true,
-    "title": "Terms of Service – BrainBuzz Pakistan",
-    "description": "Read the BrainBuzz Pakistan Terms of Service covering student accounts, MCQs, quizzes, mock tests, paid subscriptions, educational content, user responsibilities and platform security.",
-    "keywords": "BrainBuzz Pakistan Terms of Service, Online Education Platform Pakistan, Student Terms and Conditions, MCQ Practice Rules, Educational Website Terms, Online Quiz Terms, Student Account Policy, Paid MCQ Subscription Pakistan",
+    "title": "BrainBuzz Pakistan Terms of Service – User Rules",
+    "description": "Read BrainBuzz Pakistan's Terms of Service covering student accounts, online MCQ practice, examination preparation, paid class access, payments, refunds and platform rules.",
+    "keywords": "BrainBuzz Pakistan Terms of Service, Online Education Terms Pakistan, Student Terms and Conditions, MCQ Platform Terms, BrainBuzz Paid Access",
     "h1": "Terms of Service – BrainBuzz Pakistan",
     "eyebrow": "Platform Terms",
-    "intro": "Understand the terms for using BrainBuzz Pakistan's educational resources, student accounts, practice tests and learning services.",
+    "intro": "Read BrainBuzz Pakistan's Terms of Service covering student accounts, online MCQ practice, examination preparation, paid class access, payments, refunds and platform rules.",
     "ogTitle": "Terms of Service – BrainBuzz Pakistan",
-    "ogDescription": "Understand the terms for using BrainBuzz Pakistan's educational resources, student accounts, practice tests and learning services.",
+    "ogDescription": "Read BrainBuzz Pakistan's Terms of Service covering student accounts, online MCQ practice, examination preparation, paid class access, payments, refunds and platform rules.",
     "imageAlt": "BrainBuzz Pakistan Terms of Service and Student Learning Platform",
     "canonicalUrl": "https://brainbuzzpakistan.site.je/terms-of-service/",
-    "faqs": []
+    "dateModified": "2026-12-16",
+    "faqs": [
+      {
+        "q": "What are the Terms of Service of BrainBuzz Pakistan?",
+        "a": "The Terms of Service explain the rules, conditions and responsibilities governing access to BrainBuzz Pakistan, including student accounts, educational content, paid access, user conduct and platform usage."
+      },
+      {
+        "q": "Is BrainBuzz Pakistan free to use?",
+        "a": "BrainBuzz Pakistan may offer free educational resources and limited practice facilities. Additional class-based examination-preparation access may be offered as a paid package."
+      },
+      {
+        "q": "How much does BrainBuzz Pakistan paid class access cost?",
+        "a": "The established package price is PKR 299 per selected class, per examination season, subject to the package conditions displayed at purchase."
+      },
+      {
+        "q": "Does PKR 299 cover all subjects in a class?",
+        "a": "The paid package is intended to cover the eligible subjects included within the purchased class, together with the facilities specified in the package description."
+      },
+      {
+        "q": "Do I need to purchase every class separately?",
+        "a": "Yes. Paid access is class-specific. A purchase for one class does not automatically provide paid access to another class."
+      },
+      {
+        "q": "How long does paid access last?",
+        "a": "Paid class access remains available during the examination season specified at purchase and expires at the published end of that season."
+      },
+      {
+        "q": "Can I practise MCQs more than once?",
+        "a": "Repeated practice is included during the valid paid access period, subject to the available platform facilities and reasonable usage controls."
+      },
+      {
+        "q": "Does BrainBuzz Pakistan guarantee examination success?",
+        "a": "No. BrainBuzz Pakistan provides educational practice and examination-preparation resources but does not guarantee examination results, admissions, employment or academic success."
+      },
+      {
+        "q": "Is BrainBuzz Pakistan officially affiliated with examination boards?",
+        "a": "No. BrainBuzz Pakistan is an independent educational platform. It is not an official examination board website unless a formal affiliation is expressly stated."
+      },
+      {
+        "q": "Can students under 18 use BrainBuzz Pakistan?",
+        "a": "Yes. Students under 18 may use the platform, but a parent or legal guardian should review these Terms and assist with account use and applicable purchases where appropriate."
+      },
+      {
+        "q": "Can I share my BrainBuzz Pakistan account?",
+        "a": "Accounts are intended for the authorized user. Sharing login credentials or allowing unauthorized access may result in account restrictions."
+      },
+      {
+        "q": "What happens if my payment is deducted but paid access is not activated?",
+        "a": "Contact support with the relevant transaction information. We will review the payment and determine the appropriate corrective action."
+      },
+      {
+        "q": "Can I request a refund?",
+        "a": "Refund requests are reviewed according to the payment status, access activation, transaction circumstances and applicable law. A refund is not automatically guaranteed after paid access has been activated and made available."
+      },
+      {
+        "q": "Can BrainBuzz Pakistan suspend my account?",
+        "a": "Yes. Accounts may be restricted or suspended where reasonably necessary to address fraud, unauthorized access, misuse, security risks or violations of these Terms."
+      },
+      {
+        "q": "Who owns BrainBuzz Pakistan?",
+        "a": "BrainBuzz Pakistan is designed and developed by Orion Fx. Original platform branding, software, design and educational materials remain subject to their applicable ownership rights."
+      },
+      {
+        "q": "How can I contact BrainBuzz Pakistan?",
+        "a": "You can contact the platform through https://brainbuzzpakistan.site.je/contact/ or email info@orionfx.net."
+      }
+    ]
   },
   {
     "path": "/student-code-of-conduct/",

@@ -3,6 +3,7 @@ import { Building2, ExternalLink, Globe, Mail, MapPin, ShieldAlert } from 'lucid
 import { useLanguage } from '../context/LanguageContext';
 import { getDescriptivePathForRoute } from '../data/seoCatalog';
 import { assetUrl, toHref } from '../lib/router';
+import { triggerCookieSettings } from './CookieConsentBanner';
 import type { PageRoute } from '../types';
 
 interface FooterProps {
@@ -58,6 +59,13 @@ export const Footer: React.FC<FooterProps> = ({
       >
         {t('Cookies Policy', 'کوکیز پالیسی')}
       </a>
+      <button
+        type="button"
+        onClick={triggerCookieSettings}
+        className="text-[var(--mut)] hover:text-[var(--ink)] font-semibold bg-transparent border-0 p-0 cursor-pointer transition-colors"
+      >
+        {t('Cookie Settings', 'کوکیز ترجیحات')}
+      </button>
       <a
         href={toHref(getDescriptivePathForRoute('delete-account'))}
         onClick={(e) => {
@@ -211,6 +219,52 @@ export const Footer: React.FC<FooterProps> = ({
                 </a>
               </li>
             </ul>
+
+            <div className="pt-2 space-y-2">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--ink)]">
+                {t('Follow Us', 'ہمیں فالو کریں')}
+              </div>
+              <div className="flex items-center gap-2.5">
+                <a
+                  href="https://www.facebook.com/brainbuzzpakistan"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="BrainBuzz Pakistan on Facebook"
+                  title="Facebook"
+                  className="w-9 h-9 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] text-[var(--ink)] hover:text-white hover:bg-[#1877F2] hover:border-[#1877F2] inline-flex items-center justify-center transition-colors no-underline"
+                >
+                  <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
+                    <path d="M13.5 22v-8.2h2.7l.4-3.2h-3.1V8.6c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.2v2.4H7.7v3.2h2.7V22h3.1Z" />
+                  </svg>
+                </a>
+
+                <a
+                  href="https://www.instagram.com/brainbuzzpakistan"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="BrainBuzz Pakistan on Instagram"
+                  title="Instagram"
+                  className="w-9 h-9 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] text-[var(--ink)] hover:text-white hover:bg-[#E4405F] hover:border-[#E4405F] inline-flex items-center justify-center transition-colors no-underline"
+                >
+                  <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
+                    <path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9Zm9.75 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" />
+                  </svg>
+                </a>
+
+                <a
+                  href="https://www.tiktok.com/@brainbuzzpakistan"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="BrainBuzz Pakistan on TikTok"
+                  title="TikTok"
+                  className="w-9 h-9 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] text-[var(--ink)] hover:text-white hover:bg-black hover:border-black inline-flex items-center justify-center transition-colors no-underline"
+                >
+                  <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
+                    <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.59 2.59 0 0 1-2.6-2.58 2.59 2.59 0 0 1 2.6-2.58c.27 0 .53.04.77.12V9.7a5.7 5.7 0 0 0-.77-.05A5.68 5.68 0 0 0 4.18 15.3 5.68 5.68 0 0 0 9.86 21a5.68 5.68 0 0 0 5.68-5.68V9.01a7.3 7.3 0 0 0 4.28 1.38V7.3a4.3 4.3 0 0 1-3.22-1.48Z" />
+                  </svg>
+                </a>
+              </div>
+            </div>
           </div>
 
           <div className="space-y-2.5">
