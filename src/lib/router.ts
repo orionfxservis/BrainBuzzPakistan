@@ -175,6 +175,8 @@ function buildStructuredData(entry: SeoRouteEntry, canonicalUrl: string): Record
       '@id': orgId,
       name: 'BrainBuzz Pakistan',
       url: `${CANONICAL_ORIGIN}/`,
+      logo: `${CANONICAL_ORIGIN}/assets/logo.png`,
+      image: `${CANONICAL_ORIGIN}/assets/og-brainbuzz.jpg`,
       email: 'info@orionfx.net',
       description:
         'Free online MCQ tests for Matric, Intermediate, CSS, NTS and MDCAT. Chapter-wise practice, board past papers and instant results in English and Urdu.',
@@ -302,8 +304,8 @@ export function syncDocumentSeo(descriptivePath: string): void {
   upsertMeta('name', 'twitter:image', ogImageUrl);
   upsertMeta('name', 'twitter:image:alt', imageAlt);
   upsertCanonical(canonicalUrl);
-  upsertFavicon('icon', 'image/svg+xml', assetUrl('favicon.svg'));
-  upsertFavicon('icon', 'image/png', assetUrl('favicon.png'));
+  document.querySelectorAll('link[rel="icon"][type="image/svg+xml"]').forEach((el) => el.remove());
+  upsertFavicon('icon', 'image/png', assetUrl('favicon-192.png'));
   upsertFavicon('apple-touch-icon', null, assetUrl('apple-touch-icon.png'));
 
   let script = document.getElementById('bb-ld-json') as HTMLScriptElement | null;

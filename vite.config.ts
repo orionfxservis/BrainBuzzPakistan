@@ -240,7 +240,7 @@ export default defineConfig(() => {
               // Adjust Vite's ./ relative references for nested directory depth
               pageHtml = pageHtml
                 .replace(/(["'])\.\/assets\//g, `$1${depthPrefix}assets/`)
-                .replace(/(["'])\.\/(favicon\.(?:ico|svg|png)|apple-touch-icon\.png)/g, `$1${depthPrefix}$2`);
+                .replace(/(["'])\.\/(favicon(?:-\d+)?\.(?:ico|svg|png)|apple-touch-icon\.png)/g, `$1${depthPrefix}$2`);
             }
             pageHtml = pageHtml
               .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtmlAttr(item.title)}</title>`)
@@ -339,6 +339,8 @@ export default defineConfig(() => {
                   '@id': orgId,
                   name: 'BrainBuzz Pakistan',
                   url: `${siteOrigin}/`,
+                  logo: `${siteOrigin}/assets/logo.png`,
+                  image: `${siteOrigin}/assets/og-brainbuzz.jpg`,
                   email: 'info@orionfx.net',
                   description:
                     'Free online MCQ tests for Matric, Intermediate, CSS, NTS and MDCAT. Chapter-wise practice, board past papers and instant results in English and Urdu.',
@@ -420,8 +422,8 @@ export default defineConfig(() => {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="${escapeHtmlAttr(`${iconPrefix}favicon.ico`)}" sizes="any" />
-    <link rel="icon" type="image/svg+xml" href="${escapeHtmlAttr(`${iconPrefix}favicon.svg`)}" />
     <link rel="icon" type="image/png" sizes="64x64" href="${escapeHtmlAttr(`${iconPrefix}favicon.png`)}" />
+    <link rel="icon" type="image/png" sizes="192x192" href="${escapeHtmlAttr(`${iconPrefix}favicon-192.png`)}" />
     <link rel="apple-touch-icon" sizes="180x180" href="${escapeHtmlAttr(`${iconPrefix}apple-touch-icon.png`)}" />
     <title>BrainBuzz Pakistan</title>
     <script>
