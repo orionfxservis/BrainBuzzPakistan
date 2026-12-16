@@ -41,13 +41,13 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
           <div className="sm:col-span-2">
             <strong className="text-[var(--ink)]">{t('Website:', 'ویب سائٹ:')}</strong>{' '}
             <a
-              href="https://orionfxservis.github.io/BrainBuzzPakistan/"
+              href="https://brainbuzzpakistan.site.je/"
               target="_blank"
               rel="noopener noreferrer"
               dir="ltr"
               className="text-[var(--co)] font-bold underline break-all"
             >
-              https://orionfxservis.github.io/BrainBuzzPakistan/
+              https://brainbuzzpakistan.site.je/
             </a>
           </div>
           <div>
@@ -111,7 +111,7 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
                 <tbody>
                   {[
                     ['Platform Name', 'BrainBuzz Pakistan'],
-                    ['Website', 'https://orionfxservis.github.io/BrainBuzzPakistan/'],
+                    ['Website', 'https://brainbuzzpakistan.site.je/'],
                     ['Developer', 'Orion Fx'],
                     ['Platform Category', 'Online Education and Examination Preparation'],
                     ['Primary Audience', 'Students, teachers and examination candidates'],
@@ -685,12 +685,12 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
               <div>
                 <strong className="text-[var(--ink)]">Website:</strong>{' '}
                 <a
-                  href="https://orionfxservis.github.io/BrainBuzzPakistan/"
+                  href="https://brainbuzzpakistan.site.je/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[var(--co)] font-bold underline break-all"
                 >
-                  https://orionfxservis.github.io/BrainBuzzPakistan/
+                  https://brainbuzzpakistan.site.je/
                 </a>
               </div>
               <div>
@@ -817,13 +817,13 @@ export const TermsOfServicePage: React.FC<LegalPageProps> = ({ onNavigate }) => 
           <div className="sm:col-span-2 lg:col-span-4">
             <strong className="text-[var(--ink)]">{t('Website:', 'ویب سائٹ:')}</strong>{' '}
             <a
-              href="https://orionfxservis.github.io/BrainBuzzPakistan/"
+              href="https://brainbuzzpakistan.site.je/"
               target="_blank"
               rel="noopener noreferrer"
               dir="ltr"
               className="text-[var(--co)] font-bold underline break-all"
             >
-              https://orionfxservis.github.io/BrainBuzzPakistan/
+              https://brainbuzzpakistan.site.je/
             </a>
           </div>
         </div>
@@ -1374,12 +1374,12 @@ export const TermsOfServicePage: React.FC<LegalPageProps> = ({ onNavigate }) => 
               <div>
                 <strong className="text-[var(--ink)]">Website:</strong>{' '}
                 <a
-                  href="https://orionfxservis.github.io/BrainBuzzPakistan/"
+                  href="https://brainbuzzpakistan.site.je/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[var(--co)] font-bold underline break-all"
                 >
-                  https://orionfxservis.github.io/BrainBuzzPakistan/
+                  https://brainbuzzpakistan.site.je/
                 </a>
               </div>
               <div>
@@ -1465,13 +1465,13 @@ export const CodeOfConductPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
           <div className="sm:col-span-2 lg:col-span-4">
             <strong className="text-[var(--ink)]">{t('Website:', 'ویب سائٹ:')}</strong>{' '}
             <a
-              href="https://orionfxservis.github.io/BrainBuzzPakistan/"
+              href="https://brainbuzzpakistan.site.je/"
               target="_blank"
               rel="noopener noreferrer"
               dir="ltr"
               className="text-[var(--co)] font-bold underline break-all"
             >
-              https://orionfxservis.github.io/BrainBuzzPakistan/
+              https://brainbuzzpakistan.site.je/
             </a>
           </div>
         </div>
@@ -1945,12 +1945,12 @@ export const CodeOfConductPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
               <div>
                 <strong className="text-[var(--ink)]">Website:</strong>{' '}
                 <a
-                  href="https://orionfxservis.github.io/BrainBuzzPakistan/"
+                  href="https://brainbuzzpakistan.site.je/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[var(--co)] font-bold underline break-all"
                 >
-                  https://orionfxservis.github.io/BrainBuzzPakistan/
+                  https://brainbuzzpakistan.site.je/
                 </a>
               </div>
               <div>
@@ -2042,13 +2042,13 @@ export const CookiesPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
           <div className="sm:col-span-2 lg:col-span-4">
             <strong className="text-[var(--ink)]">{t('Website:', 'ویب سائٹ:')}</strong>{' '}
             <a
-              href="https://orionfxservis.github.io/BrainBuzzPakistan/"
+              href="https://brainbuzzpakistan.site.je/"
               target="_blank"
               rel="noopener noreferrer"
               dir="ltr"
               className="text-[var(--co)] font-bold underline break-all"
             >
-              https://orionfxservis.github.io/BrainBuzzPakistan/
+              https://brainbuzzpakistan.site.je/
             </a>
           </div>
         </div>
@@ -2640,12 +2640,12 @@ export const CookiesPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
               <div>
                 <strong className="text-[var(--ink)]">Website:</strong>{' '}
                 <a
-                  href="https://orionfxservis.github.io/BrainBuzzPakistan/"
+                  href="https://brainbuzzpakistan.site.je/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[var(--co)] font-bold underline break-all"
                 >
-                  https://orionfxservis.github.io/BrainBuzzPakistan/
+                  https://brainbuzzpakistan.site.je/
                 </a>
               </div>
               <div>

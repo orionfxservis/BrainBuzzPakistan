@@ -164,7 +164,7 @@ function buildStructuredData(entry: SeoRouteEntry, canonicalUrl: string): Record
   const origin =
     typeof window !== 'undefined'
       ? window.location.origin
-      : 'https://orionfxservis.github.io';
+      : 'https://brainbuzzpakistan.site.je';
   const orgId = `${origin}${toHref('/')}#organization`;
 
   const graph: Array<Record<string, unknown>> = [

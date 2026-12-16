@@ -87,7 +87,7 @@ export default defineConfig(() => {
           const baseHtml = fs.readFileSync(rootIndexPath, 'utf-8');
           const routes = JSON.parse(fs.readFileSync(manifestPath, 'utf-8')) as SeoManifestItem[];
           const siteOrigin = (
-            process.env.VITE_SITE_URL || 'https://orionfxservis.github.io/BrainBuzzPakistan'
+            process.env.VITE_SITE_URL || 'https://brainbuzzpakistan.site.je'
           ).replace(/\/+$/, '');
           const ogImageUrl = `${siteOrigin}/assets/og-brainbuzz.jpg`;
 
