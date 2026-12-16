@@ -136,7 +136,9 @@ function upsertMeta(attr: 'name' | 'property', key: string, content: string): vo
 
 function upsertCanonical(href: string): void {
   if (typeof document === 'undefined') return;
-  let link = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+  const links = Array.from(document.querySelectorAll('link[rel="canonical"]')) as HTMLLinkElement[];
+  let link = links[0] || null;
+  links.slice(1).forEach((extra) => extra.remove());
   if (!link) {
     link = document.createElement('link');
     link.setAttribute('rel', 'canonical');
