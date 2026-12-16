@@ -42,11 +42,22 @@
         "@context": "https://schema.org",
         "@graph": [
           {
+            "@type": "EducationalOrganization",
+            "@id": "https://brainbuzzpakistan.site.je/#organization",
+            "name": "BrainBuzz Pakistan",
+            "url": "https://brainbuzzpakistan.site.je/",
+            "email": "info@orionfx.net",
+            "description": "BrainBuzz Pakistan offers free online MCQ practice, Matric and Intermediate exam preparation, board past papers, chapter-wise tests and CSS, NTS and competitive exam resources in English and Urdu."
+          },
+          {
             "@type": "WebPage",
             "@id": "https://brainbuzzpakistan.site.je/cookies-policy/",
             "name": "Cookies Policy – BrainBuzz Pakistan",
             "description": "Read the BrainBuzz Pakistan Cookies Policy to understand how cookies, Firebase authentication, browser storage, website preferences and tracking technologies support student privacy and website security.",
             "url": "https://brainbuzzpakistan.site.je/cookies-policy/",
+            "isPartOf": { "@id": "https://brainbuzzpakistan.site.je/#organization" },
+            "publisher": { "@id": "https://brainbuzzpakistan.site.je/#organization" },
+            "dateModified": "2026-12-16",
             "inLanguage": ["en", "ur"]
           },
           {
@@ -245,10 +256,17 @@
       }
 
       h1 {
-        margin: 0 0 14px;
+        margin: 0 0 10px;
         font-size: clamp(24px, 4vw, 34px);
         font-weight: 800;
         line-height: 1.2;
+      }
+
+      .banner-intro {
+        margin: 0 0 16px;
+        font-size: 14.5px;
+        line-height: 1.7;
+        color: var(--mut);
       }
 
       .meta-grid {
@@ -267,6 +285,67 @@
         color: var(--ink);
       }
 
+      .toc-box {
+        background: var(--surface);
+        border: 1px solid var(--ln);
+        border-radius: 24px;
+        padding: 22px 24px;
+        box-shadow: var(--shadow-panel);
+        margin-bottom: 24px;
+      }
+
+      .toc-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .toc-header h2 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .toc-quick {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .toc-quick a {
+        font-size: 12px;
+        font-weight: 700;
+        padding: 6px 11px;
+        border-radius: 10px;
+        border: 1px solid var(--ln);
+        background: var(--surface-soft);
+        color: var(--co);
+        text-decoration: none;
+      }
+
+      .toc-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 6px 16px;
+        font-size: 13px;
+      }
+
+      .toc-grid a {
+        color: var(--mut);
+        font-weight: 600;
+        text-decoration: none;
+        padding: 3px 0;
+        display: block;
+      }
+
+      .toc-grid a:hover {
+        color: var(--co);
+      }
+
       .panel {
         background: var(--surface);
         border: 1px solid var(--ln);
@@ -276,6 +355,10 @@
         display: flex;
         flex-direction: column;
         gap: 26px;
+      }
+
+      .section {
+        scroll-margin-top: 84px;
       }
 
       .section h2 {
@@ -320,6 +403,170 @@
         margin-bottom: 4px;
       }
 
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--ln);
+        border-radius: 16px;
+        margin: 12px 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+        text-align: left;
+      }
+
+      thead th {
+        background: var(--surface-soft);
+        color: var(--ink);
+        font-weight: 800;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--ln);
+      }
+
+      tbody td {
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--ln);
+      }
+
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      td:first-child {
+        color: var(--ink);
+        font-weight: 700;
+        width: 34%;
+      }
+
+      td:last-child {
+        color: var(--mut);
+      }
+
+      .prefs-card {
+        margin-top: 14px;
+        padding: 18px 20px;
+        border-radius: 18px;
+        border: 1px solid var(--ln);
+        background: var(--surface-soft);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .prefs-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        padding-top: 10px;
+        border-top: 1px solid var(--ln);
+      }
+
+      .prefs-row:first-child {
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      .prefs-title {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--ink);
+        margin-bottom: 2px;
+      }
+
+      .prefs-desc {
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--mut);
+      }
+
+      .prefs-badge {
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--te);
+        white-space: nowrap;
+      }
+
+      .prefs-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        padding-top: 4px;
+      }
+
+      .btn-primary {
+        padding: 9px 16px;
+        border-radius: 12px;
+        border: 0;
+        background: var(--co);
+        color: #ffffff;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .btn-ghost {
+        padding: 9px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--ln);
+        background: var(--surface);
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .prefs-status {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--te);
+      }
+
+      .contact-card {
+        margin-top: 12px;
+        padding: 16px 18px;
+        border-radius: 18px;
+        border: 1px solid var(--ln);
+        background: var(--surface-soft);
+        font-size: 14px;
+        line-height: 1.8;
+        color: var(--mut);
+      }
+
+      .faq-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-top: 10px;
+      }
+
+      .faq-item {
+        padding: 16px 18px;
+        border-radius: 18px;
+        border: 1px solid var(--ln);
+        background: var(--surface-soft);
+      }
+
+      .faq-item h3 {
+        margin: 0 0 6px;
+        font-size: 15.5px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .faq-item p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.7;
+        color: var(--mut);
+      }
+
       a.ext-link,
       a.inline-link {
         color: var(--co);
@@ -342,6 +589,13 @@
         display: flex;
         flex-direction: column;
         gap: 8px;
+      }
+
+      .commitment-box h2 {
+        margin: 0 0 4px;
+        font-size: 19px;
+        font-weight: 800;
+        color: var(--ink);
       }
 
       .commitment-box strong {
@@ -521,9 +775,15 @@
       <div class="banner">
         <div class="eyebrow">Legal &amp; Policies</div>
         <h1>Cookies Policy – BrainBuzz Pakistan</h1>
+        <p class="banner-intro">
+          This Cookies Policy explains how BrainBuzz Pakistan, operated by Orion Fx for students across Pakistan, uses
+          cookies, browser storage and similar technologies to support website functionality, student account security
+          and preferences.
+        </p>
         <div class="meta-grid">
-          <div><strong>Effective Date:</strong> 12 December 2026</div>
-          <div><strong>Last Updated:</strong> 12 December 2026</div>
+          <div><strong>Effective Date:</strong> 16 December 2026</div>
+          <div><strong>Last Updated:</strong> 16 December 2026</div>
+          <div><strong>Operated by:</strong> Orion Fx</div>
           <div>
             <strong>Website:</strong>
             <a
@@ -534,34 +794,67 @@
               >https://brainbuzzpakistan.site.je/</a
             >
           </div>
-          <div><strong>Platform Operator:</strong> Orion Fx</div>
+          <div>
+            <strong>Contact:</strong>
+            <a href="mailto:info@orionfx.net" class="ext-link">info@orionfx.net</a>
+          </div>
+          <div><strong>Serving Market:</strong> Pakistan (English &amp; Urdu)</div>
         </div>
       </div>
 
+      <nav class="toc-box" aria-label="Cookies Policy Table of Contents">
+        <div class="toc-header">
+          <h2>Table of Contents &amp; Quick Navigation</h2>
+          <div class="toc-quick">
+            <a href="#section-4">Types of Cookies</a>
+            <a href="#section-9">Cookie Preferences</a>
+            <a href="#section-12">Contact Us</a>
+            <a href="#cookies-faq">FAQs</a>
+          </div>
+        </div>
+        <div class="toc-grid">
+          <a href="#section-1">1. Introduction</a>
+          <a href="#section-2">2. What Are Cookies?</a>
+          <a href="#section-3">3. Why We Use Cookies</a>
+          <a href="#section-4">4. Types of Cookies</a>
+          <a href="#section-5">5. First-Party &amp; Third-Party Tech</a>
+          <a href="#section-6">6. Cookies &amp; Student Privacy</a>
+          <a href="#section-7">7. Cookie Retention &amp; Lifespan</a>
+          <a href="#section-8">8. Managing &amp; Disabling Cookies</a>
+          <a href="#section-9">9. Optional Preferences &amp; Consent</a>
+          <a href="#section-10">10. Cookies &amp; Third-Party Links</a>
+          <a href="#section-11">11. Changes to This Policy</a>
+          <a href="#section-12">12. Contact Us</a>
+          <a href="#section-13">13. Related Policies</a>
+          <a href="#cookies-faq">Frequently Asked Questions (12)</a>
+        </div>
+      </nav>
+
       <article class="panel">
-        <section class="section">
+        <section id="section-1" class="section">
           <h2>1. Introduction</h2>
+          <p>Welcome to BrainBuzz Pakistan.</p>
           <p>
-            Welcome to <strong>BrainBuzz Pakistan</strong>, an online educational and examination-preparation platform
-            operated by Orion Fx.
+            This Cookies Policy explains how <strong>BrainBuzz Pakistan</strong> (“we”, “our”, “us” or “the Platform”),
+            operated by Orion Fx, uses cookies and similar technologies when you visit or use:
           </p>
           <p>
-            This Cookies Policy explains how we use cookies, browser storage and similar technologies when you visit or
-            use our website.
+            <a
+              href="https://brainbuzzpakistan.site.je/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="ext-link"
+              >https://brainbuzzpakistan.site.je/</a
+            >
           </p>
-          <p>These technologies may help us:</p>
-          <ul>
-            <li>Keep the website functioning correctly.</li>
-            <li>Support student registration and login sessions.</li>
-            <li>Remember user preferences.</li>
-            <li>Maintain website security.</li>
-            <li>Improve website performance.</li>
-            <li>Understand how visitors interact with educational content.</li>
-            <li>Provide a consistent experience across supported devices.</li>
-          </ul>
           <p>
-            We recognize the importance of student privacy, particularly for younger users. We aim to use only
-            technologies that are appropriate for the operation and improvement of our educational platform.
+            Cookies and similar technologies may help our website function correctly, maintain secure student sessions,
+            remember preferences, improve website performance and support a better learning experience for students
+            across Pakistan.
+          </p>
+          <p>
+            We aim to use these technologies responsibly while respecting the privacy of students, teachers, visitors
+            and other users.
           </p>
           <p>
             This policy should be read together with our <a href="./policy.html" class="inline-link">Privacy Policy</a>
@@ -569,459 +862,473 @@
           </p>
         </section>
 
-        <section class="section">
+        <section id="section-2" class="section">
           <h2>2. What Are Cookies?</h2>
-          <p>Cookies are small text files that websites may store in a visitor's browser or device.</p>
-          <p>They can contain information that helps a website recognize a browser, remember preferences or maintain a session.</p>
-          <p>Cookies may be:</p>
-          <p><strong>Session Cookies:</strong> Temporary cookies that are generally removed when the browser session ends.</p>
-          <p><strong>Persistent Cookies:</strong> Cookies that remain on a device for a specified period or until manually deleted.</p>
-          <p><strong>First-Party Cookies:</strong> Cookies created by the website being visited.</p>
-          <p><strong>Third-Party Cookies:</strong> Cookies or similar technologies provided by external services integrated into a website.</p>
+          <p>Cookies are small text files stored in your browser or device when you visit a website.</p>
+          <p>They allow a website to recognise a browser or remember certain information between visits.</p>
+          <p>Similar technologies may include:</p>
+          <ul>
+            <li>Local storage and session storage.</li>
+            <li>Authentication tokens and session identifiers.</li>
+            <li>Browser-based security technologies.</li>
+            <li>Pixels, tags or scripts, where applicable.</li>
+            <li>Other technologies used to maintain website functionality or measure performance.</li>
+          </ul>
           <p>
-            Cookies are only one type of browser storage technology. Websites may also use local storage, session
-            storage, authentication tokens, pixels and similar technologies.
+            Not every technology listed above is necessarily active on BrainBuzz Pakistan. The technologies actually
+            used depend on the website's configuration and enabled services.
           </p>
         </section>
 
-        <section class="section">
-          <h2>3. Why BrainBuzz Pakistan Uses Cookies and Similar Technologies</h2>
-          <p>
-            Depending on the features enabled on the website, BrainBuzz Pakistan may use cookies or similar technologies
-            for the following purposes.
-          </p>
+        <section id="section-3" class="section">
+          <h2>3. Why We Use Cookies and Similar Technologies</h2>
+          <p>BrainBuzz Pakistan may use cookies and similar technologies for the following purposes:</p>
 
           <h3>3.1 Essential Website Functionality</h3>
-          <p>Essential technologies help the website operate properly.</p>
+          <p>These technologies help the website operate correctly.</p>
           <p>They may support:</p>
           <ul>
-            <li>Website navigation.</li>
-            <li>Authentication and login sessions.</li>
+            <li>Website navigation and page functionality.</li>
             <li>Secure access to student accounts.</li>
-            <li>Session management.</li>
-            <li>Form submissions.</li>
-            <li>Website security.</li>
-            <li>Protection against unauthorized activity.</li>
-            <li>Reliable operation of available services.</li>
+            <li>Login and authentication sessions.</li>
+            <li>Access to protected learning features.</li>
+            <li>Form submissions and essential website operations.</li>
+            <li>Protection against unauthorised access and misuse.</li>
           </ul>
-          <p>Without certain essential technologies, some website features may not function correctly.</p>
-
-          <h3>3.2 Login and Authentication</h3>
-          <p>BrainBuzz Pakistan uses Firebase Authentication for account-related functionality.</p>
           <p>
-            Depending on the authentication method and implementation, Firebase or the browser may use cookies, local
-            storage or other technologies to maintain authentication state.
+            Essential technologies are necessary for services requested by the user and may not be available for
+            disabling through an optional cookie preference setting.
           </p>
-          <p>These technologies may help:</p>
-          <ul>
-            <li>Keep students signed in.</li>
-            <li>Maintain authenticated sessions.</li>
-            <li>Support secure account access.</li>
-            <li>Manage login and logout processes.</li>
-            <li>Protect account-related operations.</li>
-          </ul>
-          <p>Authentication information must not be shared with other students or unauthorized individuals.</p>
 
-          <h3>3.3 Language and Display Preferences</h3>
-          <p>Where preference storage is implemented, the website may remember settings such as:</p>
+          <h3>3.2 Authentication and Account Security</h3>
+          <p>When users sign in or create an account, authentication-related technologies may help:</p>
           <ul>
-            <li>English or Urdu language selection.</li>
-            <li>Light or dark display mode.</li>
-            <li>Selected interface preferences.</li>
-            <li>Other accessibility or display settings.</li>
+            <li>Maintain a secure login session.</li>
+            <li>Recognise an authenticated user.</li>
+            <li>Protect account access.</li>
+            <li>Support secure sign-in and sign-out.</li>
+            <li>Reduce unauthorised access and suspicious activity.</li>
           </ul>
-          <p>This helps students avoid repeatedly selecting their preferred website settings.</p>
+          <p>
+            BrainBuzz Pakistan may use Firebase Authentication and related Google Firebase services for account
+            functionality. The exact technologies used depend on the active configuration.
+          </p>
+
+          <h3>3.3 Preferences and User Experience</h3>
+          <p>Preference technologies may remember settings such as:</p>
+          <ul>
+            <li>Selected language, where supported.</li>
+            <li>Website theme or display preferences.</li>
+            <li>Certain interface settings.</li>
+            <li>Other choices that improve the browsing experience.</li>
+          </ul>
+          <p>These technologies help reduce repeated actions when users return to the platform.</p>
 
           <h3>3.4 Performance and Website Improvement</h3>
-          <p>
-            If analytics or performance-monitoring tools are enabled, they may collect limited technical information
-            about website usage.
-          </p>
-          <p>This may include:</p>
+          <p>Where enabled, performance or analytics technologies may help us understand:</p>
           <ul>
-            <li>Pages visited.</li>
-            <li>Browser type.</li>
-            <li>Device category.</li>
-            <li>General website interaction information.</li>
-            <li>Loading performance.</li>
-            <li>Technical errors.</li>
-            <li>Referral sources.</li>
+            <li>Which website pages are visited.</li>
+            <li>Whether pages load correctly.</li>
+            <li>General website usage patterns.</li>
+            <li>Technical errors and performance issues.</li>
+            <li>How users navigate the learning platform.</li>
           </ul>
           <p>
-            We may use this information to identify problems, improve navigation and make educational resources easier to
-            access.
-          </p>
-          <p>
-            Non-essential analytics technologies should only be activated where appropriate consent or another valid
-            legal basis exists.
+            We do not claim that a particular analytics service is active unless it has actually been configured and
+            enabled.
           </p>
 
-          <h3>3.5 Security and Fraud Prevention</h3>
-          <p>Cookies and similar technologies may help protect BrainBuzz Pakistan against:</p>
-          <ul>
-            <li>Unauthorized account activity.</li>
-            <li>Suspicious login attempts.</li>
-            <li>Automated abuse.</li>
-            <li>Fraudulent activity.</li>
-            <li>Session manipulation.</li>
-            <li>Certain technical security threats.</li>
-          </ul>
+          <h3>3.5 Advertising and Marketing Technologies</h3>
           <p>
-            Security-related information may be processed to protect students, the platform and its educational
-            resources.
+            If advertising, marketing pixels or similar technologies are introduced in the future, they may be used to
+            measure campaign performance or understand general engagement.
+          </p>
+          <p>
+            Such technologies should only be activated in accordance with applicable requirements and appropriate user
+            consent.
+          </p>
+          <p>We do not represent that advertising cookies or third-party advertising trackers are currently active.</p>
+        </section>
+
+        <section id="section-4" class="section">
+          <h2>4. Types of Cookies</h2>
+          <p>Depending on the services enabled, cookies may fall into these categories:</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cookie Category</th>
+                  <th>Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Strictly Necessary</td>
+                  <td>Essential website operation, security and account access.</td>
+                </tr>
+                <tr>
+                  <td>Functional</td>
+                  <td>Remembering user preferences and interface settings.</td>
+                </tr>
+                <tr>
+                  <td>Analytics / Performance</td>
+                  <td>Understanding website performance and general usage, where enabled.</td>
+                </tr>
+                <tr>
+                  <td>Advertising / Marketing</td>
+                  <td>Measuring advertising campaigns or marketing activity, where enabled and permitted.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The presence of a category in this policy does not mean that every technology within that category is
+            currently in use.
           </p>
         </section>
 
-        <section class="section">
-          <h2>4. Types of Cookies and Technologies We May Use</h2>
+        <section id="section-5" class="section">
+          <h2>5. First-Party and Third-Party Technologies</h2>
+
+          <h3>5.1 First-Party Technologies</h3>
           <p>
-            The following categories describe technologies that may be used depending on the website's actual
-            configuration.
+            First-party cookies and similar technologies are set or managed by BrainBuzz Pakistan to support the website
+            and its features.
           </p>
+          <p>They may be used for essential functionality, preferences and security.</p>
 
-          <h3>A. Strictly Necessary Technologies</h3>
-          <p>These are required for essential website functions.</p>
-          <p>Examples include technologies supporting:</p>
+          <h3>5.2 Third-Party Technologies</h3>
+          <p>Some website services may be provided by external technology providers.</p>
+          <p>Depending on the active configuration, these may include:</p>
           <ul>
-            <li>Authentication.</li>
-            <li>Secure sessions.</li>
-            <li>Security controls.</li>
-            <li>Basic website operation.</li>
-            <li>Essential user-requested features.</li>
-          </ul>
-          <p>Where legally permitted, these technologies may operate without optional analytics or marketing consent.</p>
-
-          <h3>B. Functional Technologies</h3>
-          <p>These help remember user preferences and improve convenience.</p>
-          <p>Examples include:</p>
-          <ul>
-            <li>Language preferences.</li>
-            <li>Display settings.</li>
-            <li>User interface preferences.</li>
-            <li>Saved non-sensitive website settings.</li>
-          </ul>
-
-          <h3>C. Analytics Technologies</h3>
-          <p>Where enabled, analytics technologies help us understand how visitors use BrainBuzz Pakistan.</p>
-          <p>They may help us identify:</p>
-          <ul>
-            <li>Popular educational sections.</li>
-            <li>Navigation difficulties.</li>
-            <li>Technical problems.</li>
-            <li>General visitor trends.</li>
-            <li>Opportunities to improve the website.</li>
+            <li>Google Firebase services for authentication, databases or file storage.</li>
+            <li>Website hosting and infrastructure providers.</li>
+            <li>Other technical services required to operate platform features.</li>
           </ul>
           <p>
-            Analytics data should be collected and retained according to the relevant service configuration and Privacy
-            Policy.
+            Third-party providers may process technical information through their own systems and technologies. Their
+            privacy practices are governed by their respective policies.
           </p>
-
-          <h3>D. Advertising and Marketing Technologies</h3>
-          <p>BrainBuzz Pakistan may introduce advertising or promotional integrations in the future.</p>
-          <p>
-            If advertising cookies, tracking pixels or similar marketing technologies are introduced, we will provide
-            appropriate information and obtain consent where required before activating non-essential tracking
-            technologies.
+          <p>Relevant information:</p>
+          <div class="contact-card">
+            <div>
+              <strong>Google Privacy Policy:</strong>
+              <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" class="ext-link"
+                >https://policies.google.com/privacy</a
+              >
+            </div>
+            <div>
+              <strong>Firebase Privacy and Security:</strong>
+              <a
+                href="https://firebase.google.com/support/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ext-link"
+                >https://firebase.google.com/support/privacy</a
+              >
+            </div>
+          </div>
+          <p style="margin-top: 10px">
+            We do not claim that every Google or Firebase product, analytics service, advertising service or tracking
+            technology is enabled on the website.
           </p>
-          <p>We do not promise or imply that advertising cookies are currently active.</p>
         </section>
 
-        <section class="section">
-          <h2>5. Third-Party Services</h2>
-          <p>BrainBuzz Pakistan may use third-party technology providers to operate certain website features.</p>
-          <p>Depending on the active integrations, these may include:</p>
-
-          <h3>5.1 Firebase and Google</h3>
-          <p>Firebase and Google services may support:</p>
-          <ul>
-            <li>User authentication.</li>
-            <li>Account management.</li>
-            <li>Data storage.</li>
-            <li>Website-related technical services.</li>
-            <li>Security and application functionality.</li>
-          </ul>
-          <p>These services may use cookies or other browser storage technologies depending on their configuration.</p>
-          <p>For more information, please review:</p>
-          <p>
-            <strong>Google Privacy Policy:</strong>
-            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" class="ext-link"
-              >https://policies.google.com/privacy</a
-            ><br />
-            <strong>Firebase Documentation:</strong>
-            <a href="https://firebase.google.com/docs" target="_blank" rel="noopener noreferrer" class="ext-link"
-              >https://firebase.google.com/docs</a
-            >
-          </p>
-
-          <h3>5.2 GitHub Pages</h3>
-          <p>Our website is hosted through GitHub Pages.</p>
-          <p>
-            GitHub and its infrastructure may process technical information required to deliver website content,
-            maintain service availability and protect its systems.
-          </p>
-          <p>
-            For more information: <strong>GitHub Privacy Statement:</strong>
-            <a
-              href="https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="ext-link"
-              >https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement</a
-            >
-          </p>
-
-          <h3>5.3 Other Third-Party Services</h3>
-          <p>
-            If we introduce additional integrations, such as analytics, payment services, communication tools or
-            advertising providers, those services may use their own cookies and similar technologies.
-          </p>
-          <p>Their processing activities are subject to their respective privacy policies and service conditions.</p>
-          <p>We do not control all third-party technologies and cannot guarantee their independent practices.</p>
-        </section>
-
-        <section class="section">
+        <section id="section-6" class="section">
           <h2>6. Cookies and Student Privacy</h2>
-          <p>Student privacy is an important consideration for BrainBuzz Pakistan.</p>
-          <p>We aim to:</p>
-          <ol>
-            <li>Avoid unnecessary tracking of students.</li>
-            <li>Use essential technologies only where needed for website functionality.</li>
-            <li>Limit unnecessary collection of personal information.</li>
-            <li>Protect authentication and account-related information.</li>
-            <li>Avoid exposing private student records through cookies or browser storage.</li>
-            <li>Provide appropriate information about optional tracking technologies.</li>
-            <li>Take additional care where users are under 18 years of age.</li>
-          </ol>
-          <p>We do not intentionally use cookies to collect students' passwords in readable form.</p>
-          <p>Students should never share authentication tokens, passwords or verification codes with another person.</p>
           <p>
-            Parents and guardians are encouraged to review the
-            <a href="./policy.html" class="inline-link">Privacy Policy</a> when a child uses the platform.
+            BrainBuzz Pakistan is an educational platform that may be used by school and college students across
+            Pakistan, including individuals under 18 years of age.
+          </p>
+          <p>We recognise the importance of protecting students' privacy.</p>
+          <p>Accordingly:</p>
+          <ul>
+            <li>We aim to limit the use of technologies to legitimate website and educational purposes.</li>
+            <li>Essential authentication and security technologies may be used to provide requested account services.</li>
+            <li>
+              Optional analytics or advertising technologies should not be activated without appropriate consideration of
+              applicable consent requirements.
+            </li>
+            <li>We do not intend to use cookies to expose private student account information.</li>
+            <li>
+              We do not sell students' personal information or private academic records for independent marketing
+              purposes.
+            </li>
+          </ul>
+          <p>
+            Parents and guardians should review the <a href="./policy.html" class="inline-link">Privacy Policy</a> and
+            help younger users understand online privacy and account settings.
           </p>
         </section>
 
-        <section class="section">
-          <h2>7. Managing Cookie Preferences</h2>
-          <p>You can manage cookies and similar technologies through your browser settings.</p>
+        <section id="section-7" class="section">
+          <h2>7. How Long Do Cookies Remain on Your Device?</h2>
+          <p>Cookies may have different lifespans depending on their purpose.</p>
+
+          <h3>Session Cookies</h3>
+          <p>
+            Session cookies generally remain active while the browser session is open and may be removed when the browser
+            is closed.
+          </p>
+
+          <h3>Persistent Cookies</h3>
+          <p>Persistent cookies remain on a device for a defined period or until they are deleted by the user.</p>
+
+          <h3>Local Storage and Similar Technologies</h3>
+          <p>
+            Some website settings and session-related information may be stored in browser storage rather than
+            traditional cookies. Such information may remain until it expires or is manually cleared.
+          </p>
+          <p>
+            Actual retention periods depend on the technology and its configuration. We do not assign a universal expiry
+            period to all cookies.
+          </p>
+        </section>
+
+        <section id="section-8" class="section">
+          <h2>8. Managing and Disabling Cookies</h2>
+          <p>You can manage cookies through your browser settings.</p>
           <p>Most modern browsers allow users to:</p>
           <ul>
             <li>View stored cookies.</li>
             <li>Delete existing cookies.</li>
+            <li>Block cookies from selected websites.</li>
             <li>Block third-party cookies.</li>
-            <li>Block all cookies.</li>
-            <li>Restrict cookies for specific websites.</li>
-            <li>Clear website storage when closing the browser.</li>
+            <li>Clear browsing data.</li>
+            <li>Configure cookie permissions.</li>
           </ul>
+          <p>Please note that blocking or deleting essential cookies or storage may affect website functionality.</p>
           <p>
-            Please note that blocking essential cookies or browser storage may affect certain BrainBuzz Pakistan
-            features, including login sessions and account functionality.
-          </p>
-          <p>
-            Where a cookie-preference or consent-management facility is provided on our website, you may use it to change
-            your optional cookie preferences.
+            For example, you may need to sign in again, and certain account or learning features may not work correctly.
           </p>
         </section>
 
-        <section class="section">
-          <h2>8. How to Disable or Delete Cookies</h2>
-          <p>You can manage cookies through the settings of your browser.</p>
-          <p>Common browser instructions are available through these official support pages:</p>
+        <section id="section-9" class="section">
+          <h2>9. Optional Cookie Preferences and Consent</h2>
           <p>
-            <strong>Google Chrome:</strong>
-            <a
-              href="https://support.google.com/chrome/answer/95647"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="ext-link"
-              >https://support.google.com/chrome/answer/95647</a
-            ><br />
-            <strong>Mozilla Firefox:</strong>
-            <a
-              href="https://support.mozilla.org/en-US/kb/clear-cookies-and-site-data-firefox"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="ext-link"
-              >https://support.mozilla.org/en-US/kb/clear-cookies-and-site-data-firefox</a
-            ><br />
-            <strong>Microsoft Edge:</strong>
-            <a
-              href="https://support.microsoft.com/microsoft-edge"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="ext-link"
-              >https://support.microsoft.com/microsoft-edge</a
-            ><br />
-            <strong>Apple Safari:</strong>
-            <a
-              href="https://support.apple.com/guide/safari/manage-cookies-and-website-data-sfri11471/mac"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="ext-link"
-              >https://support.apple.com/guide/safari/manage-cookies-and-website-data-sfri11471/mac</a
-            >
+            Where optional cookies or similar technologies are used, BrainBuzz Pakistan aims to provide appropriate
+            information and obtain consent where required.
           </p>
-          <p>The exact steps may differ depending on your browser and device.</p>
-          <p>Deleting cookies may sign you out of BrainBuzz Pakistan and reset some saved preferences.</p>
+          <p>
+            If an optional cookie preference or consent interface is provided, users should be able to make an informed
+            choice about the applicable categories.
+          </p>
+          <p>
+            Essential technologies may continue to operate where necessary to provide a service requested by the user.
+          </p>
+          <p>
+            We do not claim that a cookie preference dashboard or consent-management tool is currently implemented unless
+            it is available on the live website.
+          </p>
+
+          <div class="prefs-card" aria-label="Manage Cookie Preferences">
+            <div class="prefs-row">
+              <div>
+                <div class="prefs-title">Strictly Necessary Cookies &amp; Security</div>
+                <div class="prefs-desc">Required for sign-in, session protection and core navigation.</div>
+              </div>
+              <span class="prefs-badge">Always On</span>
+            </div>
+
+            <label class="prefs-row" style="cursor: pointer">
+              <div>
+                <div class="prefs-title">Theme &amp; Language Preferences</div>
+                <div class="prefs-desc">Remembers your light/dark mode and English/Urdu selection.</div>
+              </div>
+              <input type="checkbox" id="pref-functional" checked style="width: 18px; height: 18px; margin-top: 2px" />
+            </label>
+
+            <label class="prefs-row" style="cursor: pointer">
+              <div>
+                <div class="prefs-title">Optional Usage Analytics</div>
+                <div class="prefs-desc">Helps measure learning features and reliability without selling student data.</div>
+              </div>
+              <input type="checkbox" id="pref-analytics" style="width: 18px; height: 18px; margin-top: 2px" />
+            </label>
+
+            <div class="prefs-actions">
+              <button type="button" id="pref-save-btn" class="btn-primary">Save Preferences</button>
+              <button type="button" id="pref-essential-btn" class="btn-ghost">Essential Only</button>
+              <span id="pref-status" class="prefs-status" role="status" aria-live="polite"></span>
+            </div>
+          </div>
         </section>
 
-        <section class="section">
-          <h2>9. Local Storage and Similar Technologies</h2>
-          <p>Some website features may use browser storage technologies other than cookies.</p>
-          <p>These may include:</p>
+        <section id="section-10" class="section">
+          <h2>10. Cookies and Third-Party Links</h2>
+          <p>BrainBuzz Pakistan may contain links to external websites, educational resources or third-party services.</p>
+          <p>When you visit an external website, its own cookie and privacy policies apply.</p>
+          <p>We do not control the cookies, tracking technologies or data practices of external websites.</p>
+          <p>Users should review the relevant third-party policies before sharing information or using external services.</p>
+        </section>
+
+        <section id="section-11" class="section">
+          <h2>11. Changes to This Cookies Policy</h2>
+          <p>We may update this Cookies Policy when:</p>
           <ul>
-            <li>Local Storage.</li>
-            <li>Session Storage.</li>
-            <li>Authentication-related storage.</li>
-            <li>Other browser-based application storage.</li>
+            <li>Website functionality changes.</li>
+            <li>New technologies are introduced.</li>
+            <li>Third-party services are added or removed.</li>
+            <li>Privacy or security practices are updated.</li>
+            <li>Applicable legal or regulatory requirements change.</li>
           </ul>
-          <p>Such technologies may help remember settings, maintain application state or support login functionality.</p>
-          <p>The use of these technologies is subject to the same privacy and security principles described in this policy.</p>
-          <p>Clearing browser storage may remove saved preferences or sign you out of the website.</p>
+          <p>The latest version will be published on this page with an updated “Last Updated” date.</p>
+          <p>Users should review this page periodically.</p>
         </section>
 
-        <section class="section">
-          <h2>10. Cookie Retention</h2>
-          <p>Cookie retention depends on the type of cookie and the service that creates it.</p>
-          <p>Session cookies generally expire when a browser session ends.</p>
-          <p>Persistent cookies may remain for a defined period according to their configuration.</p>
-          <p>Third-party cookies and similar technologies may have separate retention periods established by their providers.</p>
+        <section id="section-12" class="section">
+          <h2>12. Contact Us</h2>
           <p>
-            We aim to avoid retaining optional tracking information longer than reasonably necessary for its intended
-            purpose.
+            If you have questions about this Cookies Policy or the use of cookies and similar technologies, contact us:
           </p>
-          <p>
-            For further details about personal-information retention, please refer to our
-            <a href="./policy.html" class="inline-link">Privacy Policy</a>.
-          </p>
+          <div class="contact-card">
+            <div><strong>Platform:</strong> BrainBuzz Pakistan</div>
+            <div><strong>Developer / Operator:</strong> Orion Fx</div>
+            <div>
+              <strong>Email:</strong>
+              <a href="mailto:info@orionfx.net" class="ext-link">info@orionfx.net</a>
+            </div>
+            <div>
+              <strong>Website:</strong>
+              <a href="https://brainbuzzpakistan.site.je/" target="_blank" rel="noopener noreferrer" class="ext-link"
+                >https://brainbuzzpakistan.site.je/</a
+              >
+            </div>
+            <div>
+              <strong>Contact Page:</strong>
+              <a href="../contact/" class="inline-link">https://brainbuzzpakistan.site.je/contact/</a>
+            </div>
+          </div>
         </section>
 
-        <section class="section">
-          <h2>11. Data Security</h2>
-          <p>
-            Orion Fx takes reasonable technical and organizational measures to protect BrainBuzz Pakistan and the
-            information processed through its services.
-          </p>
-          <p>Security measures may include:</p>
+        <section id="section-13" class="section">
+          <h2>13. Related Policies</h2>
+          <p>For more information, please review:</p>
           <ul>
-            <li>Secure website connections where properly configured.</li>
-            <li>Authentication controls.</li>
-            <li>Access restrictions.</li>
-            <li>Database security rules.</li>
-            <li>Protection against unauthorized account access.</li>
-            <li>Appropriate management of technical integrations.</li>
-            <li>Monitoring and investigation of security concerns where available.</li>
+            <li>
+              <strong>Privacy Policy:</strong>
+              <a href="./policy.html" class="inline-link">https://brainbuzzpakistan.site.je/privacy-policy/</a>
+            </li>
+            <li>
+              <strong>Terms of Service:</strong>
+              <a href="./terms-of-service.html" class="inline-link">https://brainbuzzpakistan.site.je/terms-of-service/</a>
+            </li>
+            <li>
+              <strong>Contact Us:</strong>
+              <a href="../contact/" class="inline-link">https://brainbuzzpakistan.site.je/contact/</a>
+            </li>
           </ul>
-          <p>
-            However, no website, browser storage system or internet transmission method can be guaranteed to be completely
-            secure.
-          </p>
-          <p>Users should maintain secure passwords and avoid accessing their accounts through untrusted devices.</p>
         </section>
 
-        <section class="section">
-          <h2>12. Cookies and International Data Processing</h2>
-          <p>Some third-party providers may process technical or personal information outside Pakistan.</p>
-          <p>
-            Their processing locations, storage arrangements and privacy practices may be governed by their own policies
-            and contractual terms.
-          </p>
-          <p>
-            Where applicable, such processing will be addressed in accordance with our Privacy Policy and relevant legal
-            requirements.
-          </p>
-        </section>
+        <hr class="divider" />
 
-        <section class="section">
-          <h2>13. Your Privacy Rights</h2>
+        <section id="cookies-faq" class="section">
+          <h2>Frequently Asked Questions (FAQs)</h2>
           <p>
-            Depending on applicable law and the circumstances of processing, users may have rights concerning their
-            personal information.
+            Direct answers to common questions about cookies, browser storage, Firebase, student privacy and browser
+            settings on BrainBuzz Pakistan.
           </p>
-          <p>These may include:</p>
-          <ul>
-            <li>Requesting information about personal data processing.</li>
-            <li>Requesting correction of inaccurate information.</li>
-            <li>Requesting deletion where applicable.</li>
-            <li>Raising concerns about unnecessary tracking.</li>
-            <li>Changing optional cookie preferences where a preference facility is available.</li>
-            <li>Requesting assistance with privacy-related matters.</li>
-          </ul>
-          <p>
-            For information about how to submit privacy requests, please refer to the
-            <a href="./policy.html" class="inline-link">BrainBuzz Pakistan Privacy Policy</a> or use the
-            <a href="../contact/" class="inline-link">official support facility</a>.
-          </p>
-        </section>
-
-        <section class="section">
-          <h2>14. Changes to This Cookies Policy</h2>
-          <p>Orion Fx may update this Cookies Policy when necessary to reflect:</p>
-          <ul>
-            <li>Changes in website technology.</li>
-            <li>New platform features.</li>
-            <li>Changes to Firebase or other integrations.</li>
-            <li>Introduction of analytics or advertising technologies.</li>
-            <li>Improvements to privacy and security practices.</li>
-            <li>Changes in applicable legal requirements.</li>
-          </ul>
-          <p>The latest version will be published on this page with an updated revision date.</p>
-          <p>
-            Where significant changes affect cookie preferences or the use of optional tracking technologies, we will take
-            reasonable steps to provide appropriate notice.
-          </p>
-        </section>
-
-        <section class="section">
-          <h2>15. Contact and Support</h2>
-          <p>
-            If you have questions about cookies, browser storage, tracking technologies or student privacy, please
-            contact us through the
-            <a href="../contact/" class="inline-link">official BrainBuzz Pakistan contact or support facility</a>.
-          </p>
-          <p>
-            <strong>Platform:</strong> BrainBuzz Pakistan<br />
-            <strong>Developer and Operator:</strong> Orion Fx<br />
-            <strong>Website:</strong>
-            <a
-              href="https://brainbuzzpakistan.site.je/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="ext-link"
-              >https://brainbuzzpakistan.site.je/</a
-            ><br />
-            <strong>GitHub Repository:</strong>
-            <a
-              href="https://github.com/orionfxservis/BrainBuzzPakistan"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="ext-link"
-              >https://github.com/orionfxservis/BrainBuzzPakistan</a
-            >
-          </p>
-          <p>Please do not send passwords, authentication tokens or verification codes through support channels.</p>
-        </section>
-
-        <section class="section">
-          <h2>16. Final Statement</h2>
-          <p>
-            BrainBuzz Pakistan believes that educational technology should be useful, secure and respectful of student
-            privacy.
-          </p>
-          <p>
-            We aim to use cookies and similar technologies responsibly, support essential website functionality and avoid
-            unnecessary tracking.
-          </p>
-          <p>
-            Our goal is to provide students with a reliable learning environment while respecting their privacy and the
-            rights of their parents and guardians.
-          </p>
+          <div class="faq-grid">
+            <div class="faq-item">
+              <h3>1. What are cookies on BrainBuzz Pakistan?</h3>
+              <p>
+                Cookies are small files stored by your browser that help a website remember information, maintain
+                sessions and provide essential functionality.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>2. Does BrainBuzz Pakistan use cookies?</h3>
+              <p>
+                The website may use cookies and similar technologies for essential functionality, authentication, security
+                and preferences. Optional technologies depend on the services actually enabled.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>3. Are cookies required to use BrainBuzz Pakistan?</h3>
+              <p>
+                Some essential cookies or similar technologies may be required for account login, security and other
+                requested website functions. Blocking them may affect certain features.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>4. Does BrainBuzz Pakistan use cookies to track students?</h3>
+              <p>
+                We aim to use technologies for legitimate educational, operational and security purposes. Optional
+                analytics or marketing technologies should be subject to applicable consent requirements.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>5. Does BrainBuzz Pakistan use advertising cookies?</h3>
+              <p>
+                We do not claim that advertising cookies or marketing trackers are currently active. If introduced, they
+                should be disclosed and managed in accordance with applicable requirements.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>6. Can I disable cookies?</h3>
+              <p>
+                Yes. You can manage or delete cookies through your browser settings. However, disabling essential
+                technologies may affect login and other website functions.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>7. Do cookies store my password?</h3>
+              <p>
+                Cookies and authentication technologies may support secure sessions, but users should not assume that a
+                website cookie contains their plain-text password. Never share your password or authentication codes.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>8. Does BrainBuzz Pakistan use Google Firebase?</h3>
+              <p>
+                BrainBuzz Pakistan may use Firebase services for account authentication, database and storage
+                functionality. The exact services and technologies depend on the active configuration.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>9. Are cookies safe for children and students?</h3>
+              <p>
+                Cookies are not inherently unsafe, but their use should be appropriate to their purpose. BrainBuzz
+                Pakistan aims to protect student privacy, particularly for users under 18.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>10. Do third-party websites follow this policy?</h3>
+              <p>
+                No. External websites have their own privacy and cookie practices. You should review their policies
+                before using them.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>11. How can I ask a question about cookies or privacy?</h3>
+              <p>
+                You can contact Orion Fx at <a href="mailto:info@orionfx.net" class="inline-link">info@orionfx.net</a> or
+                use the <a href="../contact/" class="inline-link">BrainBuzz Pakistan Contact page</a>.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>12. Where can I read the Privacy Policy?</h3>
+              <p>
+                Visit <a href="./policy.html" class="inline-link">https://brainbuzzpakistan.site.je/privacy-policy/</a>
+                for information about personal information, its use, protection and related privacy practices.
+              </p>
+            </div>
+          </div>
         </section>
 
         <hr class="divider" />
 
         <div class="commitment-box">
-          <p><strong>BrainBuzz Pakistan – Learn Smart. Practice More. Achieve Higher.</strong></p>
-          <p>Designed and Developed by <strong>Orion Fx</strong>.</p>
+          <h2>Our Commitment</h2>
+          <p>
+            BrainBuzz Pakistan aims to provide a useful, accessible and secure learning environment for students across
+            Pakistan.
+          </p>
+          <p>
+            We seek to use cookies and similar technologies responsibly, maintain appropriate security measures and
+            respect users' privacy while improving the platform's educational experience.
+          </p>
+          <p><strong>BrainBuzz Pakistan – Learn, Practice and Prepare with Confidence.</strong></p>
         </div>
       </article>
     </main>
@@ -1062,6 +1369,12 @@
         var themeBtn = document.getElementById('theme-toggle');
         var footerTopBtn = document.getElementById('footer-goto-top');
         var floatingTopBtn = document.getElementById('floating-goto-top');
+        var functionalInput = document.getElementById('pref-functional');
+        var analyticsInput = document.getElementById('pref-analytics');
+        var savePrefsBtn = document.getElementById('pref-save-btn');
+        var essentialPrefsBtn = document.getElementById('pref-essential-btn');
+        var statusEl = document.getElementById('pref-status');
+        var CONSENT_KEY = 'brainbuzz_cookie_consent';
 
         function updateThemeBtn() {
           var isDark = document.documentElement.classList.contains('dark');
@@ -1081,8 +1394,39 @@
           }
         }
 
+        function loadConsent() {
+          try {
+            var raw = localStorage.getItem(CONSENT_KEY);
+            if (!raw) return;
+            var parsed = JSON.parse(raw);
+            if (functionalInput && typeof parsed.preferences === 'boolean') {
+              functionalInput.checked = parsed.preferences;
+            }
+            if (analyticsInput && typeof parsed.analytics === 'boolean') {
+              analyticsInput.checked = parsed.analytics;
+            }
+          } catch (e) {}
+        }
+
+        function persistConsent(preferences, analytics, msg) {
+          try {
+            localStorage.setItem(
+              CONSENT_KEY,
+              JSON.stringify({
+                essential: true,
+                preferences: preferences,
+                analytics: analytics,
+                updatedAt: new Date().toISOString(),
+                version: 1,
+              })
+            );
+          } catch (e) {}
+          if (statusEl) statusEl.textContent = msg;
+        }
+
         updateThemeBtn();
         updateFloatingBtn();
+        loadConsent();
 
         if (themeBtn) {
           themeBtn.addEventListener('click', function () {
@@ -1091,6 +1435,22 @@
               localStorage.setItem('brainbuzz_theme', isDark ? 'dark' : 'light');
             } catch (e) {}
             updateThemeBtn();
+          });
+        }
+
+        if (savePrefsBtn) {
+          savePrefsBtn.addEventListener('click', function () {
+            var prefs = functionalInput ? !!functionalInput.checked : true;
+            var analytics = analyticsInput ? !!analyticsInput.checked : false;
+            persistConsent(prefs, analytics, 'Preferences saved.');
+          });
+        }
+
+        if (essentialPrefsBtn) {
+          essentialPrefsBtn.addEventListener('click', function () {
+            if (functionalInput) functionalInput.checked = false;
+            if (analyticsInput) analyticsInput.checked = false;
+            persistConsent(false, false, 'Essential cookies only saved.');
           });
         }
 

@@ -394,7 +394,12 @@ function BrainBuzzShell() {
             {route === 'profile' && <ProfilePage onNavigate={(r) => navigateWithCurtain(r)} />}
             {route === 'manage' && <ManagePage />}
             {route === 'login' && <LoginPage onNavigate={(r) => navigateWithCurtain(r)} />}
-            {route === 'about' && <AboutPage onNavigate={(r) => navigateWithCurtain(r)} />}
+            {route === 'about' && (
+              <AboutPage
+                onNavigate={(r) => navigateWithCurtain(r)}
+                onNavigatePath={(p) => navigateToPath(p)}
+              />
+            )}
             {route === 'privacy' && <PrivacyPolicyPage onNavigate={(r) => navigateWithCurtain(r)} />}
             {route === 'terms' && <TermsOfServicePage onNavigate={(r) => navigateWithCurtain(r)} />}
             {route === 'code-of-conduct' && (

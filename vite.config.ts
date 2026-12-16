@@ -187,7 +187,9 @@ export default defineConfig(() => {
               accPath += `/${seg}`;
               const matched = routes.find((r) => r.path === `${accPath}/`);
               const crumbName =
-                matched?.path === '/terms-of-service/'
+                matched?.path === '/about/'
+                  ? 'About Us'
+                  : matched?.path === '/terms-of-service/'
                   ? 'Terms of Service'
                   : matched?.path === '/privacy-policy/'
                     ? 'Privacy Policy'
@@ -207,6 +209,7 @@ export default defineConfig(() => {
             });
 
             const orgId = `${siteOrigin}/#organization`;
+            const websiteId = `${siteOrigin}/#website`;
             const jsonLd: Record<string, unknown> = {
               '@context': 'https://schema.org',
               '@graph': [
@@ -215,17 +218,31 @@ export default defineConfig(() => {
                   '@id': orgId,
                   name: 'BrainBuzz Pakistan',
                   url: `${siteOrigin}/`,
+                  email: 'info@orionfx.net',
                   description:
                     'BrainBuzz Pakistan offers free online MCQ practice, Matric and Intermediate exam preparation, board past papers, chapter-wise tests and CSS, NTS and competitive exam resources in English and Urdu.',
                 },
+                ...(item.path === '/about/'
+                  ? [
+                      {
+                        '@type': 'WebSite',
+                        '@id': websiteId,
+                        url: `${siteOrigin}/`,
+                        name: 'BrainBuzz Pakistan',
+                        publisher: {'@id': orgId},
+                        inLanguage: ['en', 'ur'],
+                      },
+                    ]
+                  : []),
                 {
-                  '@type': 'WebPage',
+                  '@type': item.path === '/about/' ? 'AboutPage' : 'WebPage',
                   '@id': fullPageUrl,
                   name: item.title,
                   description: item.description,
                   url: fullPageUrl,
-                  isPartOf: {'@id': orgId},
+                  isPartOf: {'@id': item.path === '/about/' ? websiteId : orgId},
                   publisher: {'@id': orgId},
+                  ...(item.path === '/about/' ? {about: {'@id': orgId}} : {}),
                   ...(item.dateModified ? {dateModified: item.dateModified} : {}),
                   inLanguage: ['en', 'ur'],
                 },

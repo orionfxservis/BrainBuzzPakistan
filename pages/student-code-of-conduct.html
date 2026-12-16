@@ -10,16 +10,16 @@
     <title>Student Code of Conduct – BrainBuzz Pakistan</title>
     <meta
       name="description"
-      content="Read the BrainBuzz Pakistan Student Code of Conduct covering academic honesty, fair MCQ practice, student safety, account security, respectful behaviour and responsible learning."
+      content="Read the BrainBuzz Pakistan Student Code of Conduct. Learn the rules for academic honesty, fair MCQ practice, student safety, account security and responsible learning."
     />
     <meta
       name="keywords"
-      content="BrainBuzz Pakistan Student Code of Conduct, Student Code of Conduct Pakistan, Online Learning Rules, Academic Honesty, Student Online Safety, MCQ Practice Rules, Fair Online Examination, Student Account Security"
+      content="BrainBuzz Pakistan Student Code of Conduct, Student Code of Conduct Pakistan, Online Learning Rules for Students, Academic Honesty and Integrity, Online MCQ Test Rules, Student Safety Online, Responsible Online Learning, Student Account Security"
     />
     <meta property="og:title" content="Student Code of Conduct – BrainBuzz Pakistan" />
     <meta
       property="og:description"
-      content="Learn the rules for fair, safe and responsible participation in BrainBuzz Pakistan's online learning and examination-preparation platform."
+      content="Read the BrainBuzz Pakistan Student Code of Conduct. Learn the rules for academic honesty, fair MCQ practice, student safety, account security and responsible learning."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://brainbuzzpakistan.site.je/student-code-of-conduct/" />
@@ -32,7 +32,7 @@
     <meta name="twitter:title" content="Student Code of Conduct – BrainBuzz Pakistan" />
     <meta
       name="twitter:description"
-      content="Learn the rules for fair, safe and responsible participation in BrainBuzz Pakistan's online learning and examination-preparation platform."
+      content="Read the BrainBuzz Pakistan Student Code of Conduct. Learn the rules for academic honesty, fair MCQ practice, student safety, account security and responsible learning."
     />
     <meta name="twitter:image" content="https://brainbuzzpakistan.site.je/assets/og-brainbuzz.jpg" />
     <meta name="twitter:image:alt" content="BrainBuzz Pakistan Student Code of Conduct and Responsible Learning" />
@@ -42,11 +42,22 @@
         "@context": "https://schema.org",
         "@graph": [
           {
+            "@type": "EducationalOrganization",
+            "@id": "https://brainbuzzpakistan.site.je/#organization",
+            "name": "BrainBuzz Pakistan",
+            "url": "https://brainbuzzpakistan.site.je/",
+            "email": "info@orionfx.net",
+            "description": "BrainBuzz Pakistan offers free online MCQ practice, Matric and Intermediate exam preparation, board past papers, chapter-wise tests and CSS, NTS and competitive exam resources in English and Urdu."
+          },
+          {
             "@type": "WebPage",
             "@id": "https://brainbuzzpakistan.site.je/student-code-of-conduct/",
             "name": "Student Code of Conduct – BrainBuzz Pakistan",
-            "description": "Read the BrainBuzz Pakistan Student Code of Conduct covering academic honesty, fair MCQ practice, student safety, account security, respectful behaviour and responsible learning.",
+            "description": "Read the BrainBuzz Pakistan Student Code of Conduct. Learn the rules for academic honesty, fair MCQ practice, student safety, account security and responsible learning.",
             "url": "https://brainbuzzpakistan.site.je/student-code-of-conduct/",
+            "isPartOf": { "@id": "https://brainbuzzpakistan.site.je/#organization" },
+            "publisher": { "@id": "https://brainbuzzpakistan.site.je/#organization" },
+            "dateModified": "2026-12-16",
             "inLanguage": ["en", "ur"]
           },
           {
@@ -245,10 +256,17 @@
       }
 
       h1 {
-        margin: 0 0 14px;
+        margin: 0 0 10px;
         font-size: clamp(24px, 4vw, 34px);
         font-weight: 800;
         line-height: 1.2;
+      }
+
+      .banner-intro {
+        margin: 0 0 16px;
+        font-size: 14.5px;
+        line-height: 1.7;
+        color: var(--mut);
       }
 
       .meta-grid {
@@ -267,6 +285,67 @@
         color: var(--ink);
       }
 
+      .toc-box {
+        background: var(--surface);
+        border: 1px solid var(--ln);
+        border-radius: 24px;
+        padding: 22px 24px;
+        box-shadow: var(--shadow-panel);
+        margin-bottom: 24px;
+      }
+
+      .toc-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .toc-header h2 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .toc-quick {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .toc-quick a {
+        font-size: 12px;
+        font-weight: 700;
+        padding: 6px 11px;
+        border-radius: 10px;
+        border: 1px solid var(--ln);
+        background: var(--surface-soft);
+        color: var(--co);
+        text-decoration: none;
+      }
+
+      .toc-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 6px 16px;
+        font-size: 13px;
+      }
+
+      .toc-grid a {
+        color: var(--mut);
+        font-weight: 600;
+        text-decoration: none;
+        padding: 3px 0;
+        display: block;
+      }
+
+      .toc-grid a:hover {
+        color: var(--co);
+      }
+
       .panel {
         background: var(--surface);
         border: 1px solid var(--ln);
@@ -276,6 +355,10 @@
         display: flex;
         flex-direction: column;
         gap: 26px;
+      }
+
+      .section {
+        scroll-margin-top: 84px;
       }
 
       .section h2 {
@@ -320,6 +403,74 @@
         margin-bottom: 4px;
       }
 
+      .highlight-box {
+        padding: 20px 22px;
+        border-radius: 20px;
+        border: 1px solid var(--ln);
+        background: var(--surface-soft);
+      }
+
+      .highlight-box.danger {
+        border-color: rgba(244, 63, 94, 0.3);
+        background: rgba(244, 63, 94, 0.06);
+      }
+
+      .highlight-kicker {
+        font-size: 11.5px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--co);
+        margin-bottom: 4px;
+      }
+
+      .highlight-kicker.te {
+        color: var(--te);
+      }
+
+      .highlight-kicker.danger {
+        color: #f43f5e;
+      }
+
+      .contact-card {
+        margin-top: 10px;
+        padding: 16px 18px;
+        border-radius: 18px;
+        border: 1px solid var(--ln);
+        background: var(--surface-soft);
+        font-size: 14px;
+        line-height: 1.8;
+        color: var(--mut);
+      }
+
+      .faq-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-top: 10px;
+      }
+
+      .faq-item {
+        padding: 16px 18px;
+        border-radius: 18px;
+        border: 1px solid var(--ln);
+        background: var(--surface-soft);
+      }
+
+      .faq-item h3 {
+        margin: 0 0 6px;
+        font-size: 15.5px;
+        font-weight: 800;
+        color: var(--ink);
+      }
+
+      .faq-item p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.7;
+        color: var(--mut);
+      }
+
       a.ext-link,
       a.inline-link {
         color: var(--co);
@@ -342,6 +493,13 @@
         display: flex;
         flex-direction: column;
         gap: 8px;
+      }
+
+      .commitment-box h2 {
+        margin: 0 0 4px;
+        font-size: 19px;
+        font-weight: 800;
+        color: var(--ink);
       }
 
       .commitment-box strong {
@@ -521,9 +679,19 @@
       <div class="banner">
         <div class="eyebrow">Legal &amp; Policies</div>
         <h1>Student Code of Conduct – BrainBuzz Pakistan</h1>
+        <p class="banner-intro">
+          Standards of academic honesty, respectful behaviour, student safety, account security and responsible learning
+          for students preparing for Matric, Intermediate, board and competitive examinations across Pakistan.
+        </p>
         <div class="meta-grid">
-          <div><strong>Effective Date:</strong> 12 December 2026</div>
-          <div><strong>Last Updated:</strong> 12 December 2026</div>
+          <div><strong>Effective Date:</strong> 16 December 2026</div>
+          <div><strong>Last Updated:</strong> 16 December 2026</div>
+          <div><strong>Platform:</strong> BrainBuzz Pakistan</div>
+          <div><strong>Developer / Operator:</strong> Orion Fx</div>
+          <div>
+            <strong>Contact Email:</strong>
+            <a href="mailto:info@orionfx.net" class="ext-link">info@orionfx.net</a>
+          </div>
           <div>
             <strong>Website:</strong>
             <a
@@ -534,403 +702,620 @@
               >https://brainbuzzpakistan.site.je/</a
             >
           </div>
-          <div><strong>Platform Operator:</strong> Orion Fx</div>
         </div>
       </div>
 
+      <nav class="toc-box" aria-label="Student Code of Conduct Table of Contents">
+        <div class="toc-header">
+          <h2>Table of Contents &amp; Quick Navigation</h2>
+          <div class="toc-quick">
+            <a href="#section-4">Academic Honesty</a>
+            <a href="#section-7">Account Security</a>
+            <a href="#section-14">Prohibited Activities</a>
+            <a href="#section-23">Contact &amp; Reporting</a>
+            <a href="#conduct-faq">FAQs</a>
+          </div>
+        </div>
+        <div class="toc-grid">
+          <a href="#section-1">1. Introduction</a>
+          <a href="#section-2">2. Who Must Follow This Code?</a>
+          <a href="#section-3">3. Respectful Behaviour</a>
+          <a href="#section-4">4. Academic Honesty &amp; Integrity</a>
+          <a href="#section-5">5. MCQs, Quizzes &amp; Mock Tests</a>
+          <a href="#section-6">6. Leaderboards &amp; Competitions</a>
+          <a href="#section-7">7. Account Security &amp; Responsibility</a>
+          <a href="#section-8">8. Protection of Personal Information</a>
+          <a href="#section-9">9. Prohibited Content</a>
+          <a href="#section-10">10. Educational Content &amp; IP</a>
+          <a href="#section-11">11. Paid Learning Access</a>
+          <a href="#section-12">12. Respect for Teachers</a>
+          <a href="#section-13">13. Reporting Content Issues</a>
+          <a href="#section-14">14. Prohibited Technical Activities</a>
+          <a href="#section-15">15. Child &amp; Minor Protection</a>
+          <a href="#section-16">16. Misuse of Platform Features</a>
+          <a href="#section-17">17. Consequences of Violations</a>
+          <a href="#section-18">18. Reporting, Review &amp; Appeals</a>
+          <a href="#section-19">19. No Guarantee of Academic Results</a>
+          <a href="#section-20">20. Independent Educational Platform</a>
+          <a href="#section-21">21. Changes to This Code</a>
+          <a href="#section-22">22. Acceptance &amp; Acknowledgement</a>
+          <a href="#section-23">23. Contact and Support</a>
+          <a href="#conduct-faq">Frequently Asked Questions (12)</a>
+        </div>
+      </nav>
+
       <article class="panel">
-        <section class="section">
+        <section id="section-1" class="section">
           <h2>1. Introduction</h2>
+          <p>Welcome to BrainBuzz Pakistan.</p>
           <p>
-            <strong>BrainBuzz Pakistan</strong> is an online educational and examination-preparation platform designed to
-            help students improve their knowledge, practise academic questions, prepare for examinations and develop
-            better learning habits.
+            <strong>BrainBuzz Pakistan</strong> is an independent educational platform designed to help students across
+            Pakistan practise, learn and prepare for academic examinations (including Matric, Intermediate and board
+            examinations) and competitive tests through online MCQs, quizzes, mock tests, educational resources and
+            other learning facilities.
           </p>
           <p>
-            This Student Code of Conduct (“Code”) establishes the standards of behaviour expected from everyone using
-            BrainBuzz Pakistan.
+            This Student Code of Conduct establishes the standards of behaviour expected from everyone using BrainBuzz
+            Pakistan.
           </p>
-          <p>Our objective is to maintain a safe, respectful, fair and productive learning environment for students.</p>
-          <p>Every student is expected to:</p>
+          <p>Our objectives are to:</p>
           <ul>
-            <li>Respect other students and platform users.</li>
-            <li>Maintain honesty in learning and assessments.</li>
-            <li>Use educational resources responsibly.</li>
-            <li>Protect their account and personal information.</li>
-            <li>Follow platform rules and security requirements.</li>
-            <li>Respect the intellectual property rights of Orion Fx and third parties.</li>
-            <li>Avoid activities that may harm the platform or other users.</li>
+            <li>Promote responsible learning and academic honesty.</li>
+            <li>Maintain a respectful and supportive educational environment.</li>
+            <li>Protect students, teachers, contributors and other users.</li>
+            <li>Prevent cheating, misuse, harassment and unauthorised activities.</li>
+            <li>Protect the platform's educational content, technology and resources.</li>
+            <li>Encourage fair participation in quizzes, tests and learning activities.</li>
           </ul>
           <p>
-            By registering for or using BrainBuzz Pakistan, you agree to follow this Code together with the
+            By using BrainBuzz Pakistan, students are expected to follow this Code of Conduct, together with the
             <a href="./terms-of-service.html" class="inline-link">Terms of Service</a> and
             <a href="./policy.html" class="inline-link">Privacy Policy</a>.
           </p>
         </section>
 
-        <section class="section">
-          <h2>2. Scope and Applicability</h2>
-          <p>This Code applies to all users accessing BrainBuzz Pakistan, including:</p>
+        <section id="section-2" class="section">
+          <h2>2. Who Must Follow This Code?</h2>
+          <p>This Code applies to:</p>
           <ul>
-            <li>School students.</li>
-            <li>College students.</li>
-            <li>Intermediate students.</li>
-            <li>O-Level and A-Level students.</li>
-            <li>Competitive examination candidates.</li>
-            <li>Free account holders.</li>
-            <li>Paid subscription holders.</li>
-            <li>Students participating in quizzes, mock tests and daily challenges.</li>
-            <li>Users accessing study resources and educational materials.</li>
+            <li>Students registered on BrainBuzz Pakistan.</li>
+            <li>Students using free educational facilities.</li>
+            <li>Students purchasing paid learning access.</li>
+            <li>Students participating in MCQ practice and mock examinations.</li>
+            <li>Users participating in quizzes, challenges or leaderboards, where available.</li>
+            <li>Users submitting feedback, questions or support requests.</li>
+            <li>Teachers and educational contributors when interacting with student-facing platform features.</li>
           </ul>
-          <p>It applies to all available platform features, including:</p>
+          <p>All users must behave responsibly and respect the rights of others.</p>
+        </section>
+
+        <section id="section-3" class="section">
+          <h2>3. Respectful Behaviour</h2>
+          <p>Every student must contribute to a respectful learning environment.</p>
+          <p>Students must:</p>
           <ul>
-            <li>MCQs and practice questions.</li>
-            <li>Online quizzes.</li>
+            <li>Treat other students, teachers, contributors and support personnel respectfully.</li>
+            <li>Use appropriate and polite language.</li>
+            <li>Avoid abusive, insulting, threatening or discriminatory communication.</li>
+            <li>Respect different academic abilities, backgrounds and opinions.</li>
+            <li>Avoid personal attacks, bullying or humiliation.</li>
+            <li>Communicate honestly when requesting assistance.</li>
+            <li>Respect the privacy and personal boundaries of other users.</li>
+          </ul>
+          <p>
+            BrainBuzz Pakistan does not tolerate harassment, intimidation, bullying or deliberate disruption of the
+            educational environment.
+          </p>
+        </section>
+
+        <section id="section-4" class="section highlight-box">
+          <div class="highlight-kicker">Core Academic Rule</div>
+          <h2>4. Academic Honesty and Integrity</h2>
+          <p>Academic honesty is an essential part of learning.</p>
+          <p>
+            Students are expected to use BrainBuzz Pakistan to improve their knowledge and understanding rather than
+            manipulate results or misrepresent their abilities.
+          </p>
+          <p>Students must not:</p>
+          <ul>
+            <li>Cheat during quizzes, mock tests or other assessments.</li>
+            <li>Use unauthorised assistance where independent work is required.</li>
+            <li>Manipulate scores, rankings, points or performance records.</li>
+            <li>Submit another person's work as their own.</li>
+            <li>Misrepresent their examination preparation or academic achievements.</li>
+            <li>Share answers for the purpose of enabling cheating in an active assessment.</li>
+            <li>Use automated tools, scripts or other methods to manipulate assessment outcomes.</li>
+          </ul>
+          <p>
+            Students are encouraged to review explanations, understand incorrect answers and practise independently.
+          </p>
+        </section>
+
+        <section id="section-5" class="section">
+          <h2>5. Responsible Use of MCQs, Quizzes and Mock Tests</h2>
+          <p>
+            BrainBuzz Pakistan may provide MCQs, chapter-wise practice, quizzes, mock tests and other educational
+            materials.
+          </p>
+          <p>Students should:</p>
+          <ul>
+            <li>Read each question carefully.</li>
+            <li>Select answers honestly.</li>
+            <li>Use explanations to understand concepts.</li>
+            <li>Practise regularly and responsibly.</li>
+            <li>Avoid attempting to manipulate assessment systems.</li>
+            <li>Respect any instructions provided for a particular test.</li>
+            <li>Report questions or answers that appear incorrect.</li>
+          </ul>
+          <p>
+            Students should understand that practice scores are learning indicators and do not guarantee actual
+            examination results.
+          </p>
+        </section>
+
+        <section id="section-6" class="section">
+          <h2>6. Fair Use of Leaderboards and Competitions</h2>
+          <p>
+            Where leaderboards, challenges, rankings or other competitive features are available, students must
+            participate fairly.
+          </p>
+          <p>Prohibited activities include:</p>
+          <ul>
+            <li>Creating multiple accounts to manipulate rankings.</li>
+            <li>Using scripts, bots or automated tools to increase scores.</li>
+            <li>Exploiting technical errors to gain an unfair advantage.</li>
+            <li>Falsifying achievements or results.</li>
+            <li>Interfering with another student's account or performance.</li>
+            <li>Attempting to modify scores or ranking information without authorisation.</li>
+          </ul>
+          <p>
+            BrainBuzz Pakistan may review suspicious activity and take appropriate action to maintain fair participation.
+          </p>
+        </section>
+
+        <section id="section-7" class="section highlight-box">
+          <div class="highlight-kicker te">Account Safety Rule</div>
+          <h2>7. Account Security and Responsibility</h2>
+          <p>Students are responsible for protecting their accounts.</p>
+          <p>Students must:</p>
+          <ul>
+            <li>Provide accurate registration information.</li>
+            <li>Keep passwords and authentication codes confidential.</li>
+            <li>Avoid sharing account credentials.</li>
+            <li>Sign out when using shared or public devices.</li>
+            <li>Inform the platform about suspected unauthorised account access.</li>
+            <li>Avoid accessing another person's account without permission.</li>
+            <li>Not attempt to bypass account security.</li>
+          </ul>
+          <p>Students must not create accounts using false identities or information intended to deceive the platform.</p>
+          <p>If a student believes their account has been compromised, they should contact the platform promptly.</p>
+        </section>
+
+        <section id="section-8" class="section">
+          <h2>8. Protection of Personal Information</h2>
+          <p>Students must respect their own privacy and the privacy of others.</p>
+          <p>Students should not:</p>
+          <ul>
+            <li>Publish another person's private information without permission.</li>
+            <li>Share passwords, authentication codes or confidential account information.</li>
+            <li>Disclose private contact details through public interactions.</li>
+            <li>Impersonate another student, teacher or platform representative.</li>
+            <li>Use platform communication facilities to collect personal information improperly.</li>
+            <li>Share sensitive personal documents unless specifically required through an authorised and secure process.</li>
+          </ul>
+          <p>Students under 18 should seek guidance from a parent or guardian when necessary.</p>
+          <p>
+            BrainBuzz Pakistan's collection and use of personal information are explained in its
+            <a href="./policy.html" class="inline-link">Privacy Policy</a>.
+          </p>
+        </section>
+
+        <section id="section-9" class="section">
+          <h2>9. Prohibited Content and Communication</h2>
+          <p>Students must not submit, upload, transmit or share content that:</p>
+          <ul>
+            <li>Is abusive, threatening, harassing or intimidating.</li>
+            <li>Contains hate speech or discriminatory attacks.</li>
+            <li>Is sexually explicit or inappropriate for an educational environment.</li>
+            <li>Promotes violence, illegal activities or harmful behaviour.</li>
+            <li>Contains malware, malicious links or harmful files.</li>
+            <li>Violates another person's privacy or intellectual property rights.</li>
+            <li>Is misleading, fraudulent or deliberately disruptive.</li>
+            <li>Is unrelated spam or unauthorised commercial promotion.</li>
+          </ul>
+          <p>The platform may restrict content or interactions that violate these standards.</p>
+        </section>
+
+        <section id="section-10" class="section">
+          <h2>10. Respect for Educational Content and Intellectual Property</h2>
+          <p>BrainBuzz Pakistan may provide original or appropriately sourced educational materials, including:</p>
+          <ul>
+            <li>Multiple-choice questions.</li>
+            <li>Explanations and learning notes.</li>
+            <li>Chapter-wise tests.</li>
             <li>Mock examinations.</li>
-            <li>Daily challenges.</li>
-            <li>Leaderboards and achievement features.</li>
-            <li>Student dashboards and profiles.</li>
-            <li>Bookmarks and saved questions.</li>
-            <li>Comments, feedback and support facilities, where available.</li>
-            <li>Other educational resources, tools and announcements made available through the platform.</li>
+            <li>Study guides and educational resources.</li>
+            <li>Platform graphics, designs and other materials.</li>
           </ul>
-        </section>
-
-        <section class="section">
-          <h2>3. Core Values and Expectations</h2>
-          <p>
-            BrainBuzz Pakistan is built on trust, academic honesty and mutual respect. All users are expected to uphold
-            the following three pillars across every study session and interaction:
-          </p>
-
-          <h3>3.1 Academic Integrity and Honest Learning</h3>
-          <p>
-            True learning happens when students test their own understanding honestly. Students should attempt
-            questions, practice tests and timed mock exams independently so their scores, analytics and progress
-            trackers accurately reflect areas for improvement.
-          </p>
-
-          <h3>3.2 Respectful Conduct and Student Safety</h3>
-          <p>
-            Every learner deserves a welcoming and distraction-free study space. Users must treat fellow students,
-            teachers, parents and platform administrators with courtesy and avoid offensive, intimidating or disruptive
-            behaviour.
-          </p>
-
-          <h3>3.3 Responsible Use of Platform Resources</h3>
-          <p>
-            Educational materials, server capacity and support channels exist to help students succeed. Users must not
-            abuse, overload, scrape or redistribute platform features or resources in ways that harm learning access for
-            others.
-          </p>
-        </section>
-
-        <section class="section">
-          <h2>4. Account Registration and Identity Honesty</h2>
-          <p>When creating or maintaining a BrainBuzz Pakistan account, students must:</p>
+          <p>Students may use permitted educational resources for personal learning and examination preparation.</p>
+          <p>Students must not:</p>
           <ul>
-            <li>Provide accurate registration information and keep profile details truthful.</li>
-            <li>Select an appropriate display name that is respectful and does not impersonate another student, teacher or official authority.</li>
-            <li>Avoid creating duplicate, automated or misleading accounts to manipulate rankings or bypass restrictions.</li>
-            <li>Ensure that any account used by a minor has appropriate parent or legal guardian awareness and consent where required.</li>
+            <li>Copy or redistribute protected content for commercial purposes without permission.</li>
+            <li>Reproduce substantial platform content on another website or application without authorisation.</li>
+            <li>Sell or commercially distribute platform materials without permission.</li>
+            <li>Remove copyright notices or ownership information.</li>
+            <li>Claim BrainBuzz Pakistan content as their own original work.</li>
+            <li>Attempt to extract protected content through unauthorised scraping or automated collection.</li>
           </ul>
+          <p>
+            Where third-party educational materials are provided, applicable ownership and usage rights must also be
+            respected.
+          </p>
         </section>
 
-        <section class="section">
-          <h2>5. Account Security and Credential Protection</h2>
-          <p>Protecting account credentials keeps your study history and personal data safe:</p>
+        <section id="section-11" class="section">
+          <h2>11. Responsible Use of Paid Learning Access</h2>
+          <p>BrainBuzz Pakistan may offer free and paid educational facilities.</p>
+          <p>Students purchasing paid access must:</p>
           <ul>
-            <li>Keep your login password confidential and never share it with friends, classmates or unknown third parties.</li>
-            <li>Log out from shared or public devices (such as school computer labs or libraries) after finishing a study session.</li>
-            <li>Do not attempt to log into, guess credentials for or access another user's account.</li>
-            <li>Report suspected unauthorized access promptly using the official support channel.</li>
+            <li>Review the package details before making payment.</li>
+            <li>Check the applicable class, subjects and examination season.</li>
+            <li>Use the purchased access according to the displayed conditions.</li>
+            <li>Avoid sharing paid account access with unauthorised users.</li>
+            <li>Not attempt to bypass payment or access restrictions.</li>
+            <li>Keep payment confirmations and relevant transaction information.</li>
           </ul>
+          <p>Paid access does not grant ownership of educational content or permission to redistribute it.</p>
+          <p>
+            The applicable pricing, access duration, renewal and refund conditions are explained in the
+            <a href="./terms-of-service.html" class="inline-link">Terms of Service</a> and displayed purchase
+            information.
+          </p>
         </section>
 
-        <section class="section">
-          <h2>6. Academic Honesty in MCQs, Quizzes and Mock Tests</h2>
-          <p>
-            Practice MCQs, chapter quizzes and timed mock exams are designed to prepare students for real board and
-            competitive assessments. Students must not:
-          </p>
+        <section id="section-12" class="section">
+          <h2>12. Respect for Teachers and Educational Contributors</h2>
+          <p>Students must treat teachers, question contributors and educational content providers respectfully.</p>
+          <p>Students should:</p>
           <ul>
-            <li>Use scripts, bots, browser extensions or automated tools to answer quizzes or inflate accuracy statistics.</li>
-            <li>Falsify, alter or forge downloadable scorecards, certificates or practice results to mislead teachers, parents or institutions.</li>
-            <li>Use BrainBuzz Pakistan during an official school, board or competitive examination where electronic devices or external assistance are prohibited.</li>
-            <li>Present informal platform mock scores as official examination board grades or verified credentials.</li>
+            <li>Provide constructive feedback.</li>
+            <li>Report factual or educational errors politely.</li>
+            <li>Avoid personal attacks against contributors.</li>
+            <li>Respect the time and effort involved in preparing educational materials.</li>
+            <li>Avoid falsely accusing contributors of misconduct.</li>
+            <li>Not copy or misuse contributor materials.</li>
           </ul>
+          <p>BrainBuzz Pakistan may review reported content and take appropriate action where necessary.</p>
         </section>
 
-        <section class="section">
-          <h2>7. Fair Participation in Leaderboards, Streaks and Daily Challenges</h2>
-          <p>
-            Where leaderboards, study streaks, badges and daily challenges are available, they are meant to reward
-            genuine effort and consistent revision. Users must not:
-          </p>
+        <section id="section-13" class="section">
+          <h2>13. Reporting Incorrect or Inappropriate Content</h2>
+          <p>Students are encouraged to report:</p>
           <ul>
-            <li>Create multiple accounts to boost scores or dominate leaderboard positions.</li>
-            <li>Exploit technical bugs, timing glitches or repeat submissions to farm artificial points.</li>
-            <li>Coordinate score manipulation or use offensive display names on public rankings.</li>
+            <li>Incorrect MCQ answers.</li>
+            <li>Ambiguous or misleading questions.</li>
+            <li>Broken links or technical errors.</li>
+            <li>Inappropriate or abusive content.</li>
+            <li>Suspected cheating or score manipulation.</li>
+            <li>Security concerns.</li>
+            <li>Misuse of educational resources.</li>
           </ul>
           <p>
-            BrainBuzz Pakistan reserves the right to recalculate, adjust or remove scores, streaks and leaderboard
-            entries where unfair manipulation is detected.
+            Reports should be truthful, specific and submitted through available platform support or contact facilities.
           </p>
+          <p>Students must not knowingly submit false, malicious or misleading reports against other users.</p>
         </section>
 
-        <section class="section">
-          <h2>8. Respectful Communication, Feedback and Community Behaviour</h2>
-          <p>
-            When submitting question error reports, feedback, support messages or interacting with any community feature,
-            users must communicate respectfully and constructively. Content must not include profanity, personal insults,
-            spam, promotional links, misleading claims or irrelevant distractions.
-          </p>
-        </section>
-
-        <section class="section">
-          <h2>9. Zero Tolerance for Harassment, Bullying and Discrimination</h2>
-          <p>
-            BrainBuzz Pakistan maintains a strict policy against harassment, cyberbullying, intimidation, hate speech and
-            discrimination based on gender, religion, ethnicity, language, region, disability, socioeconomic background
-            or academic performance. Any user engaging in abusive or threatening conduct may face immediate account
-            restriction or permanent removal.
-          </p>
-        </section>
-
-        <section class="section">
-          <h2>10. Protection of Minors and Parental/Guardian Supervision</h2>
-          <p>
-            Many BrainBuzz Pakistan users are school and intermediate students under 18 years of age. All users must help
-            keep the platform safe for younger learners:
-          </p>
+        <section id="section-14" class="section highlight-box danger">
+          <div class="highlight-kicker danger">Prohibited Security &amp; System Activities</div>
+          <h2>14. Prohibited Technical Activities</h2>
+          <p>Students and other users must not attempt to:</p>
           <ul>
-            <li>Never request or share private contact information such as personal phone numbers, home addresses or social media handles of minors.</li>
-            <li>Do not send inappropriate, mature or unsafe content through any platform channel.</li>
-            <li>Parents and legal guardians are encouraged to monitor study activity and configure parent notification preferences responsibly.</li>
+            <li>Hack, disrupt or damage the website.</li>
+            <li>Access restricted administrative areas.</li>
+            <li>Bypass authentication or security controls.</li>
+            <li>Interfere with databases or platform services.</li>
+            <li>Upload malicious code or harmful files.</li>
+            <li>Exploit vulnerabilities for personal benefit.</li>
+            <li>Conduct unauthorised security testing.</li>
+            <li>Use automated requests that overload or disrupt the platform.</li>
+            <li>Access, alter or delete another user's information without authorisation.</li>
           </ul>
+          <p>Security vulnerabilities should be reported responsibly to the platform rather than exploited.</p>
         </section>
 
-        <section class="section">
-          <h2>11. Privacy and Protection of Personal Information</h2>
-          <p>
-            Students must respect the privacy of others and protect their own sensitive information. Never upload or
-            transmit another person's personal details, private academic records, passwords or payment details without
-            authorization. Please review our <a href="./policy.html" class="inline-link">Privacy Policy</a> for full
-            details on how student records and account information are handled.
-          </p>
-        </section>
-
-        <section class="section">
-          <h2>12. Respect for Intellectual Property and Educational Content</h2>
-          <p>
-            Question banks, explanations, Bilingual Urdu/English translations, study notes, user interface design and
-            platform branding belong to <strong>Orion Fx</strong> or respective rightsholders. Students may print or save
-            personal scorecards and study privately for examination preparation, but must not copy, scrape, republish,
-            resell or redistribute platform materials on other websites, apps, messaging groups or commercial
-            publications without prior written permission.
-          </p>
-        </section>
-
-        <section class="section">
-          <h2>13. Acceptable Technical Use and System Integrity</h2>
-          <p>To ensure reliable availability for all learners across Pakistan, users must not:</p>
+        <section id="section-15" class="section">
+          <h2>15. Child and Minor User Protection</h2>
+          <p>BrainBuzz Pakistan may be used by school and college students, including individuals under 18.</p>
+          <p>We encourage parents and guardians to guide younger students in responsible internet use.</p>
+          <p>Younger users should:</p>
           <ul>
-            <li>Attempt to bypass authentication, role permissions, rate limits or Firestore security rules.</li>
-            <li>Run automated crawlers, scrapers, stress tests or denial-of-service attempts against the platform.</li>
-            <li>Upload malicious scripts, deceptive files or exploit code.</li>
-            <li>Reverse-engineer, tamper with or disrupt client or server functionality.</li>
+            <li>Use the platform for educational purposes.</li>
+            <li>Avoid sharing unnecessary personal information.</li>
+            <li>Never disclose passwords or verification codes.</li>
+            <li>Inform a parent or guardian about suspicious interactions.</li>
+            <li>Seek parental or guardian guidance for paid purchases and important account decisions.</li>
+            <li>Report inappropriate communication or content.</li>
           </ul>
+          <p>
+            Parents and guardians should review the
+            <a href="./policy.html" class="inline-link">Privacy Policy</a> and
+            <a href="./terms-of-service.html" class="inline-link">Terms of Service</a> for further information about
+            student accounts and personal information.
+          </p>
         </section>
 
-        <section class="section">
-          <h2>14. Paid Access, Subscriptions and Payment Honesty</h2>
-          <p>
-            Where paid class-based subscriptions (such as the PKR 299 per class per examination season model) are offered,
-            students and parents must:
-          </p>
+        <section id="section-16" class="section">
+          <h2>16. Misuse of Platform Features</h2>
+          <p>Students must use all available features according to their intended educational purpose.</p>
+          <p>Misuse includes:</p>
           <ul>
-            <li>Complete payments only through officially displayed BrainBuzz Pakistan channels.</li>
-            <li>Submit accurate, genuine transaction references and avoid fabricated payment screenshots or chargeback abuse.</li>
-            <li>Avoid sharing paid account credentials across unrelated users in violation of subscription terms.</li>
+            <li>Attempting to manipulate test results.</li>
+            <li>Abusing feedback or reporting facilities.</li>
+            <li>Sending spam through support or communication channels.</li>
+            <li>Interfering with other users' learning activities.</li>
+            <li>Circumventing free or paid access restrictions.</li>
+            <li>Exploiting bugs or technical weaknesses.</li>
+            <li>Using the platform for unrelated unlawful activities.</li>
           </ul>
+          <p>BrainBuzz Pakistan may investigate suspected misuse and take proportionate action.</p>
         </section>
 
-        <section class="section">
-          <h2>15. Use of Study Resources, Past Papers and Competitive Exam Prep</h2>
+        <section id="section-17" class="section">
+          <h2>17. Consequences of Violating This Code</h2>
           <p>
-            BrainBuzz Pakistan is an independent supplementary platform covering school, college and competitive
-            examination preparation. Students must verify official syllabi, examination dates, rules and results directly
-            with their school, college, university or official examination board (such as BSEK, BIEK, FBISE, BISE boards,
-            AKU-EB or Cambridge International).
+            Violations may result in appropriate action depending on their seriousness, frequency, impact and available
+            evidence.
           </p>
-        </section>
-
-        <section class="section">
-          <h2>16. Responsible Reporting of Errors, Bugs and Security Concerns</h2>
-          <p>
-            If you notice an incorrect MCQ answer key, a translation error, a broken feature or a potential security
-            vulnerability, please report it constructively through the
-            <a href="../contact/" class="inline-link">official BrainBuzz Pakistan contact or support facility</a>. Do not
-            exploit a technical bug or publicly share sensitive security details in a way that puts student accounts at
-            risk.
-          </p>
-        </section>
-
-        <section class="section">
-          <h2>17. Prohibited Activities Summary</h2>
-          <p>In summary, the following actions are strictly prohibited across the platform:</p>
+          <p>Possible actions include:</p>
           <ol>
-            <li>Cheating, score manipulation or automated quiz solving.</li>
-            <li>Creating fake identities or impersonating teachers, students or administrators.</li>
-            <li>Harassing, bullying, threatening or discriminating against any user.</li>
-            <li>Sharing or harvesting personal data of minors or other students.</li>
-            <li>Scraping, copying or commercially redistributing platform MCQs and study content.</li>
-            <li>Attempting unauthorized access, bypassing payment checks or disrupting platform security.</li>
-            <li>Submitting spam, malicious links or false payment claims.</li>
+            <li>Informal warning.</li>
+            <li>Formal account warning.</li>
+            <li>Removal or restriction of inappropriate content.</li>
+            <li>Temporary restriction of selected features.</li>
+            <li>Temporary suspension of an account.</li>
+            <li>Permanent account termination for serious or repeated violations.</li>
+            <li>Referral to relevant authorities where legally necessary.</li>
           </ol>
+          <p>
+            BrainBuzz Pakistan may take immediate protective action where there is a serious security risk, threat, abuse
+            or potential harm to another user.
+          </p>
+          <p>Any review or enforcement action should be proportionate to the circumstances.</p>
         </section>
 
-        <section class="section">
-          <h2>18. Monitoring, Review and Fair Investigation</h2>
+        <section id="section-18" class="section">
+          <h2>18. Reporting, Review and Appeals</h2>
           <p>
-            Orion Fx may review automated system alerts, reported conduct, unusual quiz submission patterns or support
-            complaints to protect platform fairness and student safety. Reviews are conducted reasonably and fairly
-            based on available technical and account evidence while respecting user privacy.
+            Students who believe that an enforcement action was incorrect may contact BrainBuzz Pakistan through the
+            available support facilities.
           </p>
-        </section>
-
-        <section class="section">
-          <h2>19. Enforcement and Disciplinary Levels</h2>
-          <p>
-            Depending on the severity, frequency and impact of a violation, BrainBuzz Pakistan may take proportionate
-            corrective action under the following framework:
-          </p>
+          <p>A request should include:</p>
           <ul>
-            <li>
-              <strong>Level 1 – Informal Reminder or Warning:</strong> Applied for minor or accidental first-time
-              issues, reminding the student of expected conduct.
-            </li>
-            <li>
-              <strong>Level 2 – Feature Restriction or Score Adjustment:</strong> Removal of manipulated points, streak
-              resets, leaderboard removal or restriction of specific interactive features.
-            </li>
-            <li>
-              <strong>Level 3 – Temporary Account Suspension:</strong> Time-limited suspension of account access
-              following repeated violations or verified misconduct.
-            </li>
-            <li>
-              <strong>Level 4 – Extended or Permanent Account Termination:</strong> Permanent closure of an account for
-              severe academic fraud, content theft, harassment or repeated breach of platform rules.
-            </li>
-            <li>
-              <strong>Level 5 – Escalation for Serious Misuse or Legal Risk:</strong> Preservation of relevant
-              technical records and escalation to parents, institutions or appropriate legal authorities where unlawful
-              conduct, child safety risks or cyberattacks occur.
-            </li>
+            <li>The student's registered account details, where appropriate.</li>
+            <li>A description of the issue.</li>
+            <li>Relevant dates or transaction references, if applicable.</li>
+            <li>Any supporting information.</li>
           </ul>
-        </section>
-
-        <section class="section">
-          <h2>20. Immediate Restrictions for Serious Risks</h2>
           <p>
-            While warnings are used where reasonable, Orion Fx reserves the right to restrict or suspend an account
-            immediately without prior notice when there is a credible threat to student safety, minor protection,
-            payment integrity, system security or legal compliance.
+            The platform may review the available information and communicate its decision through the available contact
+            channel.
           </p>
+          <p>Submitting an appeal does not guarantee that an enforcement action will be reversed.</p>
         </section>
 
-        <section class="section">
-          <h2>21. Student Appeals and Review Process</h2>
+        <section id="section-19" class="section">
+          <h2>19. No Guarantee of Academic Results</h2>
+          <p>BrainBuzz Pakistan is an educational and examination-preparation platform.</p>
           <p>
-            If you believe your account was restricted, a score was adjusted in error or a warning was issued unfairly,
-            you (or your parent or legal guardian, if under 18) may request a review. Please contact support through the
-            <a href="../contact/" class="inline-link">official BrainBuzz Pakistan contact or support facility</a> with
-            your registered display name, approximate date of the action and a clear explanation. Appeals are reviewed in
-            good faith and a response will be provided where practical.
+            The platform aims to support learning through practice questions, mock tests, study resources and other
+            educational features.
           </p>
-        </section>
-
-        <section class="section">
-          <h2>22. Relationship with Terms of Service and Privacy Policy</h2>
+          <p>However:</p>
+          <ul>
+            <li>Practice results do not guarantee actual examination performance.</li>
+            <li>Questions may differ from official examination papers.</li>
+            <li>Examination formats and syllabuses may change.</li>
+            <li>Students remain responsible for reviewing official examination requirements.</li>
+            <li>BrainBuzz Pakistan does not guarantee admission, grades, marks, employment or examination success.</li>
+          </ul>
           <p>
-            This Student Code of Conduct supplements and forms part of your agreement to use BrainBuzz Pakistan alongside
-            our <a href="./terms-of-service.html" class="inline-link">Terms of Service</a> and
-            <a href="./policy.html" class="inline-link">Privacy Policy</a>. In the event of any conflict regarding legal
-            rights or service terms, the Terms of Service will govern.
+            Students should use official board and examination authority information alongside the platform's learning
+            resources.
           </p>
         </section>
 
-        <section class="section">
-          <h2>23. Account Deletion and Ongoing Obligations</h2>
+        <section id="section-20" class="section">
+          <h2>20. Independent Educational Platform</h2>
+          <p>BrainBuzz Pakistan is an independent educational platform operated by <strong>Orion Fx</strong>.</p>
           <p>
-            Students may choose to permanently remove their account at any time using the
-            <a href="../delete-account/" class="inline-link">Delete My Account</a> page. Deleting an account does not
-            excuse prior intellectual property violations, payment fraud or security incidents that require ongoing legal
-            or protective review.
+            Unless expressly stated otherwise, BrainBuzz Pakistan is not an official website, representative or
+            affiliated organisation of any examination board, educational institution or government authority.
+          </p>
+          <p>
+            References to examination boards, classes, subjects and syllabuses are provided for educational
+            identification and preparation purposes.
+          </p>
+          <p>
+            Students should consult the relevant official authorities for final examination schedules, registration
+            requirements, official results and examination notices.
           </p>
         </section>
 
-        <section class="section">
-          <h2>24. Changes and Updates to This Code</h2>
-          <p>
-            Orion Fx may update this Student Code of Conduct as new educational features, assessment formats or safety
-            standards are introduced. Updates will be posted on this page with an updated “Last Updated” date. Continued
-            use of BrainBuzz Pakistan after updates take effect indicates acceptance of the revised Code.
-          </p>
+        <section id="section-21" class="section">
+          <h2>21. Changes to This Code</h2>
+          <p>BrainBuzz Pakistan may update this Student Code of Conduct to reflect:</p>
+          <ul>
+            <li>New educational features.</li>
+            <li>Changes in platform functionality.</li>
+            <li>Updated student protection measures.</li>
+            <li>Security improvements.</li>
+            <li>Changes in applicable legal requirements.</li>
+            <li>Improvements to academic integrity and fair participation standards.</li>
+          </ul>
+          <p>The updated version will be published on this page with a revised “Last Updated” date.</p>
+          <p>Students should review the Code periodically.</p>
         </section>
 
-        <section class="section">
-          <h2>25. Contact, Support and Reporting Violations</h2>
+        <section id="section-22" class="section">
+          <h2>22. Acceptance and Acknowledgement</h2>
           <p>
-            To report misconduct, submit an academic correction, appeal an account restriction or ask questions about
-            this Code, please reach out through the
-            <a href="../contact/" class="inline-link">official BrainBuzz Pakistan contact or support facility</a>.
+            By creating an account or using BrainBuzz Pakistan, students are expected to follow the applicable platform
+            rules and behave responsibly.
           </p>
           <p>
-            <strong>Platform:</strong> BrainBuzz Pakistan<br />
-            <strong>Platform Operator:</strong> Orion Fx<br />
-            <strong>Website:</strong>
-            <a
-              href="https://brainbuzzpakistan.site.je/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="ext-link"
-              >https://brainbuzzpakistan.site.je/</a
-            ><br />
-            <strong>GitHub Repository:</strong>
-            <a
-              href="https://github.com/orionfxservis/BrainBuzzPakistan"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="ext-link"
-              >https://github.com/orionfxservis/BrainBuzzPakistan</a
-            >
+            Where formal acceptance is required, the platform should present this Code separately from the
+            <a href="./terms-of-service.html" class="inline-link">Terms of Service</a> and
+            <a href="./policy.html" class="inline-link">Privacy Policy</a>, with clear descriptions of each document.
           </p>
           <p>
-            Please never share passwords, verification codes or sensitive personal data in public comments or unprotected
-            messages.
+            Students should not be treated as having given formal consent through a pre-selected checkbox or an unclear
+            combined acceptance statement.
           </p>
+          <p>For users under 18, appropriate parent or guardian involvement should be considered where required.</p>
         </section>
 
-        <section class="section">
-          <h2>26. Final Acknowledgment</h2>
+        <section id="section-23" class="section">
+          <h2>23. Contact and Support</h2>
+          <p>For questions, complaints or reports concerning this Student Code of Conduct, contact:</p>
+          <div class="contact-card">
+            <div><strong>Platform:</strong> BrainBuzz Pakistan</div>
+            <div><strong>Developer / Operator:</strong> Orion Fx</div>
+            <div>
+              <strong>Email:</strong>
+              <a href="mailto:info@orionfx.net" class="ext-link">info@orionfx.net</a>
+            </div>
+            <div>
+              <strong>Website:</strong>
+              <a
+                href="https://brainbuzzpakistan.site.je/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ext-link"
+                >https://brainbuzzpakistan.site.je/</a
+              >
+            </div>
+            <div>
+              <strong>Contact Page:</strong>
+              <a href="../contact/" class="inline-link">https://brainbuzzpakistan.site.je/contact/</a>
+            </div>
+          </div>
+        </section>
+
+        <hr class="divider" />
+
+        <section id="conduct-faq" class="section">
+          <h2>Frequently Asked Questions (FAQs)</h2>
           <p>
-            By using BrainBuzz Pakistan, you affirm your commitment to learning honestly, treating fellow students with
-            respect, safeguarding your account and upholding the standards set out in this Student Code of Conduct.
+            Direct answers to common questions about student behaviour, academic honesty, account security, error
+            reporting and platform policies on BrainBuzz Pakistan.
           </p>
+          <div class="faq-grid">
+            <div class="faq-item">
+              <h3>1. What is the BrainBuzz Pakistan Student Code of Conduct?</h3>
+              <p>
+                It is a set of rules and expectations designed to promote academic honesty, respectful behaviour,
+                student privacy and responsible use of the BrainBuzz Pakistan educational platform.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>2. Who must follow the Student Code of Conduct?</h3>
+              <p>
+                All students and other users participating in BrainBuzz Pakistan learning activities, accounts, quizzes,
+                mock tests and available interactive features must follow the applicable rules.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>3. Can students cheat in online MCQ tests?</h3>
+              <p>
+                No. Students must participate honestly and must not manipulate scores, rankings or assessment results.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>4. Can students share their BrainBuzz Pakistan accounts?</h3>
+              <p>
+                Students should not share account credentials or allow unauthorised users to access their accounts.
+                Account access must follow the
+                <a href="./terms-of-service.html" class="inline-link">Terms of Service</a>.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>5. Can students copy MCQs and educational materials?</h3>
+              <p>
+                Students may use permitted materials for personal learning. Copying, redistributing or commercially
+                selling protected platform content without permission is prohibited.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>6. What happens if a student violates the Code?</h3>
+              <p>
+                Depending on the seriousness of the violation, the platform may issue a warning, restrict features,
+                suspend an account or terminate access.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>7. Can a student report an incorrect MCQ?</h3>
+              <p>
+                Yes. Students are encouraged to report incorrect answers, unclear questions, broken links and other
+                educational or technical issues through available support facilities.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>8. How does BrainBuzz Pakistan protect younger students?</h3>
+              <p>
+                The platform aims to support responsible educational use and protect student privacy. Parents and
+                guardians are encouraged to guide younger users and review the
+                <a href="./policy.html" class="inline-link">Privacy Policy</a> and
+                <a href="./terms-of-service.html" class="inline-link">Terms of Service</a>.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>9. Does BrainBuzz Pakistan guarantee examination success?</h3>
+              <p>
+                No. The platform provides educational practice and preparation resources but cannot guarantee examination
+                marks, admission, grades or success.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>10. Is BrainBuzz Pakistan an official examination board website?</h3>
+              <p>
+                No. BrainBuzz Pakistan is an independent educational platform operated by Orion Fx. Students should
+                consult official examination authorities for official information.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>11. Can students appeal an account suspension?</h3>
+              <p>
+                Students may contact the platform and request a review of an enforcement decision. The platform may
+                consider the available evidence and circumstances.
+              </p>
+            </div>
+            <div class="faq-item">
+              <h3>12. Where can students get help?</h3>
+              <p>
+                Students can contact BrainBuzz Pakistan through
+                <a href="mailto:info@orionfx.net" class="inline-link">info@orionfx.net</a> or the
+                <a href="../contact/" class="inline-link">Contact page</a> at
+                <a href="../contact/" class="inline-link">https://brainbuzzpakistan.site.je/contact/</a>.
+              </p>
+            </div>
+          </div>
         </section>
 
         <hr class="divider" />
 
         <div class="commitment-box">
-          <strong>Our Commitment to Students</strong>
+          <h2>Our Commitment to Students</h2>
           <p>
-            BrainBuzz Pakistan is committed to maintaining a safe, respectful, fair and supportive digital study space
-            where students across Pakistan can build confidence, track real progress and prepare honestly for academic
-            success.
+            BrainBuzz Pakistan believes that education should encourage curiosity, honesty, discipline and continuous
+            improvement.
           </p>
-          <p><strong>Learn Smart. Practice More. Achieve Higher.</strong></p>
-          <p><strong>BrainBuzz Pakistan — Designed and Developed by Orion Fx.</strong></p>
+          <p>
+            We aim to provide students with a respectful learning environment where they can practise, improve their
+            knowledge and prepare for academic and competitive examinations responsibly.
+          </p>
+          <p><strong>Learn Honestly. Practise Regularly. Respect Everyone. Achieve Through Knowledge.</strong></p>
+          <p><strong>BrainBuzz Pakistan – Learn, Practice and Prepare with Confidence.</strong></p>
         </div>
       </article>
     </main>

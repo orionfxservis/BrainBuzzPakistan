@@ -166,6 +166,8 @@ function buildStructuredData(entry: SeoRouteEntry, canonicalUrl: string): Record
       ? window.location.origin
       : 'https://brainbuzzpakistan.site.je';
   const orgId = `${origin}${toHref('/')}#organization`;
+  const websiteId = `${origin}${toHref('/')}#website`;
+  const isAbout = entry.path === '/about/';
 
   const graph: Array<Record<string, unknown>> = [
     {
@@ -173,17 +175,31 @@ function buildStructuredData(entry: SeoRouteEntry, canonicalUrl: string): Record
       '@id': orgId,
       name: 'BrainBuzz Pakistan',
       url: `${origin}${toHref('/')}`,
+      email: 'info@orionfx.net',
       description:
         'BrainBuzz Pakistan offers free online MCQ practice, Matric and Intermediate exam preparation, board past papers, chapter-wise tests and CSS, NTS and competitive exam resources in English and Urdu.',
     },
+    ...(isAbout
+      ? [
+          {
+            '@type': 'WebSite',
+            '@id': websiteId,
+            url: `${origin}${toHref('/')}`,
+            name: 'BrainBuzz Pakistan',
+            publisher: { '@id': orgId },
+            inLanguage: ['en', 'ur'],
+          },
+        ]
+      : []),
     {
-      '@type': 'WebPage',
+      '@type': isAbout ? 'AboutPage' : 'WebPage',
       '@id': canonicalUrl,
       url: canonicalUrl,
       name: entry.title,
       description: entry.description,
-      isPartOf: { '@id': orgId },
+      isPartOf: { '@id': isAbout ? websiteId : orgId },
       publisher: { '@id': orgId },
+      ...(isAbout ? { about: { '@id': orgId } } : {}),
       ...(entry.dateModified ? { dateModified: entry.dateModified } : {}),
       inLanguage: ['en', 'ur'],
     },
@@ -204,7 +220,9 @@ function buildStructuredData(entry: SeoRouteEntry, canonicalUrl: string): Record
       acc += `/${seg}`;
       const matched = getSeoEntryByPath(`${acc}/`);
       const label =
-        matched?.path === '/terms-of-service/'
+        matched?.path === '/about/'
+          ? 'About Us'
+          : matched?.path === '/terms-of-service/'
           ? 'Terms of Service'
           : matched?.path === '/privacy-policy/'
             ? 'Privacy Policy'

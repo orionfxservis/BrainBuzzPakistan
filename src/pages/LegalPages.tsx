@@ -3,6 +3,7 @@ import { AlertTriangle, Cookie, FileText, Scale, ShieldCheck, Trash2 } from 'luc
 import { PageBanner } from '../components/ui/PlatformUI';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { triggerCookieSettings } from '../components/CookieConsentBanner';
 import { assetUrl } from '../lib/router';
 import type { PageRoute } from '../types';
 
@@ -2376,6 +2377,33 @@ export const TermsOfServicePage: React.FC<LegalPageProps> = ({ onNavigate }) => 
   );
 };
 
+const CONDUCT_TOC_ITEMS = [
+  { id: 'conduct-section-1', label: '1. Introduction' },
+  { id: 'conduct-section-2', label: '2. Who Must Follow This Code?' },
+  { id: 'conduct-section-3', label: '3. Respectful Behaviour' },
+  { id: 'conduct-section-4', label: '4. Academic Honesty & Integrity' },
+  { id: 'conduct-section-5', label: '5. MCQs, Quizzes & Mock Tests' },
+  { id: 'conduct-section-6', label: '6. Leaderboards & Competitions' },
+  { id: 'conduct-section-7', label: '7. Account Security & Responsibility' },
+  { id: 'conduct-section-8', label: '8. Protection of Personal Info' },
+  { id: 'conduct-section-9', label: '9. Prohibited Content' },
+  { id: 'conduct-section-10', label: '10. Educational Content & IP' },
+  { id: 'conduct-section-11', label: '11. Paid Learning Access' },
+  { id: 'conduct-section-12', label: '12. Respect for Teachers' },
+  { id: 'conduct-section-13', label: '13. Reporting Content Issues' },
+  { id: 'conduct-section-14', label: '14. Prohibited Technical Activities' },
+  { id: 'conduct-section-15', label: '15. Child & Minor Protection' },
+  { id: 'conduct-section-16', label: '16. Misuse of Platform Features' },
+  { id: 'conduct-section-17', label: '17. Consequences of Violations' },
+  { id: 'conduct-section-18', label: '18. Reporting, Review & Appeals' },
+  { id: 'conduct-section-19', label: '19. No Result Guarantee' },
+  { id: 'conduct-section-20', label: '20. Independent Educational Platform' },
+  { id: 'conduct-section-21', label: '21. Changes to This Code' },
+  { id: 'conduct-section-22', label: '22. Acceptance & Acknowledgement' },
+  { id: 'conduct-section-23', label: '23. Contact and Support' },
+  { id: 'conduct-faq', label: 'Frequently Asked Questions (12)' },
+];
+
 export const CodeOfConductPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
   const { t } = useLanguage();
   return (
@@ -2387,24 +2415,33 @@ export const CodeOfConductPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
           icon={<Scale className="w-4 h-4" />}
           title={t('Student Code of Conduct – BrainBuzz Pakistan', 'طلباء کا ضابطۂ اخلاق – BrainBuzz Pakistan')}
           description={t(
-            'Effective Date: 12 December 2026 · Last Updated: 12 December 2026 · Platform Operator: Orion Fx',
-            'موثر تاریخ: 12 دسمبر 2026 · آخری اپڈیٹ: 12 دسمبر 2026 · منتظم: Orion Fx'
+            'Effective Date: 16 December 2026 · Last Updated: 16 December 2026 · Developer / Operator: Orion Fx · Contact: info@orionfx.net',
+            'موثر تاریخ: 16 دسمبر 2026 · آخری اپڈیٹ: 16 دسمبر 2026 · ڈویلپر و منتظم: Orion Fx · رابطہ: info@orionfx.net'
           )}
         />
 
-        <div className="bb-panel a grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm text-[var(--mut)]">
+        <div className="bb-panel a grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs sm:text-sm text-[var(--mut)]">
           <div>
             <strong className="text-[var(--ink)]">{t('Effective Date:', 'موثر تاریخ:')}</strong>{' '}
-            {t('12 December 2026', '12 دسمبر 2026')}
+            {t('16 December 2026', '16 دسمبر 2026')}
           </div>
           <div>
             <strong className="text-[var(--ink)]">{t('Last Updated:', 'آخری اپڈیٹ:')}</strong>{' '}
-            {t('12 December 2026', '12 دسمبر 2026')}
+            {t('16 December 2026', '16 دسمبر 2026')}
           </div>
           <div>
-            <strong className="text-[var(--ink)]">{t('Platform Operator:', 'پلیٹ فارم منتظم:')}</strong> Orion Fx
+            <strong className="text-[var(--ink)]">{t('Platform:', 'پلیٹ فارم:')}</strong> BrainBuzz Pakistan
           </div>
-          <div className="sm:col-span-2 lg:col-span-4">
+          <div>
+            <strong className="text-[var(--ink)]">{t('Developer / Operator:', 'ڈویلپر و منتظم:')}</strong> Orion Fx
+          </div>
+          <div>
+            <strong className="text-[var(--ink)]">{t('Contact Email:', 'رابطہ ای میل:')}</strong>{' '}
+            <a href="mailto:info@orionfx.net" dir="ltr" className="text-[var(--co)] font-bold underline break-all">
+              info@orionfx.net
+            </a>
+          </div>
+          <div>
             <strong className="text-[var(--ink)]">{t('Website:', 'ویب سائٹ:')}</strong>{' '}
             <a
               href="https://brainbuzzpakistan.site.je/"
@@ -2418,33 +2455,86 @@ export const CodeOfConductPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
           </div>
         </div>
 
+        <nav
+          dir="ltr"
+          aria-label="Student Code of Conduct Table of Contents"
+          className="bb-panel a space-y-4 text-left"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 className="text-base font-extrabold text-[var(--ink)] m-0">
+                Table of Contents &amp; Quick Navigation
+              </h2>
+              <p className="text-xs sm:text-sm text-[var(--mut)] m-0 mt-1">
+                Jump directly to any of the 23 sections below, key conduct rules, reporting options, or FAQs.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              <a
+                href="#conduct-section-4"
+                className="text-xs font-bold px-3 py-1.5 rounded-lg border border-[var(--ln)] bg-[var(--surface-soft)] text-[var(--co)] no-underline"
+              >
+                Academic Honesty
+              </a>
+              <a
+                href="#conduct-section-7"
+                className="text-xs font-bold px-3 py-1.5 rounded-lg border border-[var(--ln)] bg-[var(--surface-soft)] text-[var(--te)] no-underline"
+              >
+                Account Security
+              </a>
+              <a
+                href="#conduct-section-14"
+                className="text-xs font-bold px-3 py-1.5 rounded-lg border border-[var(--ln)] bg-[var(--surface-soft)] text-[var(--ink)] no-underline"
+              >
+                Prohibited Activities
+              </a>
+              <a
+                href="#conduct-faq"
+                className="text-xs font-bold px-3 py-1.5 rounded-lg border border-[var(--ln)] bg-[var(--surface-soft)] text-[var(--ink)] no-underline"
+              >
+                FAQs
+              </a>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-1.5 text-xs sm:text-[13px]">
+            {CONDUCT_TOC_ITEMS.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className="text-[var(--mut)] hover:text-[var(--co)] font-semibold py-0.5 transition-colors no-underline truncate"
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </nav>
+
         <article dir="ltr" className="bb-panel a space-y-7 text-sm text-[var(--mut)] leading-relaxed text-left">
-          <div className="space-y-2.5">
+          <div id="conduct-section-1" className="space-y-2.5 scroll-mt-24">
             <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">1. Introduction</h2>
+            <p className="m-0">Welcome to BrainBuzz Pakistan.</p>
             <p className="m-0">
-              <strong className="text-[var(--ink)]">BrainBuzz Pakistan</strong> is an online educational and
-              examination-preparation platform designed to help students improve their knowledge, practise academic
-              questions, prepare for examinations and develop better learning habits.
+              <strong className="text-[var(--ink)]">BrainBuzz Pakistan</strong> is an independent educational platform
+              designed to help students across Pakistan practise, learn and prepare for academic examinations (including
+              Matric, Intermediate and board examinations) and competitive tests through online MCQs, quizzes, mock
+              tests, educational resources and other learning facilities.
             </p>
             <p className="m-0">
-              This Student Code of Conduct (&ldquo;Code&rdquo;) establishes the standards of behaviour expected from
-              everyone using BrainBuzz Pakistan.
+              This Student Code of Conduct establishes the standards of behaviour expected from everyone using BrainBuzz
+              Pakistan.
             </p>
-            <p className="m-0">
-              Our objective is to maintain a safe, respectful, fair and productive learning environment for students.
-            </p>
-            <p className="m-0">Every student is expected to:</p>
+            <p className="m-0">Our objectives are to:</p>
             <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>Respect other students and platform users.</li>
-              <li>Maintain honesty in learning and assessments.</li>
-              <li>Use educational resources responsibly.</li>
-              <li>Protect their account and personal information.</li>
-              <li>Follow platform rules and security requirements.</li>
-              <li>Respect the intellectual property rights of Orion Fx and third parties.</li>
-              <li>Avoid activities that may harm the platform or other users.</li>
+              <li>Promote responsible learning and academic honesty.</li>
+              <li>Maintain a respectful and supportive educational environment.</li>
+              <li>Protect students, teachers, contributors and other users.</li>
+              <li>Prevent cheating, misuse, harassment and unauthorised activities.</li>
+              <li>Protect the platform&apos;s educational content, technology and resources.</li>
+              <li>Encourage fair participation in quizzes, tests and learning activities.</li>
             </ul>
             <p className="m-0">
-              By registering for or using BrainBuzz Pakistan, you agree to follow this Code together with the{' '}
+              By using BrainBuzz Pakistan, students are expected to follow this Code of Conduct, together with the{' '}
               <button
                 type="button"
                 onClick={() => onNavigate('terms')}
@@ -2453,366 +2543,492 @@ export const CodeOfConductPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
                 Terms of Service
               </button>{' '}
               and{' '}
-              <a
-                href={assetUrl('pages/policy.html')}
-                className="text-[var(--co)] font-bold underline"
+              <button
+                type="button"
+                onClick={() => onNavigate('privacy')}
+                className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer"
               >
                 Privacy Policy
-              </a>
+              </button>
               .
             </p>
           </div>
 
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">2. Scope and Applicability</h2>
-            <p className="m-0">This Code applies to all users accessing BrainBuzz Pakistan, including:</p>
+          <div id="conduct-section-2" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">2. Who Must Follow This Code?</h2>
+            <p className="m-0">This Code applies to:</p>
             <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>School students.</li>
-              <li>College students.</li>
-              <li>Intermediate students.</li>
-              <li>O-Level and A-Level students.</li>
-              <li>Competitive examination candidates.</li>
-              <li>Free account holders.</li>
-              <li>Paid subscription holders.</li>
-              <li>Students participating in quizzes, mock tests and daily challenges.</li>
-              <li>Users accessing study resources and educational materials.</li>
+              <li>Students registered on BrainBuzz Pakistan.</li>
+              <li>Students using free educational facilities.</li>
+              <li>Students purchasing paid learning access.</li>
+              <li>Students participating in MCQ practice and mock examinations.</li>
+              <li>Users participating in quizzes, challenges or leaderboards, where available.</li>
+              <li>Users submitting feedback, questions or support requests.</li>
+              <li>Teachers and educational contributors when interacting with student-facing platform features.</li>
             </ul>
-            <p className="m-0">It applies to all available platform features, including:</p>
+            <p className="m-0">All users must behave responsibly and respect the rights of others.</p>
+          </div>
+
+          <div id="conduct-section-3" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">3. Respectful Behaviour</h2>
+            <p className="m-0">Every student must contribute to a respectful learning environment.</p>
+            <p className="m-0">Students must:</p>
             <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>MCQs and practice questions.</li>
-              <li>Online quizzes.</li>
+              <li>Treat other students, teachers, contributors and support personnel respectfully.</li>
+              <li>Use appropriate and polite language.</li>
+              <li>Avoid abusive, insulting, threatening or discriminatory communication.</li>
+              <li>Respect different academic abilities, backgrounds and opinions.</li>
+              <li>Avoid personal attacks, bullying or humiliation.</li>
+              <li>Communicate honestly when requesting assistance.</li>
+              <li>Respect the privacy and personal boundaries of other users.</li>
+            </ul>
+            <p className="m-0">
+              BrainBuzz Pakistan does not tolerate harassment, intimidation, bullying or deliberate disruption of the
+              educational environment.
+            </p>
+          </div>
+
+          <div
+            id="conduct-section-4"
+            className="p-5 rounded-2xl border border-[var(--ln)] bg-[var(--surface-soft)] space-y-2.5 scroll-mt-24"
+          >
+            <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--co)]">
+              Core Academic Rule
+            </div>
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">4. Academic Honesty and Integrity</h2>
+            <p className="m-0">Academic honesty is an essential part of learning.</p>
+            <p className="m-0">
+              Students are expected to use BrainBuzz Pakistan to improve their knowledge and understanding rather than
+              manipulate results or misrepresent their abilities.
+            </p>
+            <p className="m-0">Students must not:</p>
+            <ul className="list-disc ps-5 m-0 space-y-1">
+              <li>Cheat during quizzes, mock tests or other assessments.</li>
+              <li>Use unauthorised assistance where independent work is required.</li>
+              <li>Manipulate scores, rankings, points or performance records.</li>
+              <li>Submit another person&apos;s work as their own.</li>
+              <li>Misrepresent their examination preparation or academic achievements.</li>
+              <li>Share answers for the purpose of enabling cheating in an active assessment.</li>
+              <li>Use automated tools, scripts or other methods to manipulate assessment outcomes.</li>
+            </ul>
+            <p className="m-0">
+              Students are encouraged to review explanations, understand incorrect answers and practise independently.
+            </p>
+          </div>
+
+          <div id="conduct-section-5" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
+              5. Responsible Use of MCQs, Quizzes and Mock Tests
+            </h2>
+            <p className="m-0">
+              BrainBuzz Pakistan may provide MCQs, chapter-wise practice, quizzes, mock tests and other educational
+              materials.
+            </p>
+            <p className="m-0">Students should:</p>
+            <ul className="list-disc ps-5 m-0 space-y-1">
+              <li>Read each question carefully.</li>
+              <li>Select answers honestly.</li>
+              <li>Use explanations to understand concepts.</li>
+              <li>Practise regularly and responsibly.</li>
+              <li>Avoid attempting to manipulate assessment systems.</li>
+              <li>Respect any instructions provided for a particular test.</li>
+              <li>Report questions or answers that appear incorrect.</li>
+            </ul>
+            <p className="m-0">
+              Students should understand that practice scores are learning indicators and do not guarantee actual
+              examination results.
+            </p>
+          </div>
+
+          <div id="conduct-section-6" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
+              6. Fair Use of Leaderboards and Competitions
+            </h2>
+            <p className="m-0">
+              Where leaderboards, challenges, rankings or other competitive features are available, students must
+              participate fairly.
+            </p>
+            <p className="m-0">Prohibited activities include:</p>
+            <ul className="list-disc ps-5 m-0 space-y-1">
+              <li>Creating multiple accounts to manipulate rankings.</li>
+              <li>Using scripts, bots or automated tools to increase scores.</li>
+              <li>Exploiting technical errors to gain an unfair advantage.</li>
+              <li>Falsifying achievements or results.</li>
+              <li>Interfering with another student&apos;s account or performance.</li>
+              <li>Attempting to modify scores or ranking information without authorisation.</li>
+            </ul>
+            <p className="m-0">
+              BrainBuzz Pakistan may review suspicious activity and take appropriate action to maintain fair
+              participation.
+            </p>
+          </div>
+
+          <div
+            id="conduct-section-7"
+            className="p-5 rounded-2xl border border-[var(--ln)] bg-[var(--surface-soft)] space-y-2.5 scroll-mt-24"
+          >
+            <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--te)]">
+              Account Safety Rule
+            </div>
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
+              7. Account Security and Responsibility
+            </h2>
+            <p className="m-0">Students are responsible for protecting their accounts.</p>
+            <p className="m-0">Students must:</p>
+            <ul className="list-disc ps-5 m-0 space-y-1">
+              <li>Provide accurate registration information.</li>
+              <li>Keep passwords and authentication codes confidential.</li>
+              <li>Avoid sharing account credentials.</li>
+              <li>Sign out when using shared or public devices.</li>
+              <li>Inform the platform about suspected unauthorised account access.</li>
+              <li>Avoid accessing another person&apos;s account without permission.</li>
+              <li>Not attempt to bypass account security.</li>
+            </ul>
+            <p className="m-0">
+              Students must not create accounts using false identities or information intended to deceive the platform.
+            </p>
+            <p className="m-0">
+              If a student believes their account has been compromised, they should contact the platform promptly.
+            </p>
+          </div>
+
+          <div id="conduct-section-8" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">8. Protection of Personal Information</h2>
+            <p className="m-0">Students must respect their own privacy and the privacy of others.</p>
+            <p className="m-0">Students should not:</p>
+            <ul className="list-disc ps-5 m-0 space-y-1">
+              <li>Publish another person&apos;s private information without permission.</li>
+              <li>Share passwords, authentication codes or confidential account information.</li>
+              <li>Disclose private contact details through public interactions.</li>
+              <li>Impersonate another student, teacher or platform representative.</li>
+              <li>Use platform communication facilities to collect personal information improperly.</li>
+              <li>Share sensitive personal documents unless specifically required through an authorised and secure process.</li>
+            </ul>
+            <p className="m-0">Students under 18 should seek guidance from a parent or guardian when necessary.</p>
+            <p className="m-0">
+              BrainBuzz Pakistan&apos;s collection and use of personal information are explained in its{' '}
+              <button
+                type="button"
+                onClick={() => onNavigate('privacy')}
+                className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer"
+              >
+                Privacy Policy
+              </button>
+              .
+            </p>
+          </div>
+
+          <div id="conduct-section-9" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
+              9. Prohibited Content and Communication
+            </h2>
+            <p className="m-0">Students must not submit, upload, transmit or share content that:</p>
+            <ul className="list-disc ps-5 m-0 space-y-1">
+              <li>Is abusive, threatening, harassing or intimidating.</li>
+              <li>Contains hate speech or discriminatory attacks.</li>
+              <li>Is sexually explicit or inappropriate for an educational environment.</li>
+              <li>Promotes violence, illegal activities or harmful behaviour.</li>
+              <li>Contains malware, malicious links or harmful files.</li>
+              <li>Violates another person&apos;s privacy or intellectual property rights.</li>
+              <li>Is misleading, fraudulent or deliberately disruptive.</li>
+              <li>Is unrelated spam or unauthorised commercial promotion.</li>
+            </ul>
+            <p className="m-0">The platform may restrict content or interactions that violate these standards.</p>
+          </div>
+
+          <div id="conduct-section-10" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
+              10. Respect for Educational Content and Intellectual Property
+            </h2>
+            <p className="m-0">
+              BrainBuzz Pakistan may provide original or appropriately sourced educational materials, including:
+            </p>
+            <ul className="list-disc ps-5 m-0 space-y-1">
+              <li>Multiple-choice questions.</li>
+              <li>Explanations and learning notes.</li>
+              <li>Chapter-wise tests.</li>
               <li>Mock examinations.</li>
-              <li>Daily challenges.</li>
-              <li>Leaderboards and achievement features.</li>
-              <li>Student dashboards and profiles.</li>
-              <li>Bookmarks and saved questions.</li>
-              <li>Comments, feedback and support facilities, where available.</li>
-              <li>Other educational resources, tools and announcements made available through the platform.</li>
+              <li>Study guides and educational resources.</li>
+              <li>Platform graphics, designs and other materials.</li>
             </ul>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">3. Core Values and Expectations</h2>
             <p className="m-0">
-              BrainBuzz Pakistan is built on trust, academic honesty and mutual respect. All users are expected to uphold
-              the following three pillars across every study session and interaction:
+              Students may use permitted educational resources for personal learning and examination preparation.
             </p>
-
-            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">
-              3.1 Academic Integrity and Honest Learning
-            </h3>
-            <p className="m-0">
-              True learning happens when students test their own understanding honestly. Students should attempt
-              questions, practice tests and timed mock exams independently so their scores, analytics and progress
-              trackers accurately reflect areas for improvement.
-            </p>
-
-            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">
-              3.2 Respectful Conduct and Student Safety
-            </h3>
-            <p className="m-0">
-              Every learner deserves a welcoming and distraction-free study space. Users must treat fellow students,
-              teachers, parents and platform administrators with courtesy and avoid offensive, intimidating or disruptive
-              behaviour.
-            </p>
-
-            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">
-              3.3 Responsible Use of Platform Resources
-            </h3>
-            <p className="m-0">
-              Educational materials, server capacity and support channels exist to help students succeed. Users must not
-              abuse, overload, scrape or redistribute platform features or resources in ways that harm learning access
-              for others.
-            </p>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              4. Account Registration and Identity Honesty
-            </h2>
-            <p className="m-0">When creating or maintaining a BrainBuzz Pakistan account, students must:</p>
+            <p className="m-0">Students must not:</p>
             <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>Provide accurate registration information and keep profile details truthful.</li>
-              <li>Select an appropriate display name that is respectful and does not impersonate another student, teacher or official authority.</li>
-              <li>Avoid creating duplicate, automated or misleading accounts to manipulate rankings or bypass restrictions.</li>
-              <li>Ensure that any account used by a minor has appropriate parent or legal guardian awareness and consent where required.</li>
+              <li>Copy or redistribute protected content for commercial purposes without permission.</li>
+              <li>Reproduce substantial platform content on another website or application without authorisation.</li>
+              <li>Sell or commercially distribute platform materials without permission.</li>
+              <li>Remove copyright notices or ownership information.</li>
+              <li>Claim BrainBuzz Pakistan content as their own original work.</li>
+              <li>Attempt to extract protected content through unauthorised scraping or automated collection.</li>
             </ul>
+            <p className="m-0">
+              Where third-party educational materials are provided, applicable ownership and usage rights must also be
+              respected.
+            </p>
           </div>
 
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              5. Account Security and Credential Protection
-            </h2>
-            <p className="m-0">Protecting account credentials keeps your study history and personal data safe:</p>
+          <div id="conduct-section-11" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">11. Responsible Use of Paid Learning Access</h2>
+            <p className="m-0">BrainBuzz Pakistan may offer free and paid educational facilities.</p>
+            <p className="m-0">Students purchasing paid access must:</p>
             <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>Keep your login password confidential and never share it with friends, classmates or unknown third parties.</li>
-              <li>Log out from shared or public devices (such as school computer labs or libraries) after finishing a study session.</li>
-              <li>Do not attempt to log into, guess credentials for or access another user&apos;s account.</li>
-              <li>Report suspected unauthorized access promptly using the official support channel.</li>
+              <li>Review the package details before making payment.</li>
+              <li>Check the applicable class, subjects and examination season.</li>
+              <li>Use the purchased access according to the displayed conditions.</li>
+              <li>Avoid sharing paid account access with unauthorised users.</li>
+              <li>Not attempt to bypass payment or access restrictions.</li>
+              <li>Keep payment confirmations and relevant transaction information.</li>
             </ul>
+            <p className="m-0">
+              Paid access does not grant ownership of educational content or permission to redistribute it.
+            </p>
+            <p className="m-0">
+              The applicable pricing, access duration, renewal and refund conditions are explained in the{' '}
+              <button
+                type="button"
+                onClick={() => onNavigate('terms')}
+                className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer"
+              >
+                Terms of Service
+              </button>{' '}
+              and displayed purchase information.
+            </p>
           </div>
 
-          <div className="space-y-2.5">
+          <div id="conduct-section-12" className="space-y-2.5 scroll-mt-24">
             <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              6. Academic Honesty in MCQs, Quizzes and Mock Tests
+              12. Respect for Teachers and Educational Contributors
             </h2>
             <p className="m-0">
-              Practice MCQs, chapter quizzes and timed mock exams are designed to prepare students for real board and
-              competitive assessments. Students must not:
+              Students must treat teachers, question contributors and educational content providers respectfully.
             </p>
+            <p className="m-0">Students should:</p>
             <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>Use scripts, bots, browser extensions or automated tools to answer quizzes or inflate accuracy statistics.</li>
-              <li>Falsify, alter or forge downloadable scorecards, certificates or practice results to mislead teachers, parents or institutions.</li>
-              <li>Use BrainBuzz Pakistan during an official school, board or competitive examination where electronic devices or external assistance are prohibited.</li>
-              <li>Present informal platform mock scores as official examination board grades or verified credentials.</li>
+              <li>Provide constructive feedback.</li>
+              <li>Report factual or educational errors politely.</li>
+              <li>Avoid personal attacks against contributors.</li>
+              <li>Respect the time and effort involved in preparing educational materials.</li>
+              <li>Avoid falsely accusing contributors of misconduct.</li>
+              <li>Not copy or misuse contributor materials.</li>
             </ul>
+            <p className="m-0">BrainBuzz Pakistan may review reported content and take appropriate action where necessary.</p>
           </div>
 
-          <div className="space-y-2.5">
+          <div id="conduct-section-13" className="space-y-2.5 scroll-mt-24">
             <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              7. Fair Participation in Leaderboards, Streaks and Daily Challenges
+              13. Reporting Incorrect or Inappropriate Content
             </h2>
-            <p className="m-0">
-              Where leaderboards, study streaks, badges and daily challenges are available, they are meant to reward
-              genuine effort and consistent revision. Users must not:
-            </p>
+            <p className="m-0">Students are encouraged to report:</p>
             <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>Create multiple accounts to boost scores or dominate leaderboard positions.</li>
-              <li>Exploit technical bugs, timing glitches or repeat submissions to farm artificial points.</li>
-              <li>Coordinate score manipulation or use offensive display names on public rankings.</li>
+              <li>Incorrect MCQ answers.</li>
+              <li>Ambiguous or misleading questions.</li>
+              <li>Broken links or technical errors.</li>
+              <li>Inappropriate or abusive content.</li>
+              <li>Suspected cheating or score manipulation.</li>
+              <li>Security concerns.</li>
+              <li>Misuse of educational resources.</li>
             </ul>
             <p className="m-0">
-              BrainBuzz Pakistan reserves the right to recalculate, adjust or remove scores, streaks and leaderboard
-              entries where unfair manipulation is detected.
+              Reports should be truthful, specific and submitted through available platform support or contact
+              facilities.
+            </p>
+            <p className="m-0">
+              Students must not knowingly submit false, malicious or misleading reports against other users.
             </p>
           </div>
 
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              8. Respectful Communication, Feedback and Community Behaviour
-            </h2>
-            <p className="m-0">
-              When submitting question error reports, feedback, support messages or interacting with any community
-              feature, users must communicate respectfully and constructively. Content must not include profanity,
-              personal insults, spam, promotional links, misleading claims or irrelevant distractions.
-            </p>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              9. Zero Tolerance for Harassment, Bullying and Discrimination
-            </h2>
-            <p className="m-0">
-              BrainBuzz Pakistan maintains a strict policy against harassment, cyberbullying, intimidation, hate speech
-              and discrimination based on gender, religion, ethnicity, language, region, disability, socioeconomic
-              background or academic performance. Any user engaging in abusive or threatening conduct may face immediate
-              account restriction or permanent removal.
-            </p>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              10. Protection of Minors and Parental/Guardian Supervision
-            </h2>
-            <p className="m-0">
-              Many BrainBuzz Pakistan users are school and intermediate students under 18 years of age. All users must
-              help keep the platform safe for younger learners:
-            </p>
+          <div
+            id="conduct-section-14"
+            className="p-5 rounded-2xl border border-rose-500/30 bg-rose-500/5 space-y-2.5 scroll-mt-24"
+          >
+            <div className="text-xs font-extrabold uppercase tracking-wider text-rose-500">
+              Prohibited Security &amp; System Activities
+            </div>
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">14. Prohibited Technical Activities</h2>
+            <p className="m-0">Students and other users must not attempt to:</p>
             <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>Never request or share private contact information such as personal phone numbers, home addresses or social media handles of minors.</li>
-              <li>Do not send inappropriate, mature or unsafe content through any platform channel.</li>
-              <li>Parents and legal guardians are encouraged to monitor study activity and configure parent notification preferences responsibly.</li>
+              <li>Hack, disrupt or damage the website.</li>
+              <li>Access restricted administrative areas.</li>
+              <li>Bypass authentication or security controls.</li>
+              <li>Interfere with databases or platform services.</li>
+              <li>Upload malicious code or harmful files.</li>
+              <li>Exploit vulnerabilities for personal benefit.</li>
+              <li>Conduct unauthorised security testing.</li>
+              <li>Use automated requests that overload or disrupt the platform.</li>
+              <li>Access, alter or delete another user&apos;s information without authorisation.</li>
             </ul>
+            <p className="m-0">
+              Security vulnerabilities should be reported responsibly to the platform rather than exploited.
+            </p>
           </div>
 
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              11. Privacy and Protection of Personal Information
-            </h2>
+          <div id="conduct-section-15" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">15. Child and Minor User Protection</h2>
             <p className="m-0">
-              Students must respect the privacy of others and protect their own sensitive information. Never upload or
-              transmit another person&apos;s personal details, private academic records, passwords or payment details
-              without authorization. Please review our{' '}
-              <a
-                href={assetUrl('pages/policy.html')}
-                className="text-[var(--co)] font-bold underline"
+              BrainBuzz Pakistan may be used by school and college students, including individuals under 18.
+            </p>
+            <p className="m-0">
+              We encourage parents and guardians to guide younger students in responsible internet use.
+            </p>
+            <p className="m-0">Younger users should:</p>
+            <ul className="list-disc ps-5 m-0 space-y-1">
+              <li>Use the platform for educational purposes.</li>
+              <li>Avoid sharing unnecessary personal information.</li>
+              <li>Never disclose passwords or verification codes.</li>
+              <li>Inform a parent or guardian about suspicious interactions.</li>
+              <li>Seek parental or guardian guidance for paid purchases and important account decisions.</li>
+              <li>Report inappropriate communication or content.</li>
+            </ul>
+            <p className="m-0">
+              Parents and guardians should review the{' '}
+              <button
+                type="button"
+                onClick={() => onNavigate('privacy')}
+                className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer"
               >
                 Privacy Policy
-              </a>{' '}
-              for full details on how student records and account information are handled.
-            </p>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              12. Respect for Intellectual Property and Educational Content
-            </h2>
-            <p className="m-0">
-              Question banks, explanations, Bilingual Urdu/English translations, study notes, user interface design and
-              platform branding belong to <strong className="text-[var(--ink)]">Orion Fx</strong> or respective
-              rightsholders. Students may print or save personal scorecards and study privately for examination
-              preparation, but must not copy, scrape, republish, resell or redistribute platform materials on other
-              websites, apps, messaging groups or commercial publications without prior written permission.
-            </p>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              13. Acceptable Technical Use and System Integrity
-            </h2>
-            <p className="m-0">To ensure reliable availability for all learners across Pakistan, users must not:</p>
-            <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>Attempt to bypass authentication, role permissions, rate limits or Firestore security rules.</li>
-              <li>Run automated crawlers, scrapers, stress tests or denial-of-service attempts against the platform.</li>
-              <li>Upload malicious scripts, deceptive files or exploit code.</li>
-              <li>Reverse-engineer, tamper with or disrupt client or server functionality.</li>
-            </ul>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              14. Paid Access, Subscriptions and Payment Honesty
-            </h2>
-            <p className="m-0">
-              Where paid class-based subscriptions (such as the PKR 299 per class per examination season model) are
-              offered, students and parents must:
-            </p>
-            <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>Complete payments only through officially displayed BrainBuzz Pakistan channels.</li>
-              <li>Submit accurate, genuine transaction references and avoid fabricated payment screenshots or chargeback abuse.</li>
-              <li>Avoid sharing paid account credentials across unrelated users in violation of subscription terms.</li>
-            </ul>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              15. Use of Study Resources, Past Papers and Competitive Exam Prep
-            </h2>
-            <p className="m-0">
-              BrainBuzz Pakistan is an independent supplementary platform covering school, college and competitive
-              examination preparation. Students must verify official syllabi, examination dates, rules and results
-              directly with their school, college, university or official examination board (such as BSEK, BIEK, FBISE,
-              BISE boards, AKU-EB or Cambridge International).
-            </p>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              16. Responsible Reporting of Errors, Bugs and Security Concerns
-            </h2>
-            <p className="m-0">
-              If you notice an incorrect MCQ answer key, a translation error, a broken feature or a potential security
-              vulnerability, please report it constructively through the{' '}
-              <button
-                type="button"
-                onClick={() => onNavigate('contact')}
-                className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer"
-              >
-                official BrainBuzz Pakistan contact or support facility
-              </button>
-              . Do not exploit a technical bug or publicly share sensitive security details in a way that puts student
-              accounts at risk.
-            </p>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">17. Prohibited Activities Summary</h2>
-            <p className="m-0">In summary, the following actions are strictly prohibited across the platform:</p>
-            <ol className="list-decimal ps-5 m-0 space-y-1">
-              <li>Cheating, score manipulation or automated quiz solving.</li>
-              <li>Creating fake identities or impersonating teachers, students or administrators.</li>
-              <li>Harassing, bullying, threatening or discriminating against any user.</li>
-              <li>Sharing or harvesting personal data of minors or other students.</li>
-              <li>Scraping, copying or commercially redistributing platform MCQs and study content.</li>
-              <li>Attempting unauthorized access, bypassing payment checks or disrupting platform security.</li>
-              <li>Submitting spam, malicious links or false payment claims.</li>
-            </ol>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              18. Monitoring, Review and Fair Investigation
-            </h2>
-            <p className="m-0">
-              Orion Fx may review automated system alerts, reported conduct, unusual quiz submission patterns or support
-              complaints to protect platform fairness and student safety. Reviews are conducted reasonably and fairly
-              based on available technical and account evidence while respecting user privacy.
-            </p>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              19. Enforcement and Disciplinary Levels
-            </h2>
-            <p className="m-0">
-              Depending on the severity, frequency and impact of a violation, BrainBuzz Pakistan may take proportionate
-              corrective action under the following framework:
-            </p>
-            <ul className="list-disc ps-5 m-0 space-y-1.5">
-              <li>
-                <strong className="text-[var(--ink)]">Level 1 – Informal Reminder or Warning:</strong> Applied for
-                minor or accidental first-time issues, reminding the student of expected conduct.
-              </li>
-              <li>
-                <strong className="text-[var(--ink)]">Level 2 – Feature Restriction or Score Adjustment:</strong>{' '}
-                Removal of manipulated points, streak resets, leaderboard removal or restriction of specific interactive
-                features.
-              </li>
-              <li>
-                <strong className="text-[var(--ink)]">Level 3 – Temporary Account Suspension:</strong> Time-limited
-                suspension of account access following repeated violations or verified misconduct.
-              </li>
-              <li>
-                <strong className="text-[var(--ink)]">Level 4 – Extended or Permanent Account Termination:</strong>{' '}
-                Permanent closure of an account for severe academic fraud, content theft, harassment or repeated breach
-                of platform rules.
-              </li>
-              <li>
-                <strong className="text-[var(--ink)]">Level 5 – Escalation for Serious Misuse or Legal Risk:</strong>{' '}
-                Preservation of relevant technical records and escalation to parents, institutions or appropriate legal
-                authorities where unlawful conduct, child safety risks or cyberattacks occur.
-              </li>
-            </ul>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              20. Immediate Restrictions for Serious Risks
-            </h2>
-            <p className="m-0">
-              While warnings are used where reasonable, Orion Fx reserves the right to restrict or suspend an account
-              immediately without prior notice when there is a credible threat to student safety, minor protection,
-              payment integrity, system security or legal compliance.
-            </p>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              21. Student Appeals and Review Process
-            </h2>
-            <p className="m-0">
-              If you believe your account was restricted, a score was adjusted in error or a warning was issued
-              unfairly, you (or your parent or legal guardian, if under 18) may request a review. Please contact support
-              through the{' '}
-              <button
-                type="button"
-                onClick={() => onNavigate('contact')}
-                className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer"
-              >
-                official BrainBuzz Pakistan contact or support facility
               </button>{' '}
-              with your registered display name, approximate date of the action and a clear explanation. Appeals are
-              reviewed in good faith and a response will be provided where practical.
+              and{' '}
+              <button
+                type="button"
+                onClick={() => onNavigate('terms')}
+                className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer"
+              >
+                Terms of Service
+              </button>{' '}
+              for further information about student accounts and personal information.
             </p>
           </div>
 
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              22. Relationship with Terms of Service and Privacy Policy
-            </h2>
+          <div id="conduct-section-16" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">16. Misuse of Platform Features</h2>
             <p className="m-0">
-              This Student Code of Conduct supplements and forms part of your agreement to use BrainBuzz Pakistan
-              alongside our{' '}
+              Students must use all available features according to their intended educational purpose.
+            </p>
+            <p className="m-0">Misuse includes:</p>
+            <ul className="list-disc ps-5 m-0 space-y-1">
+              <li>Attempting to manipulate test results.</li>
+              <li>Abusing feedback or reporting facilities.</li>
+              <li>Sending spam through support or communication channels.</li>
+              <li>Interfering with other users&apos; learning activities.</li>
+              <li>Circumventing free or paid access restrictions.</li>
+              <li>Exploiting bugs or technical weaknesses.</li>
+              <li>Using the platform for unrelated unlawful activities.</li>
+            </ul>
+            <p className="m-0">BrainBuzz Pakistan may investigate suspected misuse and take proportionate action.</p>
+          </div>
+
+          <div id="conduct-section-17" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">17. Consequences of Violating This Code</h2>
+            <p className="m-0">
+              Violations may result in appropriate action depending on their seriousness, frequency, impact and
+              available evidence.
+            </p>
+            <p className="m-0">Possible actions include:</p>
+            <ol className="list-decimal ps-5 m-0 space-y-1">
+              <li>Informal warning.</li>
+              <li>Formal account warning.</li>
+              <li>Removal or restriction of inappropriate content.</li>
+              <li>Temporary restriction of selected features.</li>
+              <li>Temporary suspension of an account.</li>
+              <li>Permanent account termination for serious or repeated violations.</li>
+              <li>Referral to relevant authorities where legally necessary.</li>
+            </ol>
+            <p className="m-0">
+              BrainBuzz Pakistan may take immediate protective action where there is a serious security risk, threat,
+              abuse or potential harm to another user.
+            </p>
+            <p className="m-0">Any review or enforcement action should be proportionate to the circumstances.</p>
+          </div>
+
+          <div id="conduct-section-18" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">18. Reporting, Review and Appeals</h2>
+            <p className="m-0">
+              Students who believe that an enforcement action was incorrect may contact BrainBuzz Pakistan through the
+              available support facilities.
+            </p>
+            <p className="m-0">A request should include:</p>
+            <ul className="list-disc ps-5 m-0 space-y-1">
+              <li>The student&apos;s registered account details, where appropriate.</li>
+              <li>A description of the issue.</li>
+              <li>Relevant dates or transaction references, if applicable.</li>
+              <li>Any supporting information.</li>
+            </ul>
+            <p className="m-0">
+              The platform may review the available information and communicate its decision through the available
+              contact channel.
+            </p>
+            <p className="m-0">Submitting an appeal does not guarantee that an enforcement action will be reversed.</p>
+          </div>
+
+          <div id="conduct-section-19" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">19. No Guarantee of Academic Results</h2>
+            <p className="m-0">BrainBuzz Pakistan is an educational and examination-preparation platform.</p>
+            <p className="m-0">
+              The platform aims to support learning through practice questions, mock tests, study resources and other
+              educational features.
+            </p>
+            <p className="m-0">However:</p>
+            <ul className="list-disc ps-5 m-0 space-y-1">
+              <li>Practice results do not guarantee actual examination performance.</li>
+              <li>Questions may differ from official examination papers.</li>
+              <li>Examination formats and syllabuses may change.</li>
+              <li>Students remain responsible for reviewing official examination requirements.</li>
+              <li>BrainBuzz Pakistan does not guarantee admission, grades, marks, employment or examination success.</li>
+            </ul>
+            <p className="m-0">
+              Students should use official board and examination authority information alongside the platform&apos;s
+              learning resources.
+            </p>
+          </div>
+
+          <div id="conduct-section-20" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">20. Independent Educational Platform</h2>
+            <p className="m-0">
+              BrainBuzz Pakistan is an independent educational platform operated by{' '}
+              <strong className="text-[var(--ink)]">Orion Fx</strong>.
+            </p>
+            <p className="m-0">
+              Unless expressly stated otherwise, BrainBuzz Pakistan is not an official website, representative or
+              affiliated organisation of any examination board, educational institution or government authority.
+            </p>
+            <p className="m-0">
+              References to examination boards, classes, subjects and syllabuses are provided for educational
+              identification and preparation purposes.
+            </p>
+            <p className="m-0">
+              Students should consult the relevant official authorities for final examination schedules, registration
+              requirements, official results and examination notices.
+            </p>
+          </div>
+
+          <div id="conduct-section-21" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">21. Changes to This Code</h2>
+            <p className="m-0">BrainBuzz Pakistan may update this Student Code of Conduct to reflect:</p>
+            <ul className="list-disc ps-5 m-0 space-y-1">
+              <li>New educational features.</li>
+              <li>Changes in platform functionality.</li>
+              <li>Updated student protection measures.</li>
+              <li>Security improvements.</li>
+              <li>Changes in applicable legal requirements.</li>
+              <li>Improvements to academic integrity and fair participation standards.</li>
+            </ul>
+            <p className="m-0">
+              The updated version will be published on this page with a revised &ldquo;Last Updated&rdquo; date.
+              Students should review the Code periodically.
+            </p>
+          </div>
+
+          <div id="conduct-section-22" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">22. Acceptance and Acknowledgement</h2>
+            <p className="m-0">
+              By creating an account or using BrainBuzz Pakistan, students are expected to follow the applicable
+              platform rules and behave responsibly.
+            </p>
+            <p className="m-0">
+              Where formal acceptance is required, the platform should present this Code separately from the{' '}
               <button
                 type="button"
                 onClick={() => onNavigate('terms')}
@@ -2821,68 +3037,41 @@ export const CodeOfConductPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
                 Terms of Service
               </button>{' '}
               and{' '}
-              <a
-                href={assetUrl('pages/policy.html')}
-                className="text-[var(--co)] font-bold underline"
+              <button
+                type="button"
+                onClick={() => onNavigate('privacy')}
+                className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer"
               >
                 Privacy Policy
-              </a>
-              . In the event of any conflict regarding legal rights or service terms, the Terms of Service will govern.
-            </p>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              23. Account Deletion and Ongoing Obligations
-            </h2>
-            <p className="m-0">
-              Students may choose to permanently remove their account at any time using the{' '}
-              <button
-                type="button"
-                onClick={() => onNavigate('delete-account')}
-                className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer"
-              >
-                Delete My Account
-              </button>{' '}
-              page. Deleting an account does not excuse prior intellectual property violations, payment fraud or
-              security incidents that require ongoing legal or protective review.
-            </p>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              24. Changes and Updates to This Code
-            </h2>
-            <p className="m-0">
-              Orion Fx may update this Student Code of Conduct as new educational features, assessment formats or safety
-              standards are introduced. Updates will be posted on this page with an updated &ldquo;Last Updated&rdquo;
-              date. Continued use of BrainBuzz Pakistan after updates take effect indicates acceptance of the revised
-              Code.
-            </p>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              25. Contact, Support and Reporting Violations
-            </h2>
-            <p className="m-0">
-              To report misconduct, submit an academic correction, appeal an account restriction or ask questions about
-              this Code, please reach out through the{' '}
-              <button
-                type="button"
-                onClick={() => onNavigate('contact')}
-                className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer"
-              >
-                official BrainBuzz Pakistan contact or support facility
               </button>
-              .
+              , with clear descriptions of each document.
             </p>
-            <div className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-soft)] space-y-1">
+            <p className="m-0">
+              Students should not be treated as having given formal consent through a pre-selected checkbox or an
+              unclear combined acceptance statement.
+            </p>
+            <p className="m-0">
+              For users under 18, appropriate parent or guardian involvement should be considered where required.
+            </p>
+          </div>
+
+          <div id="conduct-section-23" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">23. Contact and Support</h2>
+            <p className="m-0">
+              For questions, complaints or reports concerning this Student Code of Conduct, contact:
+            </p>
+            <div className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-soft)] space-y-1.5">
               <div>
                 <strong className="text-[var(--ink)]">Platform:</strong> BrainBuzz Pakistan
               </div>
               <div>
-                <strong className="text-[var(--ink)]">Platform Operator:</strong> Orion Fx
+                <strong className="text-[var(--ink)]">Developer / Operator:</strong> Orion Fx
+              </div>
+              <div>
+                <strong className="text-[var(--ink)]">Email:</strong>{' '}
+                <a href="mailto:info@orionfx.net" className="text-[var(--co)] font-bold underline break-all">
+                  info@orionfx.net
+                </a>
               </div>
               <div>
                 <strong className="text-[var(--ink)]">Website:</strong>{' '}
@@ -2896,29 +3085,164 @@ export const CodeOfConductPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
                 </a>
               </div>
               <div>
-                <strong className="text-[var(--ink)]">GitHub Repository:</strong>{' '}
-                <a
-                  href="https://github.com/orionfxservis/BrainBuzzPakistan"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[var(--co)] font-bold underline break-all"
+                <strong className="text-[var(--ink)]">Contact Page:</strong>{' '}
+                <button
+                  type="button"
+                  onClick={() => onNavigate('contact')}
+                  className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer"
                 >
-                  https://github.com/orionfxservis/BrainBuzzPakistan
-                </a>
+                  https://brainbuzzpakistan.site.je/contact/
+                </button>
               </div>
             </div>
-            <p className="m-0">
-              Please never share passwords, verification codes or sensitive personal data in public comments or
-              unprotected messages.
-            </p>
           </div>
 
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">26. Final Acknowledgment</h2>
-            <p className="m-0">
-              By using BrainBuzz Pakistan, you affirm your commitment to learning honestly, treating fellow students with
-              respect, safeguarding your account and upholding the standards set out in this Student Code of Conduct.
-            </p>
+          <hr className="border-0 border-t border-[var(--ln)] my-2" />
+
+          <div id="conduct-faq" className="space-y-4 scroll-mt-24">
+            <div>
+              <h2 className="text-xl font-extrabold text-[var(--ink)] m-0">Frequently Asked Questions (FAQs)</h2>
+              <p className="m-0 mt-1 text-xs sm:text-sm text-[var(--mut)]">
+                Direct answers to common questions about student behaviour, academic honesty, account security, error
+                reporting and platform policies on BrainBuzz Pakistan.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3">
+              {[
+                {
+                  q: '1. What is the BrainBuzz Pakistan Student Code of Conduct?',
+                  a: 'It is a set of rules and expectations designed to promote academic honesty, respectful behaviour, student privacy and responsible use of the BrainBuzz Pakistan educational platform.',
+                },
+                {
+                  q: '2. Who must follow the Student Code of Conduct?',
+                  a: 'All students and other users participating in BrainBuzz Pakistan learning activities, accounts, quizzes, mock tests and available interactive features must follow the applicable rules.',
+                },
+                {
+                  q: '3. Can students cheat in online MCQ tests?',
+                  a: 'No. Students must participate honestly and must not manipulate scores, rankings or assessment results.',
+                },
+              ].map((item) => (
+                <div
+                  key={item.q}
+                  className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-soft)] space-y-1.5"
+                >
+                  <h3 className="text-sm sm:text-base font-extrabold text-[var(--ink)] m-0">{item.q}</h3>
+                  <p className="m-0 text-xs sm:text-sm text-[var(--mut)]">{item.a}</p>
+                </div>
+              ))}
+
+              <div className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-soft)] space-y-1.5">
+                <h3 className="text-sm sm:text-base font-extrabold text-[var(--ink)] m-0">
+                  4. Can students share their BrainBuzz Pakistan accounts?
+                </h3>
+                <p className="m-0 text-xs sm:text-sm text-[var(--mut)]">
+                  Students should not share account credentials or allow unauthorised users to access their accounts.
+                  Account access must follow the{' '}
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('terms')}
+                    className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer"
+                  >
+                    Terms of Service
+                  </button>
+                  .
+                </p>
+              </div>
+
+              {[
+                {
+                  q: '5. Can students copy MCQs and educational materials?',
+                  a: 'Students may use permitted materials for personal learning. Copying, redistributing or commercially selling protected platform content without permission is prohibited.',
+                },
+                {
+                  q: '6. What happens if a student violates the Code?',
+                  a: 'Depending on the seriousness of the violation, the platform may issue a warning, restrict features, suspend an account or terminate access.',
+                },
+                {
+                  q: '7. Can a student report an incorrect MCQ?',
+                  a: 'Yes. Students are encouraged to report incorrect answers, unclear questions, broken links and other educational or technical issues through available support facilities.',
+                },
+              ].map((item) => (
+                <div
+                  key={item.q}
+                  className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-soft)] space-y-1.5"
+                >
+                  <h3 className="text-sm sm:text-base font-extrabold text-[var(--ink)] m-0">{item.q}</h3>
+                  <p className="m-0 text-xs sm:text-sm text-[var(--mut)]">{item.a}</p>
+                </div>
+              ))}
+
+              <div className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-soft)] space-y-1.5">
+                <h3 className="text-sm sm:text-base font-extrabold text-[var(--ink)] m-0">
+                  8. How does BrainBuzz Pakistan protect younger students?
+                </h3>
+                <p className="m-0 text-xs sm:text-sm text-[var(--mut)]">
+                  The platform aims to support responsible educational use and protect student privacy. Parents and
+                  guardians are encouraged to guide younger users and review the{' '}
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('privacy')}
+                    className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer"
+                  >
+                    Privacy Policy
+                  </button>{' '}
+                  and{' '}
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('terms')}
+                    className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer"
+                  >
+                    Terms of Service
+                  </button>
+                  .
+                </p>
+              </div>
+
+              {[
+                {
+                  q: '9. Does BrainBuzz Pakistan guarantee examination success?',
+                  a: 'No. The platform provides educational practice and preparation resources but cannot guarantee examination marks, admission, grades or success.',
+                },
+                {
+                  q: '10. Is BrainBuzz Pakistan an official examination board website?',
+                  a: 'No. BrainBuzz Pakistan is an independent educational platform operated by Orion Fx. Students should consult official examination authorities for official information.',
+                },
+                {
+                  q: '11. Can students appeal an account suspension?',
+                  a: 'Students may contact the platform and request a review of an enforcement decision. The platform may consider the available evidence and circumstances.',
+                },
+              ].map((item) => (
+                <div
+                  key={item.q}
+                  className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-soft)] space-y-1.5"
+                >
+                  <h3 className="text-sm sm:text-base font-extrabold text-[var(--ink)] m-0">{item.q}</h3>
+                  <p className="m-0 text-xs sm:text-sm text-[var(--mut)]">{item.a}</p>
+                </div>
+              ))}
+
+              <div className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-soft)] space-y-1.5">
+                <h3 className="text-sm sm:text-base font-extrabold text-[var(--ink)] m-0">
+                  12. Where can students get help?
+                </h3>
+                <p className="m-0 text-xs sm:text-sm text-[var(--mut)]">
+                  Students can contact BrainBuzz Pakistan through{' '}
+                  <a href="mailto:info@orionfx.net" className="text-[var(--co)] font-bold underline">
+                    info@orionfx.net
+                  </a>{' '}
+                  or the Contact page at{' '}
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('contact')}
+                    className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer break-all"
+                  >
+                    https://brainbuzzpakistan.site.je/contact/
+                  </button>
+                  .
+                </p>
+              </div>
+            </div>
           </div>
 
           <hr className="border-0 border-t border-[var(--ln)] my-2" />
@@ -2926,25 +3250,33 @@ export const CodeOfConductPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
           <div className="p-5 rounded-2xl border border-[var(--ln)] bg-[var(--surface-soft)] space-y-2">
             <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">Our Commitment to Students</h2>
             <p className="m-0">
-              BrainBuzz Pakistan is committed to maintaining a safe, respectful, fair and supportive digital study space
-              where students across Pakistan can build confidence, track real progress and prepare honestly for academic
-              success.
+              BrainBuzz Pakistan believes that education should encourage curiosity, honesty, discipline and continuous
+              improvement.
             </p>
-            <p className="m-0 font-bold text-[var(--ink)]">Learn Smart. Practice More. Achieve Higher.</p>
             <p className="m-0">
-              <strong className="text-[var(--ink)]">BrainBuzz Pakistan — Designed and Developed by Orion Fx.</strong>
+              We aim to provide students with a respectful learning environment where they can practise, improve their
+              knowledge and prepare for academic and competitive examinations responsibly.
+            </p>
+            <p className="m-0 font-bold text-[var(--ink)]">
+              Learn Honestly. Practise Regularly. Respect Everyone. Achieve Through Knowledge.
+            </p>
+            <p className="m-0 font-bold text-[var(--ink)]">
+              BrainBuzz Pakistan – Learn, Practice and Prepare with Confidence.
             </p>
           </div>
 
           <div className="pt-1 flex flex-wrap gap-3">
+            <button type="button" onClick={() => onNavigate('privacy')} className="bb-btn gh sm">
+              {t('Read Privacy Policy', 'پرائیویسی پالیسی پڑھیں')}
+            </button>
             <button type="button" onClick={() => onNavigate('terms')} className="bb-btn gh sm">
               {t('Read Terms of Service', 'شرائطِ خدمت پڑھیں')}
             </button>
-            <a href={assetUrl('pages/policy.html')} className="bb-btn gh sm no-underline">
-              {t('Read Privacy Policy', 'پرائیویسی پالیسی پڑھیں')}
-            </a>
-            <button type="button" onClick={() => onNavigate('contact')} className="bb-btn gh sm">
-              {t('Contact Support', 'سپورٹ سے رابطہ کریں')}
+            <button type="button" onClick={() => onNavigate('cookies')} className="bb-btn gh sm">
+              {t('Read Cookies Policy', 'کوکیز پالیسی پڑھیں')}
+            </button>
+            <button type="button" onClick={() => onNavigate('contact')} className="bb-btn sm">
+              {t('Contact & Report Issue', 'رابطہ اور شکایت درج کریں')}
             </button>
           </div>
         </article>
@@ -2952,6 +3284,74 @@ export const CodeOfConductPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
     </section>
   );
 };
+
+const COOKIES_TOC_ITEMS = [
+  { id: 'cookies-section-1', label: '1. Introduction' },
+  { id: 'cookies-section-2', label: '2. What Are Cookies?' },
+  { id: 'cookies-section-3', label: '3. Why We Use Cookies' },
+  { id: 'cookies-section-4', label: '4. Types of Cookies' },
+  { id: 'cookies-section-5', label: '5. First- & Third-Party Tech' },
+  { id: 'cookies-section-6', label: '6. Cookies & Student Privacy' },
+  { id: 'cookies-section-7', label: '7. Cookie Lifespan & Retention' },
+  { id: 'cookies-section-8', label: '8. Managing & Disabling Cookies' },
+  { id: 'cookies-section-9', label: '9. Optional Preferences & Consent' },
+  { id: 'cookies-section-10', label: '10. Cookies & Third-Party Links' },
+  { id: 'cookies-section-11', label: '11. Changes to This Policy' },
+  { id: 'cookies-section-12', label: '12. Contact Us' },
+  { id: 'cookies-section-13', label: '13. Related Policies' },
+  { id: 'cookies-faq', label: 'Frequently Asked Questions (12)' },
+];
+
+const COOKIES_FAQS = [
+  {
+    q: '1. What are cookies on BrainBuzz Pakistan?',
+    a: 'Cookies are small files stored by your browser that help a website remember information, maintain sessions and provide essential functionality.',
+  },
+  {
+    q: '2. Does BrainBuzz Pakistan use cookies?',
+    a: 'The website may use cookies and similar technologies for essential functionality, authentication, security and preferences. Optional technologies depend on the services actually enabled.',
+  },
+  {
+    q: '3. Are cookies required to use BrainBuzz Pakistan?',
+    a: 'Some essential cookies or similar technologies may be required for account login, security and other requested website functions. Blocking them may affect certain features.',
+  },
+  {
+    q: '4. Does BrainBuzz Pakistan use cookies to track students?',
+    a: 'We aim to use technologies for legitimate educational, operational and security purposes. Optional analytics or marketing technologies should be subject to applicable consent requirements.',
+  },
+  {
+    q: '5. Does BrainBuzz Pakistan use advertising cookies?',
+    a: 'We do not claim that advertising cookies or marketing trackers are currently active. If introduced, they should be disclosed and managed in accordance with applicable requirements.',
+  },
+  {
+    q: '6. Can I disable cookies?',
+    a: 'Yes. You can manage or delete cookies through your browser settings. However, disabling essential technologies may affect login and other website functions.',
+  },
+  {
+    q: '7. Do cookies store my password?',
+    a: 'Cookies and authentication technologies may support secure sessions, but users should not assume that a website cookie contains their plain-text password. Never share your password or authentication codes.',
+  },
+  {
+    q: '8. Does BrainBuzz Pakistan use Google Firebase?',
+    a: 'BrainBuzz Pakistan may use Firebase services for account authentication, database and storage functionality. The exact services and technologies depend on the active configuration.',
+  },
+  {
+    q: '9. Are cookies safe for children and students?',
+    a: 'Cookies are not inherently unsafe, but their use should be appropriate to their purpose. BrainBuzz Pakistan aims to protect student privacy, particularly for users under 18.',
+  },
+  {
+    q: '10. Do third-party websites follow this policy?',
+    a: 'No. External websites have their own privacy and cookie practices. You should review their policies before using them.',
+  },
+  {
+    q: '11. How can I ask a question about cookies or privacy?',
+    a: 'You can contact Orion Fx at info@orionfx.net or use the BrainBuzz Pakistan Contact page.',
+  },
+  {
+    q: '12. Where can I read the Privacy Policy?',
+    a: 'Visit https://brainbuzzpakistan.site.je/privacy-policy/ for information about personal information, its use, protection and related privacy practices.',
+  },
+];
 
 export const CookiesPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
   const { t } = useLanguage();
@@ -2964,24 +3364,24 @@ export const CookiesPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
           icon={<Cookie className="w-4 h-4" />}
           title={t('Cookies Policy – BrainBuzz Pakistan', 'کوکیز پالیسی – BrainBuzz Pakistan')}
           description={t(
-            'Effective Date: 12 December 2026 · Last Updated: 12 December 2026 · Platform Operator: Orion Fx',
-            'موثر تاریخ: 12 دسمبر 2026 · آخری اپڈیٹ: 12 دسمبر 2026 · منتظم: Orion Fx'
+            'Effective Date: 16 December 2026 · Last Updated: 16 December 2026 · Operated by Orion Fx · Contact: info@orionfx.net',
+            'موثر تاریخ: 16 دسمبر 2026 · آخری اپڈیٹ: 16 دسمبر 2026 · منتظم: Orion Fx · رابطہ: info@orionfx.net'
           )}
         />
 
-        <div className="bb-panel a grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm text-[var(--mut)]">
+        <div className="bb-panel a grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs sm:text-sm text-[var(--mut)]">
           <div>
             <strong className="text-[var(--ink)]">{t('Effective Date:', 'موثر تاریخ:')}</strong>{' '}
-            {t('12 December 2026', '12 دسمبر 2026')}
+            {t('16 December 2026', '16 دسمبر 2026')}
           </div>
           <div>
             <strong className="text-[var(--ink)]">{t('Last Updated:', 'آخری اپڈیٹ:')}</strong>{' '}
-            {t('12 December 2026', '12 دسمبر 2026')}
+            {t('16 December 2026', '16 دسمبر 2026')}
           </div>
           <div>
-            <strong className="text-[var(--ink)]">{t('Platform Operator:', 'پلیٹ فارم منتظم:')}</strong> Orion Fx
+            <strong className="text-[var(--ink)]">{t('Operated by:', 'منتظم:')}</strong> Orion Fx
           </div>
-          <div className="sm:col-span-2 lg:col-span-4">
+          <div className="sm:col-span-2">
             <strong className="text-[var(--ink)]">{t('Website:', 'ویب سائٹ:')}</strong>{' '}
             <a
               href="https://brainbuzzpakistan.site.je/"
@@ -2993,41 +3393,100 @@ export const CookiesPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
               https://brainbuzzpakistan.site.je/
             </a>
           </div>
+          <div>
+            <strong className="text-[var(--ink)]">{t('Contact:', 'رابطہ:')}</strong>{' '}
+            <a href="mailto:info@orionfx.net" dir="ltr" className="text-[var(--co)] font-bold underline break-all">
+              info@orionfx.net
+            </a>
+          </div>
         </div>
 
+        <nav
+          dir="ltr"
+          aria-label="Cookies Policy Table of Contents"
+          className="bb-panel a space-y-4 text-left"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 className="text-base font-extrabold text-[var(--ink)] m-0">
+                Table of Contents &amp; Quick Navigation
+              </h2>
+              <p className="text-xs sm:text-sm text-[var(--mut)] m-0 mt-1">
+                Jump directly to any section, manage your cookie preferences, or read the visible FAQs below.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              <a
+                href="#cookies-section-4"
+                className="text-xs font-bold px-3 py-1.5 rounded-lg border border-[var(--ln)] bg-[var(--surface-soft)] text-[var(--co)] no-underline"
+              >
+                Types of Cookies
+              </a>
+              <button
+                type="button"
+                onClick={triggerCookieSettings}
+                className="text-xs font-bold px-3 py-1.5 rounded-lg border border-[var(--ln)] bg-[var(--surface-soft)] text-[var(--te)] cursor-pointer"
+              >
+                Cookie Preferences
+              </button>
+              <a
+                href="#cookies-faq"
+                className="text-xs font-bold px-3 py-1.5 rounded-lg border border-[var(--ln)] bg-[var(--surface-soft)] text-[var(--ink)] no-underline"
+              >
+                FAQs
+              </a>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-1.5 text-xs sm:text-[13px]">
+            {COOKIES_TOC_ITEMS.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className="text-[var(--mut)] hover:text-[var(--co)] font-semibold py-0.5 transition-colors no-underline truncate"
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </nav>
+
         <article dir="ltr" className="bb-panel a space-y-7 text-sm text-[var(--mut)] leading-relaxed text-left">
-          <div className="space-y-2.5">
+          <div id="cookies-section-1" className="space-y-2.5 scroll-mt-24">
             <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">1. Introduction</h2>
+            <p className="m-0">Welcome to BrainBuzz Pakistan.</p>
             <p className="m-0">
-              Welcome to <strong className="text-[var(--ink)]">BrainBuzz Pakistan</strong>, an online educational and
-              examination-preparation platform operated by Orion Fx.
+              This Cookies Policy explains how <strong className="text-[var(--ink)]">BrainBuzz Pakistan</strong>{' '}
+              (&ldquo;we&rdquo;, &ldquo;our&rdquo;, &ldquo;us&rdquo; or &ldquo;the Platform&rdquo;), operated by Orion
+              Fx, uses cookies and similar technologies when you visit or use:
             </p>
             <p className="m-0">
-              This Cookies Policy explains how we use cookies, browser storage and similar technologies when you visit
-              or use our website.
+              <a
+                href="https://brainbuzzpakistan.site.je/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--co)] font-bold underline break-all"
+              >
+                https://brainbuzzpakistan.site.je/
+              </a>
             </p>
-            <p className="m-0">These technologies may help us:</p>
-            <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>Keep the website functioning correctly.</li>
-              <li>Support student registration and login sessions.</li>
-              <li>Remember user preferences.</li>
-              <li>Maintain website security.</li>
-              <li>Improve website performance.</li>
-              <li>Understand how visitors interact with educational content.</li>
-              <li>Provide a consistent experience across supported devices.</li>
-            </ul>
             <p className="m-0">
-              We recognize the importance of student privacy, particularly for younger users. We aim to use only
-              technologies that are appropriate for the operation and improvement of our educational platform.
+              Cookies and similar technologies may help our website function correctly, maintain secure student sessions,
+              remember preferences, improve website performance and support a better learning experience for students across Pakistan.
+            </p>
+            <p className="m-0">
+              We aim to use these technologies responsibly while respecting the privacy of students, teachers, visitors
+              and other users.
             </p>
             <p className="m-0">
               This policy should be read together with our{' '}
-              <a
-                href={assetUrl('pages/policy.html')}
-                className="text-[var(--co)] font-bold underline"
+              <button
+                type="button"
+                onClick={() => onNavigate('privacy')}
+                className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer"
               >
                 Privacy Policy
-              </a>{' '}
+              </button>{' '}
               and{' '}
               <button
                 type="button"
@@ -3040,219 +3499,171 @@ export const CookiesPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
             </p>
           </div>
 
-          <div className="space-y-2.5">
+          <div id="cookies-section-2" className="space-y-2.5 scroll-mt-24">
             <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">2. What Are Cookies?</h2>
             <p className="m-0">
-              Cookies are small text files that websites may store in a visitor&apos;s browser or device.
+              Cookies are small text files stored in your browser or device when you visit a website.
             </p>
             <p className="m-0">
-              They can contain information that helps a website recognize a browser, remember preferences or maintain a
-              session.
+              They allow a website to recognise a browser or remember certain information between visits.
             </p>
-            <p className="m-0">Cookies may be:</p>
+            <p className="m-0">Similar technologies may include:</p>
+            <ul className="list-disc ps-5 m-0 space-y-1">
+              <li>Local storage and session storage.</li>
+              <li>Authentication tokens and session identifiers.</li>
+              <li>Browser-based security technologies.</li>
+              <li>Pixels, tags or scripts, where applicable.</li>
+              <li>Other technologies used to maintain website functionality or measure performance.</li>
+            </ul>
             <p className="m-0">
-              <strong className="text-[var(--ink)]">Session Cookies:</strong> Temporary cookies that are generally
-              removed when the browser session ends.
-            </p>
-            <p className="m-0">
-              <strong className="text-[var(--ink)]">Persistent Cookies:</strong> Cookies that remain on a device for a
-              specified period or until manually deleted.
-            </p>
-            <p className="m-0">
-              <strong className="text-[var(--ink)]">First-Party Cookies:</strong> Cookies created by the website being
-              visited.
-            </p>
-            <p className="m-0">
-              <strong className="text-[var(--ink)]">Third-Party Cookies:</strong> Cookies or similar technologies
-              provided by external services integrated into a website.
-            </p>
-            <p className="m-0">
-              Cookies are only one type of browser storage technology. Websites may also use local storage, session
-              storage, authentication tokens, pixels and similar technologies.
+              Not every technology listed above is necessarily active on BrainBuzz Pakistan. The technologies actually
+              used depend on the website&apos;s configuration and enabled services.
             </p>
           </div>
 
-          <div className="space-y-2.5">
+          <div id="cookies-section-3" className="space-y-2.5 scroll-mt-24">
             <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              3. Why BrainBuzz Pakistan Uses Cookies and Similar Technologies
+              3. Why We Use Cookies and Similar Technologies
             </h2>
             <p className="m-0">
-              Depending on the features enabled on the website, BrainBuzz Pakistan may use cookies or similar
-              technologies for the following purposes.
+              BrainBuzz Pakistan may use cookies and similar technologies for the following purposes:
             </p>
 
             <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">3.1 Essential Website Functionality</h3>
-            <p className="m-0">Essential technologies help the website operate properly.</p>
+            <p className="m-0">These technologies help the website operate correctly.</p>
             <p className="m-0">They may support:</p>
             <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>Website navigation.</li>
-              <li>Authentication and login sessions.</li>
+              <li>Website navigation and page functionality.</li>
               <li>Secure access to student accounts.</li>
-              <li>Session management.</li>
-              <li>Form submissions.</li>
-              <li>Website security.</li>
-              <li>Protection against unauthorized activity.</li>
-              <li>Reliable operation of available services.</li>
+              <li>Login and authentication sessions.</li>
+              <li>Access to protected learning features.</li>
+              <li>Form submissions and essential website operations.</li>
+              <li>Protection against unauthorised access and misuse.</li>
             </ul>
             <p className="m-0">
-              Without certain essential technologies, some website features may not function correctly.
+              Essential technologies are necessary for services requested by the user and may not be available for
+              disabling through an optional cookie preference setting.
             </p>
 
-            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">3.2 Login and Authentication</h3>
-            <p className="m-0">BrainBuzz Pakistan uses Firebase Authentication for account-related functionality.</p>
+            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">3.2 Authentication and Account Security</h3>
             <p className="m-0">
-              Depending on the authentication method and implementation, Firebase or the browser may use cookies, local
-              storage or other technologies to maintain authentication state.
+              When users sign in or create an account, authentication-related technologies may help:
             </p>
-            <p className="m-0">These technologies may help:</p>
             <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>Keep students signed in.</li>
-              <li>Maintain authenticated sessions.</li>
-              <li>Support secure account access.</li>
-              <li>Manage login and logout processes.</li>
-              <li>Protect account-related operations.</li>
+              <li>Maintain a secure login session.</li>
+              <li>Recognise an authenticated user.</li>
+              <li>Protect account access.</li>
+              <li>Support secure sign-in and sign-out.</li>
+              <li>Reduce unauthorised access and suspicious activity.</li>
             </ul>
             <p className="m-0">
-              Authentication information must not be shared with other students or unauthorized individuals.
+              BrainBuzz Pakistan may use Firebase Authentication and related Google Firebase services for account
+              functionality. The exact technologies used depend on the active configuration.
             </p>
 
-            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">3.3 Language and Display Preferences</h3>
-            <p className="m-0">Where preference storage is implemented, the website may remember settings such as:</p>
+            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">3.3 Preferences and User Experience</h3>
+            <p className="m-0">Preference technologies may remember settings such as:</p>
             <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>English or Urdu language selection.</li>
-              <li>Light or dark display mode.</li>
-              <li>Selected interface preferences.</li>
-              <li>Other accessibility or display settings.</li>
+              <li>Selected language, where supported.</li>
+              <li>Website theme or display preferences.</li>
+              <li>Certain interface settings.</li>
+              <li>Other choices that improve the browsing experience.</li>
             </ul>
             <p className="m-0">
-              This helps students avoid repeatedly selecting their preferred website settings.
+              These technologies help reduce repeated actions when users return to the platform.
+            </p>
+
+            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">3.4 Performance and Website Improvement</h3>
+            <p className="m-0">
+              Where enabled, performance or analytics technologies may help us understand:
+            </p>
+            <ul className="list-disc ps-5 m-0 space-y-1">
+              <li>Which website pages are visited.</li>
+              <li>Whether pages load correctly.</li>
+              <li>General website usage patterns.</li>
+              <li>Technical errors and performance issues.</li>
+              <li>How users navigate the learning platform.</li>
+            </ul>
+            <p className="m-0">
+              We do not claim that a particular analytics service is active unless it has actually been configured and
+              enabled.
             </p>
 
             <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">
-              3.4 Performance and Website Improvement
+              3.5 Advertising and Marketing Technologies
             </h3>
             <p className="m-0">
-              If analytics or performance-monitoring tools are enabled, they may collect limited technical information
-              about website usage.
-            </p>
-            <p className="m-0">This may include:</p>
-            <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>Pages visited.</li>
-              <li>Browser type.</li>
-              <li>Device category.</li>
-              <li>General website interaction information.</li>
-              <li>Loading performance.</li>
-              <li>Technical errors.</li>
-              <li>Referral sources.</li>
-            </ul>
-            <p className="m-0">
-              We may use this information to identify problems, improve navigation and make educational resources easier
-              to access.
+              If advertising, marketing pixels or similar technologies are introduced in the future, they may be used to
+              measure campaign performance or understand general engagement.
             </p>
             <p className="m-0">
-              Non-essential analytics technologies should only be activated where appropriate consent or another valid
-              legal basis exists.
+              Such technologies should only be activated in accordance with applicable requirements and appropriate user
+              consent.
             </p>
-
-            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">3.5 Security and Fraud Prevention</h3>
-            <p className="m-0">Cookies and similar technologies may help protect BrainBuzz Pakistan against:</p>
-            <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>Unauthorized account activity.</li>
-              <li>Suspicious login attempts.</li>
-              <li>Automated abuse.</li>
-              <li>Fraudulent activity.</li>
-              <li>Session manipulation.</li>
-              <li>Certain technical security threats.</li>
-            </ul>
             <p className="m-0">
-              Security-related information may be processed to protect students, the platform and its educational
-              resources.
+              We do not represent that advertising cookies or third-party advertising trackers are currently active.
             </p>
           </div>
 
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              4. Types of Cookies and Technologies We May Use
-            </h2>
+          <div id="cookies-section-4" className="space-y-3 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">4. Types of Cookies</h2>
+            <p className="m-0">Depending on the services enabled, cookies may fall into these categories:</p>
+            <div className="overflow-x-auto rounded-2xl border border-[var(--ln)]">
+              <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr className="bg-[var(--surface-soft)] text-[var(--ink)]">
+                    <th className="px-4 py-2.5 font-extrabold border-b border-[var(--ln)]">Cookie Category</th>
+                    <th className="px-4 py-2.5 font-extrabold border-b border-[var(--ln)]">Purpose</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    ['Strictly Necessary', 'Essential website operation, security and account access.'],
+                    ['Functional', 'Remembering user preferences and interface settings.'],
+                    ['Analytics / Performance', 'Understanding website performance and general usage, where enabled.'],
+                    [
+                      'Advertising / Marketing',
+                      'Measuring advertising campaigns or marketing activity, where enabled and permitted.',
+                    ],
+                  ].map(([cat, purpose]) => (
+                    <tr key={cat} className="border-b border-[var(--ln)] last:border-b-0">
+                      <td className="px-4 py-2.5 font-bold text-[var(--ink)] whitespace-nowrap">{cat}</td>
+                      <td className="px-4 py-2.5">{purpose}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <p className="m-0">
-              The following categories describe technologies that may be used depending on the website&apos;s actual
-              configuration.
+              The presence of a category in this policy does not mean that every technology within that category is
+              currently in use.
             </p>
-
-            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">A. Strictly Necessary Technologies</h3>
-            <p className="m-0">These are required for essential website functions.</p>
-            <p className="m-0">Examples include technologies supporting:</p>
-            <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>Authentication.</li>
-              <li>Secure sessions.</li>
-              <li>Security controls.</li>
-              <li>Basic website operation.</li>
-              <li>Essential user-requested features.</li>
-            </ul>
-            <p className="m-0">
-              Where legally permitted, these technologies may operate without optional analytics or marketing consent.
-            </p>
-
-            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">B. Functional Technologies</h3>
-            <p className="m-0">These help remember user preferences and improve convenience.</p>
-            <p className="m-0">Examples include:</p>
-            <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>Language preferences.</li>
-              <li>Display settings.</li>
-              <li>User interface preferences.</li>
-              <li>Saved non-sensitive website settings.</li>
-            </ul>
-
-            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">C. Analytics Technologies</h3>
-            <p className="m-0">Where enabled, analytics technologies help us understand how visitors use BrainBuzz Pakistan.</p>
-            <p className="m-0">They may help us identify:</p>
-            <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>Popular educational sections.</li>
-              <li>Navigation difficulties.</li>
-              <li>Technical problems.</li>
-              <li>General visitor trends.</li>
-              <li>Opportunities to improve the website.</li>
-            </ul>
-            <p className="m-0">
-              Analytics data should be collected and retained according to the relevant service configuration and Privacy
-              Policy.
-            </p>
-
-            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">
-              D. Advertising and Marketing Technologies
-            </h3>
-            <p className="m-0">
-              BrainBuzz Pakistan may introduce advertising or promotional integrations in the future.
-            </p>
-            <p className="m-0">
-              If advertising cookies, tracking pixels or similar marketing technologies are introduced, we will provide
-              appropriate information and obtain consent where required before activating non-essential tracking
-              technologies.
-            </p>
-            <p className="m-0">We do not promise or imply that advertising cookies are currently active.</p>
           </div>
 
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">5. Third-Party Services</h2>
-            <p className="m-0">
-              BrainBuzz Pakistan may use third-party technology providers to operate certain website features.
-            </p>
-            <p className="m-0">Depending on the active integrations, these may include:</p>
+          <div id="cookies-section-5" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">5. First-Party and Third-Party Technologies</h2>
 
-            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">5.1 Firebase and Google</h3>
-            <p className="m-0">Firebase and Google services may support:</p>
+            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">5.1 First-Party Technologies</h3>
+            <p className="m-0">
+              First-party cookies and similar technologies are set or managed by BrainBuzz Pakistan to support the
+              website and its features.
+            </p>
+            <p className="m-0">They may be used for essential functionality, preferences and security.</p>
+
+            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">5.2 Third-Party Technologies</h3>
+            <p className="m-0">Some website services may be provided by external technology providers.</p>
+            <p className="m-0">Depending on the active configuration, these may include:</p>
             <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>User authentication.</li>
-              <li>Account management.</li>
-              <li>Data storage.</li>
-              <li>Website-related technical services.</li>
-              <li>Security and application functionality.</li>
+              <li>Google Firebase services for authentication, databases or file storage.</li>
+              <li>Website hosting and infrastructure providers.</li>
+              <li>Other technical services required to operate platform features.</li>
             </ul>
             <p className="m-0">
-              These services may use cookies or other browser storage technologies depending on their configuration.
+              Third-party providers may process technical information through their own systems and technologies. Their
+              privacy practices are governed by their respective policies.
             </p>
-            <p className="m-0">For more information, please review:</p>
-            <div className="space-y-1">
+            <p className="m-0">Relevant information:</p>
+            <div className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-soft)] space-y-1.5">
               <div>
                 <strong className="text-[var(--ink)]">Google Privacy Policy:</strong>{' '}
                 <a
@@ -3265,319 +3676,192 @@ export const CookiesPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
                 </a>
               </div>
               <div>
-                <strong className="text-[var(--ink)]">Firebase Documentation:</strong>{' '}
+                <strong className="text-[var(--ink)]">Firebase Privacy and Security:</strong>{' '}
                 <a
-                  href="https://firebase.google.com/docs"
+                  href="https://firebase.google.com/support/privacy"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[var(--co)] font-bold underline break-all"
                 >
-                  https://firebase.google.com/docs
+                  https://firebase.google.com/support/privacy
                 </a>
               </div>
             </div>
-
-            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">5.2 GitHub Pages</h3>
-            <p className="m-0">Our website is hosted through GitHub Pages.</p>
             <p className="m-0">
-              GitHub and its infrastructure may process technical information required to deliver website content,
-              maintain service availability and protect its systems.
-            </p>
-            <p className="m-0">
-              For more information:{' '}
-              <strong className="text-[var(--ink)]">GitHub Privacy Statement:</strong>{' '}
-              <a
-                href="https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[var(--co)] font-bold underline break-all"
-              >
-                https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement
-              </a>
-            </p>
-
-            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">5.3 Other Third-Party Services</h3>
-            <p className="m-0">
-              If we introduce additional integrations, such as analytics, payment services, communication tools or
-              advertising providers, those services may use their own cookies and similar technologies.
-            </p>
-            <p className="m-0">
-              Their processing activities are subject to their respective privacy policies and service conditions.
-            </p>
-            <p className="m-0">
-              We do not control all third-party technologies and cannot guarantee their independent practices.
+              We do not claim that every Google or Firebase product, analytics service, advertising service or tracking
+              technology is enabled on the website.
             </p>
           </div>
 
-          <div className="space-y-2.5">
+          <div id="cookies-section-6" className="space-y-2.5 scroll-mt-24">
             <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">6. Cookies and Student Privacy</h2>
-            <p className="m-0">Student privacy is an important consideration for BrainBuzz Pakistan.</p>
-            <p className="m-0">We aim to:</p>
-            <ol className="list-decimal ps-5 m-0 space-y-1">
-              <li>Avoid unnecessary tracking of students.</li>
-              <li>Use essential technologies only where needed for website functionality.</li>
-              <li>Limit unnecessary collection of personal information.</li>
-              <li>Protect authentication and account-related information.</li>
-              <li>Avoid exposing private student records through cookies or browser storage.</li>
-              <li>Provide appropriate information about optional tracking technologies.</li>
-              <li>Take additional care where users are under 18 years of age.</li>
-            </ol>
-            <p className="m-0">We do not intentionally use cookies to collect students&apos; passwords in readable form.</p>
             <p className="m-0">
-              Students should never share authentication tokens, passwords or verification codes with another person.
+              BrainBuzz Pakistan is an educational platform that may be used by school and college students across
+              Pakistan, including individuals under 18 years of age.
             </p>
+            <p className="m-0">We recognise the importance of protecting students&apos; privacy. Accordingly:</p>
+            <ul className="list-disc ps-5 m-0 space-y-1">
+              <li>We aim to limit the use of technologies to legitimate website and educational purposes.</li>
+              <li>
+                Essential authentication and security technologies may be used to provide requested account services.
+              </li>
+              <li>
+                Optional analytics or advertising technologies should not be activated without appropriate consideration
+                of applicable consent requirements.
+              </li>
+              <li>We do not intend to use cookies to expose private student account information.</li>
+              <li>
+                We do not sell students&apos; personal information or private academic records for independent marketing
+                purposes.
+              </li>
+            </ul>
             <p className="m-0">
-              Parents and guardians are encouraged to review the{' '}
-              <a
-                href={assetUrl('pages/policy.html')}
-                className="text-[var(--co)] font-bold underline"
+              Parents and guardians should review the{' '}
+              <button
+                type="button"
+                onClick={() => onNavigate('privacy')}
+                className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer"
               >
                 Privacy Policy
-              </a>{' '}
-              when a child uses the platform.
+              </button>{' '}
+              and help younger users understand online privacy and account settings.
             </p>
           </div>
 
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">7. Managing Cookie Preferences</h2>
-            <p className="m-0">You can manage cookies and similar technologies through your browser settings.</p>
+          <div id="cookies-section-7" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
+              7. How Long Do Cookies Remain on Your Device?
+            </h2>
+            <p className="m-0">Cookies may have different lifespans depending on their purpose.</p>
+
+            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">Session Cookies</h3>
+            <p className="m-0">
+              Session cookies generally remain active while the browser session is open and may be removed when the
+              browser is closed.
+            </p>
+
+            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">Persistent Cookies</h3>
+            <p className="m-0">
+              Persistent cookies remain on a device for a defined period or until they are deleted by the user.
+            </p>
+
+            <h3 className="text-base font-bold text-[var(--ink)] m-0 pt-1">
+              Local Storage and Similar Technologies
+            </h3>
+            <p className="m-0">
+              Some website settings and session-related information may be stored in browser storage rather than
+              traditional cookies. Such information may remain until it expires or is manually cleared.
+            </p>
+            <p className="m-0">
+              Actual retention periods depend on the technology and its configuration. We do not assign a universal
+              expiry period to all cookies.
+            </p>
+          </div>
+
+          <div id="cookies-section-8" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">8. Managing and Disabling Cookies</h2>
+            <p className="m-0">You can manage cookies through your browser settings.</p>
             <p className="m-0">Most modern browsers allow users to:</p>
             <ul className="list-disc ps-5 m-0 space-y-1">
               <li>View stored cookies.</li>
               <li>Delete existing cookies.</li>
+              <li>Block cookies from selected websites.</li>
               <li>Block third-party cookies.</li>
-              <li>Block all cookies.</li>
-              <li>Restrict cookies for specific websites.</li>
-              <li>Clear website storage when closing the browser.</li>
+              <li>Clear browsing data.</li>
+              <li>Configure cookie permissions.</li>
             </ul>
             <p className="m-0">
-              Please note that blocking essential cookies or browser storage may affect certain BrainBuzz Pakistan
-              features, including login sessions and account functionality.
-            </p>
-            <p className="m-0">
-              Where a cookie-preference or consent-management facility is provided on our website, you may use it to
-              change your optional cookie preferences.
+              Please note that blocking or deleting essential cookies or storage may affect website functionality. For
+              example, you may need to sign in again, and certain account or learning features may not work correctly.
             </p>
           </div>
 
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">8. How to Disable or Delete Cookies</h2>
-            <p className="m-0">You can manage cookies through the settings of your browser.</p>
-            <p className="m-0">Common browser instructions are available through these official support pages:</p>
-            <div className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-soft)] space-y-1.5">
+          <div id="cookies-section-9" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
+              9. Optional Cookie Preferences and Consent
+            </h2>
+            <p className="m-0">
+              Where optional cookies or similar technologies are used, BrainBuzz Pakistan aims to provide appropriate
+              information and obtain consent where required.
+            </p>
+            <p className="m-0">
+              If an optional cookie preference or consent interface is provided, users should be able to make an
+              informed choice about the applicable categories.
+            </p>
+            <p className="m-0">
+              Essential technologies may continue to operate where necessary to provide a service requested by the user.
+            </p>
+            <p className="m-0">
+              We do not claim that a cookie preference dashboard or consent-management tool is currently implemented
+              unless it is available on the live website.
+            </p>
+            <div className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-soft)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
-                <strong className="text-[var(--ink)]">Google Chrome:</strong>{' '}
-                <a
-                  href="https://support.google.com/chrome/answer/95647"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[var(--co)] font-bold underline break-all"
-                >
-                  https://support.google.com/chrome/answer/95647
-                </a>
+                <div className="font-bold text-[var(--ink)]">
+                  {t('Cookie Preference Controls', 'کوکی ترجیحات کنٹرول')}
+                </div>
+                <p className="m-0 text-xs sm:text-sm text-[var(--mut)]">
+                  Review or update your optional preference and analytics settings at any time.
+                </p>
               </div>
-              <div>
-                <strong className="text-[var(--ink)]">Mozilla Firefox:</strong>{' '}
-                <a
-                  href="https://support.mozilla.org/en-US/kb/clear-cookies-and-site-data-firefox"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[var(--co)] font-bold underline break-all"
-                >
-                  https://support.mozilla.org/en-US/kb/clear-cookies-and-site-data-firefox
-                </a>
-              </div>
-              <div>
-                <strong className="text-[var(--ink)]">Microsoft Edge:</strong>{' '}
-                <a
-                  href="https://support.microsoft.com/microsoft-edge"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[var(--co)] font-bold underline break-all"
-                >
-                  https://support.microsoft.com/microsoft-edge
-                </a>
-              </div>
-              <div>
-                <strong className="text-[var(--ink)]">Apple Safari:</strong>{' '}
-                <a
-                  href="https://support.apple.com/guide/safari/manage-cookies-and-website-data-sfri11471/mac"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[var(--co)] font-bold underline break-all"
-                >
-                  https://support.apple.com/guide/safari/manage-cookies-and-website-data-sfri11471/mac
-                </a>
-              </div>
+              <button
+                type="button"
+                onClick={triggerCookieSettings}
+                className="bb-btn sm shrink-0"
+              >
+                {t('Manage Cookie Preferences', 'کوکی ترجیحات ترتیب دیں')}
+              </button>
             </div>
-            <p className="m-0">The exact steps may differ depending on your browser and device.</p>
+          </div>
+
+          <div id="cookies-section-10" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">10. Cookies and Third-Party Links</h2>
             <p className="m-0">
-              Deleting cookies may sign you out of BrainBuzz Pakistan and reset some saved preferences.
+              BrainBuzz Pakistan may contain links to external websites, educational resources or third-party services.
+            </p>
+            <p className="m-0">
+              When you visit an external website, its own cookie and privacy policies apply. We do not control the
+              cookies, tracking technologies or data practices of external websites.
+            </p>
+            <p className="m-0">
+              Users should review the relevant third-party policies before sharing information or using external services.
             </p>
           </div>
 
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              9. Local Storage and Similar Technologies
-            </h2>
-            <p className="m-0">Some website features may use browser storage technologies other than cookies.</p>
-            <p className="m-0">These may include:</p>
+          <div id="cookies-section-11" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">11. Changes to This Cookies Policy</h2>
+            <p className="m-0">We may update this Cookies Policy when:</p>
             <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>Local Storage.</li>
-              <li>Session Storage.</li>
-              <li>Authentication-related storage.</li>
-              <li>Other browser-based application storage.</li>
+              <li>Website functionality changes.</li>
+              <li>New technologies are introduced.</li>
+              <li>Third-party services are added or removed.</li>
+              <li>Privacy or security practices are updated.</li>
+              <li>Applicable legal or regulatory requirements change.</li>
             </ul>
             <p className="m-0">
-              Such technologies may help remember settings, maintain application state or support login functionality.
-            </p>
-            <p className="m-0">
-              The use of these technologies is subject to the same privacy and security principles described in this
-              policy.
-            </p>
-            <p className="m-0">Clearing browser storage may remove saved preferences or sign you out of the website.</p>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">10. Cookie Retention</h2>
-            <p className="m-0">Cookie retention depends on the type of cookie and the service that creates it.</p>
-            <p className="m-0">Session cookies generally expire when a browser session ends.</p>
-            <p className="m-0">Persistent cookies may remain for a defined period according to their configuration.</p>
-            <p className="m-0">
-              Third-party cookies and similar technologies may have separate retention periods established by their
-              providers.
-            </p>
-            <p className="m-0">
-              We aim to avoid retaining optional tracking information longer than reasonably necessary for its intended
-              purpose.
-            </p>
-            <p className="m-0">
-              For further details about personal-information retention, please refer to our{' '}
-              <a
-                href={assetUrl('pages/policy.html')}
-                className="text-[var(--co)] font-bold underline"
-              >
-                Privacy Policy
-              </a>
-              .
+              The latest version will be published on this page with an updated &ldquo;Last Updated&rdquo; date. Users
+              should review this page periodically.
             </p>
           </div>
 
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">11. Data Security</h2>
+          <div id="cookies-section-12" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">12. Contact Us</h2>
             <p className="m-0">
-              Orion Fx takes reasonable technical and organizational measures to protect BrainBuzz Pakistan and the
-              information processed through its services.
+              If you have questions about this Cookies Policy or the use of cookies and similar technologies, contact
+              us:
             </p>
-            <p className="m-0">Security measures may include:</p>
-            <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>Secure website connections where properly configured.</li>
-              <li>Authentication controls.</li>
-              <li>Access restrictions.</li>
-              <li>Database security rules.</li>
-              <li>Protection against unauthorized account access.</li>
-              <li>Appropriate management of technical integrations.</li>
-              <li>Monitoring and investigation of security concerns where available.</li>
-            </ul>
-            <p className="m-0">
-              However, no website, browser storage system or internet transmission method can be guaranteed to be
-              completely secure.
-            </p>
-            <p className="m-0">
-              Users should maintain secure passwords and avoid accessing their accounts through untrusted devices.
-            </p>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">
-              12. Cookies and International Data Processing
-            </h2>
-            <p className="m-0">
-              Some third-party providers may process technical or personal information outside Pakistan.
-            </p>
-            <p className="m-0">
-              Their processing locations, storage arrangements and privacy practices may be governed by their own
-              policies and contractual terms.
-            </p>
-            <p className="m-0">
-              Where applicable, such processing will be addressed in accordance with our Privacy Policy and relevant
-              legal requirements.
-            </p>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">13. Your Privacy Rights</h2>
-            <p className="m-0">
-              Depending on applicable law and the circumstances of processing, users may have rights concerning their
-              personal information.
-            </p>
-            <p className="m-0">These may include:</p>
-            <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>Requesting information about personal data processing.</li>
-              <li>Requesting correction of inaccurate information.</li>
-              <li>Requesting deletion where applicable.</li>
-              <li>Raising concerns about unnecessary tracking.</li>
-              <li>Changing optional cookie preferences where a preference facility is available.</li>
-              <li>Requesting assistance with privacy-related matters.</li>
-            </ul>
-            <p className="m-0">
-              For information about how to submit privacy requests, please refer to the{' '}
-              <a
-                href={assetUrl('pages/policy.html')}
-                className="text-[var(--co)] font-bold underline"
-              >
-                BrainBuzz Pakistan Privacy Policy
-              </a>{' '}
-              or use the{' '}
-              <button
-                type="button"
-                onClick={() => onNavigate('contact')}
-                className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer"
-              >
-                official support facility
-              </button>
-              .
-            </p>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">14. Changes to This Cookies Policy</h2>
-            <p className="m-0">Orion Fx may update this Cookies Policy when necessary to reflect:</p>
-            <ul className="list-disc ps-5 m-0 space-y-1">
-              <li>Changes in website technology.</li>
-              <li>New platform features.</li>
-              <li>Changes to Firebase or other integrations.</li>
-              <li>Introduction of analytics or advertising technologies.</li>
-              <li>Improvements to privacy and security practices.</li>
-              <li>Changes in applicable legal requirements.</li>
-            </ul>
-            <p className="m-0">The latest version will be published on this page with an updated revision date.</p>
-            <p className="m-0">
-              Where significant changes affect cookie preferences or the use of optional tracking technologies, we will
-              take reasonable steps to provide appropriate notice.
-            </p>
-          </div>
-
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">15. Contact and Support</h2>
-            <p className="m-0">
-              If you have questions about cookies, browser storage, tracking technologies or student privacy, please
-              contact us through the{' '}
-              <button
-                type="button"
-                onClick={() => onNavigate('contact')}
-                className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer"
-              >
-                official BrainBuzz Pakistan contact or support facility
-              </button>
-              .
-            </p>
-            <div className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-soft)] space-y-1">
+            <div className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-soft)] space-y-1.5">
               <div>
                 <strong className="text-[var(--ink)]">Platform:</strong> BrainBuzz Pakistan
               </div>
               <div>
-                <strong className="text-[var(--ink)]">Developer and Operator:</strong> Orion Fx
+                <strong className="text-[var(--ink)]">Developer / Operator:</strong> Orion Fx
+              </div>
+              <div>
+                <strong className="text-[var(--ink)]">Email:</strong>{' '}
+                <a href="mailto:info@orionfx.net" className="text-[var(--co)] font-bold underline break-all">
+                  info@orionfx.net
+                </a>
               </div>
               <div>
                 <strong className="text-[var(--ink)]">Website:</strong>{' '}
@@ -3591,53 +3875,102 @@ export const CookiesPolicyPage: React.FC<LegalPageProps> = ({ onNavigate }) => {
                 </a>
               </div>
               <div>
-                <strong className="text-[var(--ink)]">GitHub Repository:</strong>{' '}
-                <a
-                  href="https://github.com/orionfxservis/BrainBuzzPakistan"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[var(--co)] font-bold underline break-all"
+                <strong className="text-[var(--ink)]">Contact Page:</strong>{' '}
+                <button
+                  type="button"
+                  onClick={() => onNavigate('contact')}
+                  className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer"
                 >
-                  https://github.com/orionfxservis/BrainBuzzPakistan
-                </a>
+                  https://brainbuzzpakistan.site.je/contact/
+                </button>
               </div>
             </div>
-            <p className="m-0">
-              Please do not send passwords, authentication tokens or verification codes through support channels.
-            </p>
           </div>
 
-          <div className="space-y-2.5">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">16. Final Statement</h2>
-            <p className="m-0">
-              BrainBuzz Pakistan believes that educational technology should be useful, secure and respectful of student
-              privacy.
-            </p>
-            <p className="m-0">
-              We aim to use cookies and similar technologies responsibly, support essential website functionality and
-              avoid unnecessary tracking.
-            </p>
-            <p className="m-0">
-              Our goal is to provide students with a reliable learning environment while respecting their privacy and
-              the rights of their parents and guardians.
-            </p>
+          <div id="cookies-section-13" className="space-y-2.5 scroll-mt-24">
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">13. Related Policies</h2>
+            <p className="m-0">For more information, please review:</p>
+            <ul className="list-disc ps-5 m-0 space-y-1">
+              <li>
+                <strong className="text-[var(--ink)]">Privacy Policy:</strong>{' '}
+                <button
+                  type="button"
+                  onClick={() => onNavigate('privacy')}
+                  className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer break-all"
+                >
+                  https://brainbuzzpakistan.site.je/privacy-policy/
+                </button>
+              </li>
+              <li>
+                <strong className="text-[var(--ink)]">Terms of Service:</strong>{' '}
+                <button
+                  type="button"
+                  onClick={() => onNavigate('terms')}
+                  className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer break-all"
+                >
+                  https://brainbuzzpakistan.site.je/terms-of-service/
+                </button>
+              </li>
+              <li>
+                <strong className="text-[var(--ink)]">Contact Us:</strong>{' '}
+                <button
+                  type="button"
+                  onClick={() => onNavigate('contact')}
+                  className="text-[var(--co)] font-bold underline bg-transparent border-0 p-0 cursor-pointer break-all"
+                >
+                  https://brainbuzzpakistan.site.je/contact/
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <hr className="border-0 border-t border-[var(--ln)] my-2" />
+
+          <div id="cookies-faq" className="space-y-4 scroll-mt-24">
+            <div>
+              <h2 className="text-xl font-extrabold text-[var(--ink)] m-0">Frequently Asked Questions (FAQs)</h2>
+              <p className="m-0 mt-1 text-xs sm:text-sm text-[var(--mut)]">
+                Direct answers to common questions about cookies, browser storage, Firebase, student privacy and browser
+                controls on BrainBuzz Pakistan.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-3">
+              {COOKIES_FAQS.map((item) => (
+                <div
+                  key={item.q}
+                  className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-soft)] space-y-1.5"
+                >
+                  <h3 className="text-sm sm:text-base font-extrabold text-[var(--ink)] m-0">{item.q}</h3>
+                  <p className="m-0 text-xs sm:text-sm text-[var(--mut)]">{item.a}</p>
+                </div>
+              ))}
+            </div>
           </div>
 
           <hr className="border-0 border-t border-[var(--ln)] my-2" />
 
           <div className="p-5 rounded-2xl border border-[var(--ln)] bg-[var(--surface-soft)] space-y-2">
-            <p className="m-0 font-bold text-[var(--ink)]">
-              BrainBuzz Pakistan – Learn Smart. Practice More. Achieve Higher.
+            <h2 className="text-lg font-extrabold text-[var(--ink)] m-0">Our Commitment</h2>
+            <p className="m-0">
+              BrainBuzz Pakistan aims to provide a useful, accessible and secure learning environment for students
+              across Pakistan.
             </p>
             <p className="m-0">
-              Designed and Developed by <strong className="text-[var(--ink)]">Orion Fx</strong>.
+              We seek to use cookies and similar technologies responsibly, maintain appropriate security measures and
+              respect users&apos; privacy while improving the platform&apos;s educational experience.
+            </p>
+            <p className="m-0 font-bold text-[var(--ink)]">
+              BrainBuzz Pakistan – Learn, Practice and Prepare with Confidence.
             </p>
           </div>
 
           <div className="pt-1 flex flex-wrap gap-3">
-            <a href={assetUrl('pages/policy.html')} className="bb-btn gh sm no-underline">
+            <button type="button" onClick={triggerCookieSettings} className="bb-btn sm">
+              {t('Manage Cookie Preferences', 'کوکی ترجیحات ترتیب دیں')}
+            </button>
+            <button type="button" onClick={() => onNavigate('privacy')} className="bb-btn gh sm">
               {t('Read Privacy Policy', 'پرائیویسی پالیسی پڑھیں')}
-            </a>
+            </button>
             <button type="button" onClick={() => onNavigate('terms')} className="bb-btn gh sm">
               {t('Read Terms of Service', 'شرائطِ خدمت پڑھیں')}
             </button>

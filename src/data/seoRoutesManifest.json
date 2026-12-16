@@ -1230,13 +1230,83 @@
     "priority": 0.7,
     "cluster": "core",
     "inSitemap": true,
-    "title": "About Us – Independent Bilingual MCQ & Study Platform | BrainBuzz Pakistan",
-    "description": "Learn about BrainBuzz Pakistan's mission, vision, bilingual English & Urdu access, and structured student exam preparation.",
-    "keywords": "About BrainBuzz Pakistan, Pakistani MCQ study platform",
-    "h1": "About BrainBuzz Pakistan",
-    "eyebrow": "Mission · Vision · Bilingual Study",
-    "intro": "An independent educational assessment platform helping Pakistani students practice smarter in English and Urdu.",
-    "faqs": []
+    "title": "About BrainBuzz Pakistan – Online Learning & MCQ Tests",
+    "description": "Discover BrainBuzz Pakistan, an online learning platform offering MCQ practice, Matric and Intermediate preparation, quizzes and educational resources in English and Urdu.",
+    "keywords": "BrainBuzz Pakistan, Online MCQ Tests Pakistan, Matric MCQ Preparation, Class 9 and 10 MCQs, First Year and Second Year MCQs, Sindh Board MCQ Practice, Intermediate Exam Preparation, Online Learning Platform Pakistan, English and Urdu MCQ Tests, Competitive Examination Preparation",
+    "h1": "About Us – BrainBuzz Pakistan",
+    "eyebrow": "Learn · Practise · Prepare · Progress",
+    "intro": "Discover BrainBuzz Pakistan, an online learning platform offering MCQ practice, Matric and Intermediate preparation, quizzes and educational resources in English and Urdu.",
+    "ogTitle": "About BrainBuzz Pakistan – Learn, Practise and Prepare",
+    "ogDescription": "Discover BrainBuzz Pakistan, an online learning platform offering MCQ practice, Matric and Intermediate preparation, quizzes and educational resources in English and Urdu.",
+    "imageAlt": "About BrainBuzz Pakistan – Learn, Practise and Prepare",
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/about/",
+    "dateModified": "2026-12-16",
+    "faqs": [
+      {
+        "q": "1. What is BrainBuzz Pakistan?",
+        "a": "BrainBuzz Pakistan is an independent online educational platform that provides MCQ practice, quizzes, mock tests and examination-preparation resources for students in Pakistan."
+      },
+      {
+        "q": "2. Who operates BrainBuzz Pakistan?",
+        "a": "BrainBuzz Pakistan is developed and operated by Orion Fx."
+      },
+      {
+        "q": "3. Which students can use BrainBuzz Pakistan?",
+        "a": "The platform is designed for Matric, Intermediate and competitive-examination students, subject to the availability of relevant educational content."
+      },
+      {
+        "q": "4. Does BrainBuzz Pakistan provide Class 9 and Class 10 MCQs?",
+        "a": "Yes. The platform's academic structure includes Class 9 and Class 10 MCQ preparation, with content availability depending on the published question collection."
+      },
+      {
+        "q": "5. Does BrainBuzz Pakistan provide First Year and Second Year MCQs?",
+        "a": "Yes. Class 11 and Class 12 are included in the platform's academic coverage structure. Students can explore the subjects and questions currently published."
+      },
+      {
+        "q": "6. Which examination boards does BrainBuzz Pakistan support?",
+        "a": "The initial academic focus is on Sindh examination boards. The wider platform structure also includes categories for Federal Board, Punjab Board, O & A Level, Aga Khan University and competitive examinations. Actual question availability varies by category."
+      },
+      {
+        "q": "7. Does BrainBuzz Pakistan provide English and Urdu MCQs?",
+        "a": "The platform is designed to support English and Urdu educational content, depending on the availability of questions in each subject and category."
+      },
+      {
+        "q": "8. Can students practise subject-wise and chapter-wise MCQs?",
+        "a": "Yes. The question structure supports subject, chapter and topic-based organisation where the relevant content is available."
+      },
+      {
+        "q": "9. Does BrainBuzz Pakistan offer mock tests?",
+        "a": "Mock tests and quizzes form part of the platform's educational services. Their availability depends on the published examination and package coverage."
+      },
+      {
+        "q": "10. Is BrainBuzz Pakistan free?",
+        "a": "BrainBuzz Pakistan may provide free access with certain usage limits. Extended access is offered through paid class packages where available."
+      },
+      {
+        "q": "11. How much does paid class access cost?",
+        "a": "The published package price is PKR 299 per selected class for one examination season. Students should check the purchase page for the current package details and applicable conditions."
+      },
+      {
+        "q": "12. Does one paid package cover multiple classes?",
+        "a": "No. The package is based on one selected class. A separate purchase is required for another class."
+      },
+      {
+        "q": "13. Does BrainBuzz Pakistan guarantee examination success?",
+        "a": "No. The platform supports preparation and learning but does not guarantee marks, grades, admission or examination success."
+      },
+      {
+        "q": "14. Is BrainBuzz Pakistan affiliated with an examination board?",
+        "a": "No. BrainBuzz Pakistan is an independent educational platform operated by Orion Fx and does not claim official examination-board affiliation."
+      },
+      {
+        "q": "15. How can I contact BrainBuzz Pakistan?",
+        "a": "You can contact the platform at info@orionfx.net or visit https://brainbuzzpakistan.site.je/contact/."
+      },
+      {
+        "q": "16. Where can I read the platform's policies?",
+        "a": "Visit the Privacy Policy, Terms of Service, Cookies Policy and Student Code of Conduct pages through the website's Legal & Policies section."
+      }
+    ]
   },
   {
     "path": "/contact/",
@@ -1415,15 +1485,16 @@
     "cluster": "legal",
     "inSitemap": true,
     "title": "Student Code of Conduct – BrainBuzz Pakistan",
-    "description": "Read the BrainBuzz Pakistan Student Code of Conduct covering academic honesty, fair MCQ practice, student safety, account security, respectful behaviour and responsible learning.",
-    "keywords": "BrainBuzz Pakistan Student Code of Conduct, Student Code of Conduct Pakistan, Online Learning Rules, Academic Honesty, Student Online Safety, MCQ Practice Rules, Fair Online Examination, Student Account Security",
+    "description": "Read the BrainBuzz Pakistan Student Code of Conduct. Learn the rules for academic honesty, fair MCQ practice, student safety, account security and responsible learning.",
+    "keywords": "BrainBuzz Pakistan Student Code of Conduct, Student Code of Conduct Pakistan, Online Learning Rules for Students, Academic Honesty and Integrity, Online MCQ Test Rules, Student Safety Online, Responsible Online Learning, Student Account Security",
     "h1": "Student Code of Conduct – BrainBuzz Pakistan",
     "eyebrow": "Legal & Policies",
-    "intro": "Learn the rules for fair, safe and responsible participation in BrainBuzz Pakistan's online learning and examination-preparation platform.",
+    "intro": "Learn the rules for academic honesty, fair MCQ practice, student safety, account security and responsible learning on BrainBuzz Pakistan.",
     "ogTitle": "Student Code of Conduct – BrainBuzz Pakistan",
-    "ogDescription": "Learn the rules for fair, safe and responsible participation in BrainBuzz Pakistan's online learning and examination-preparation platform.",
+    "ogDescription": "Read the BrainBuzz Pakistan Student Code of Conduct. Learn the rules for academic honesty, fair MCQ practice, student safety, account security and responsible learning.",
     "imageAlt": "BrainBuzz Pakistan Student Code of Conduct and Responsible Learning",
     "canonicalUrl": "https://brainbuzzpakistan.site.je/student-code-of-conduct/",
+    "dateModified": "2026-12-16",
     "faqs": []
   },
   {
@@ -1443,6 +1514,7 @@
     "ogDescription": "Learn how BrainBuzz Pakistan uses cookies and similar technologies for website functionality, student accounts, security and privacy.",
     "imageAlt": "BrainBuzz Pakistan Cookies Policy and Student Privacy",
     "canonicalUrl": "https://brainbuzzpakistan.site.je/cookies-policy/",
+    "dateModified": "2026-12-16",
     "faqs": []
   },
   {
