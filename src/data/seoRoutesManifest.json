@@ -3,36 +3,36 @@
     "path": "/",
     "kind": "page",
     "route": "home",
-    "priority": 1.0,
+    "priority": 1,
     "cluster": "core",
     "inSitemap": true,
     "title": "BrainBuzz Pakistan | Online MCQ Tests & Exam Preparation",
-    "description": "Free online MCQ tests for Matric, Intermediate, CSS, NTS and MDCAT. Chapter-wise practice, board past papers and instant results in English and Urdu.",
+    "description": "Free online MCQ tests for Matric, Intermediate, CSS, NTS and MDCAT. Subject-wise practice, model paper guides and instant results in English and Urdu.",
     "keywords": "BrainBuzz Pakistan, Free online MCQ tests Pakistan, Class 9 MCQs Pakistan, Class 10 MCQs Pakistan, 1st Year MCQs Pakistan, 2nd Year MCQs Pakistan, Sindh Board MCQs, Federal Board MCQs, CSS MPT MCQs, MDCAT practice tests",
     "h1": "Online MCQ Practice & Examination Preparation in Pakistan",
     "eyebrow": "School · College · Competitive Exams",
-    "intro": "BrainBuzz Pakistan offers free MCQ tests for Matric, Intermediate, CSS, NTS and MDCAT, with instant results in English and Urdu. Students can practise chapter-wise objective questions, review solved board past papers and take timed mock exams.",
+    "intro": "BrainBuzz Pakistan offers free online MCQ tests for Matric, Intermediate, CSS, NTS and MDCAT, with instant results in English and Urdu. Practise available MCQs by subject and board, browse sample paper guides, and take timed mock quizzes.",
     "ogTitle": "BrainBuzz Pakistan | Online MCQ Tests & Exam Preparation",
-    "ogDescription": "Prepare for Matric, Intermediate and competitive examinations with online MCQ practice, board-wise questions, quizzes and educational resources in English and Urdu.",
-    "twitterDescription": "Practise MCQs and prepare for Matric, Intermediate and competitive examinations with BrainBuzz Pakistan.",
+    "ogDescription": "Practise online MCQs for Matric, Intermediate and competitive exams with instant scoring, study guides and bilingual English/Urdu support.",
+    "twitterDescription": "Online MCQ practice and timed mock quizzes for Matric, Intermediate and competitive exams in English and Urdu.",
     "imageAlt": "BrainBuzz Pakistan - Online MCQ Practice and Examination Preparation",
     "canonicalUrl": "https://brainbuzzpakistan.site.je/",
     "faqs": [
       {
         "q": "Which Pakistani boards and classes are covered on BrainBuzz Pakistan?",
-        "a": "BrainBuzz Pakistan covers Class 9, Class 10, First Year (Class 11), and Second Year (Class 12) across Sindh Board (BSEK/BIEK), Federal Board (FBISE SLO-based), Punjab Board (BISE Lahore), Aga Khan Board (AKU-EB), and Cambridge O & A Level tracks."
+        "a": "BrainBuzz Pakistan includes academic structures for Class 9, Class 10, First Year (Class 11), and Second Year (Class 12) across Sindh Board (BSEK/BIEK), Federal Board (FBISE), Punjab Board, Aga Khan Board (AKU-EB), and Cambridge O & A Level, with published question sets expanding over time."
       },
       {
         "q": "Can I practise CSS, FPSC, NTS and MDCAT MCQs here?",
-        "a": "Yes. Dedicated competitive and entry-test hubs cover CSS MPT, PMS, FPSC, PPSC, SPSC, NTS NAT/GAT, MDCAT, and NCCIA practice tests with verified explanations."
+        "a": "Yes. Competitive and entry-test pages cover CSS MPT, FPSC, PPSC, SPSC, NTS NAT/GAT, MDCAT, and NCCIA topics using available practice questions, syllabus outlines, and answer explanations."
       },
       {
         "q": "Are online MCQ tests available in both English and Urdu?",
         "a": "Yes. Students can switch the interface between English and Urdu and practise English, Urdu, and bilingual chapter-wise MCQs with instant answer checking."
       },
       {
-        "q": "Does BrainBuzz Pakistan offer chapter-wise MCQs and solved past papers?",
-        "a": "Yes. Questions are organised by board, class, subject, and chapter, alongside downloadable board past papers, study notes, and formula sheets."
+        "q": "Does BrainBuzz Pakistan offer chapter-wise MCQs and model & past paper guides?",
+        "a": "Yes. Questions are organised by board, class, subject, and chapter, alongside board model & past paper guides (PDF export), study notes, and formula sheets."
       },
       {
         "q": "How do Practice Mode and Timed Mock Tests work?",
@@ -56,8 +56,13 @@
     "keywords": "Class 9 MCQs Pakistan, Class 10 MCQs Pakistan, 1st Year MCQs Pakistan, 2nd Year MCQs Pakistan, Matric exam preparation, Intermediate past papers",
     "h1": "Class-Wise Examination Preparation (Class 9 to Second Year & O/A Levels)",
     "eyebrow": "Matric · Intermediate · Cambridge",
-    "intro": "Select your academic class to access chapter-wise MCQs with answers, solved past papers, study notes, and timed online mock tests.",
-    "faqs": []
+    "intro": "Select your academic class to access chapter-wise MCQs with answers, model & past paper guides, study notes, and timed online mock tests.",
+    "faqs": [],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/classes/",
+    "ogTitle": "Classes & Grade Preparation (Class 9, 10, 1st & 2nd Year) | BrainBuzz Pakistan",
+    "ogDescription": "Class-wise MCQs Pakistan for Class 9, Class 10 Matric, First Year (Class 11), Second Year (Class 12), and Cambridge O & A Level students with instant results.",
+    "twitterDescription": "Class-wise MCQs Pakistan for Class 9, Class 10 Matric, First Year (Class 11), Second Year (Class 12), and Cambridge O & A Level students with instant results.",
+    "imageAlt": "Class-Wise Examination Preparation (Class 9 to Second Year & O/A Levels) - BrainBuzz Pakistan"
   },
   {
     "path": "/classes/class-9/",
@@ -68,7 +73,7 @@
     "cluster": "priority",
     "inSitemap": true,
     "title": "Class 9 MCQs Pakistan – 9th Class Physics, Biology & Past Papers | BrainBuzz Pakistan",
-    "description": "Prepare Class 9 MCQs Pakistan with answers for Physics, Chemistry, Biology, Mathematics, English, and solved 9th class past papers across Sindh, Federal & Punjab boards.",
+    "description": "Prepare Class 9 MCQs Pakistan with answers for Physics, Chemistry, Biology, Mathematics, English, and 9th class model & past paper guides across Sindh, Federal & Punjab boards.",
     "keywords": "Class 9 MCQs Pakistan, 9th class MCQs with answers, Class 9 Physics MCQs, Chapter-wise Physics MCQs, Class 9 Biology MCQs, Class 9 past papers, Matric exam preparation",
     "h1": "Class 9 MCQs Pakistan — 9th Class Online Tests & Past Papers",
     "eyebrow": "Matric Part I · Class 9 Preparation",
@@ -89,17 +94,22 @@
     "faqs": [
       {
         "q": "How can I prepare Class 9 Physics and Biology MCQs chapter-wise?",
-        "a": "Select Physics or Biology below to launch instant Practice Mode quizzes with verified textbook explanations, or open the Class 9 MCQ Bank filtered by board."
+        "a": "Select Physics or Biology below to launch instant Practice Mode quizzes with textbook-aligned explanations, or open the Class 9 MCQ Bank filtered by board."
       },
       {
-        "q": "Are Class 9 solved past papers included for FBISE and Karachi Board?",
-        "a": "Yes. Both Sindh Board (BSEK Karachi) and Federal Board (FBISE SLO-based) Class 9 model and past papers are available to view online and export as PDF."
+        "q": "Are Class 9 model & past paper guides included for FBISE and Karachi Board?",
+        "a": "Yes. Published Sindh Board and Federal Board (FBISE) model and past paper guides can be viewed online and exported as PDF."
       },
       {
         "q": "Are Class 9 MCQs available in both English and Urdu?",
         "a": "Yes. Students can toggle between English and Urdu medium questions across compulsory and science subjects."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/classes/class-9/",
+    "ogTitle": "Class 9 MCQs Pakistan – 9th Class Physics, Biology & Past Papers | BrainBuzz Pakistan",
+    "ogDescription": "Prepare Class 9 MCQs Pakistan with answers for Physics, Chemistry, Biology, Mathematics, English, and 9th class model & past paper guides across Sindh, Federal & Punjab boards.",
+    "twitterDescription": "Prepare Class 9 MCQs Pakistan with answers for Physics, Chemistry, Biology, Mathematics, English, and 9th class model & past paper guides across Sindh, Federal & Punjab boards.",
+    "imageAlt": "Class 9 MCQs Pakistan — 9th Class Online Tests & Past Papers - BrainBuzz Pakistan"
   },
   {
     "path": "/classes/class-10/",
@@ -114,7 +124,7 @@
     "keywords": "Class 10 MCQs Pakistan, Matric online test, Class 10 Chemistry MCQs, Chemistry objective questions, Class 10 Mathematics MCQs, Maths objective questions, Karachi Board Class 10 MCQs",
     "h1": "Class 10 MCQs Pakistan — Matric Online Tests & Objective Practice",
     "eyebrow": "Matric Part II · Class 10 Preparation",
-    "intro": "Master SSC Part II board examinations with Class 10 Chemistry MCQs, Mathematics objective drills, Physics optics & electricity tests, solved past papers, and timed Matric mock exams.",
+    "intro": "Master SSC Part II board examinations with Class 10 Chemistry MCQs, Mathematics objective drills, Physics optics & electricity tests, model & past paper guides, and timed Matric mock exams.",
     "syllabusInfo": {
       "boardsCovered": "Sindh Board (BSEK Karachi), Federal Board (FBISE), Punjab Boards, AKU-EB",
       "curriculumFocus": "Matric Part II Board Syllabi — Physical & Organic Chemistry, Quadratics, Waves & Electromagnetism",
@@ -136,7 +146,12 @@
         "q": "Can I take a timed Matric online test with instant results?",
         "a": "Use Timed Mock Test mode on this page to simulate board exam timing and receive an automatic percentage score and downloadable PDF scorecard."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/classes/class-10/",
+    "ogTitle": "Class 10 MCQs Pakistan – Matric Online Test, Chemistry, Maths & Past Papers | BrainBuzz Pakistan",
+    "ogDescription": "Practice Class 10 MCQs Pakistan with answers: Matric online test for Class 10 Chemistry, Mathematics objective questions, Physics, Biology, and board exam practice.",
+    "twitterDescription": "Practice Class 10 MCQs Pakistan with answers: Matric online test for Class 10 Chemistry, Mathematics objective questions, Physics, Biology, and board exam practice.",
+    "imageAlt": "Class 10 MCQs Pakistan — Matric Online Tests & Objective Practice - BrainBuzz Pakistan"
   },
   {
     "path": "/classes/first-year/",
@@ -173,7 +188,12 @@
         "q": "Do First Year MCQs also help prepare for MDCAT and ECAT?",
         "a": "Yes. Class 11 chapters in Biology, Chemistry, Physics, and Maths form roughly half of the national MDCAT and ECAT entry-test syllabus."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/classes/first-year/",
+    "ogTitle": "First Year (Class 11) MCQs Pakistan – FSc Physics, Biology & Online Tests | BrainBuzz Pakistan",
+    "ogDescription": "Free 1st Year MCQs Pakistan (Class 11) for FSc Pre-Medical, Pre-Engineering, ICS & ICom: chapter-wise Physics, Biology online tests, Chemistry & intermediate past papers.",
+    "twitterDescription": "Free 1st Year MCQs Pakistan (Class 11) for FSc Pre-Medical, Pre-Engineering, ICS & ICom: chapter-wise Physics, Biology online tests, Chemistry & intermediate past papers.",
+    "imageAlt": "First Year (Class 11) MCQs Pakistan — Intermediate Part I Exam Prep - BrainBuzz Pakistan"
   },
   {
     "path": "/classes/second-year/",
@@ -183,12 +203,12 @@
     "priority": 0.95,
     "cluster": "priority",
     "inSitemap": true,
-    "title": "Second Year (Class 12) MCQs Pakistan – FSc Chemistry, Maths & Solved Papers | BrainBuzz Pakistan",
-    "description": "Master 2nd Year MCQs Pakistan (Class 12 FSc/ICS/ICom): 2nd Year Chemistry objective preparation, Mathematics practice, Physics, Biology, and solved intermediate papers.",
+    "title": "Second Year (Class 12) MCQs Pakistan – FSc Chemistry, Maths & Model Papers | BrainBuzz Pakistan",
+    "description": "Master 2nd Year MCQs Pakistan (Class 12 FSc/ICS/ICom): 2nd Year Chemistry objective preparation, Mathematics practice, Physics, Biology, and intermediate model & past papers.",
     "keywords": "2nd Year MCQs Pakistan, Second Year MCQs, Class 12 MCQs, 2nd Year Chemistry MCQs, Chemistry objective preparation, 2nd Year Mathematics MCQs, Mathematics practice, Solved intermediate papers",
-    "h1": "Second Year (Class 12) MCQs Pakistan — Intermediate Part II & Solved Papers",
+    "h1": "Second Year (Class 12) MCQs Pakistan — Intermediate Part II & Model Papers",
     "eyebrow": "Intermediate Part II · FSc / ICS / ICom",
-    "intro": "Complete HSSC Part II revision with 2nd Year Chemistry organic objective questions, Calculus differentiation & integration drills, Physics electromagnetism & modern physics MCQs, and solved intermediate past papers.",
+    "intro": "HSSC Part II MCQ practice and revision with 2nd Year Chemistry organic objective questions, Calculus differentiation & integration drills, Physics electromagnetism & modern physics MCQs, and intermediate model & past paper guides.",
     "syllabusInfo": {
       "boardsCovered": "BIEK Karachi, Sindh Boards, FBISE Federal Board, Punjab Boards, AKU-EB",
       "curriculumFocus": "HSSC Part II — Organic Chemistry, Calculus, Electromagnetism, Genetics & Pakistan Studies",
@@ -207,10 +227,15 @@
         "a": "Yes. Practicing Class 12 Chemistry, Biology, Physics, and Mathematics MCQs directly builds speed for MDCAT and ECAT entrance assessments."
       },
       {
-        "q": "Are solved intermediate past papers and calculus formula sheets available?",
-        "a": "Yes. You can inspect solved Second Year board papers and export Mathematics derivatives/integrals formula sheets."
+        "q": "Are intermediate model & past paper guides and calculus formula sheets available?",
+        "a": "Yes. You can inspect published Second Year model paper guides and read Mathematics derivatives/integrals formula sheets."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/classes/second-year/",
+    "ogTitle": "Second Year (Class 12) MCQs Pakistan – FSc Chemistry, Maths & Model Papers | BrainBuzz Pakistan",
+    "ogDescription": "Master 2nd Year MCQs Pakistan (Class 12 FSc/ICS/ICom): 2nd Year Chemistry objective preparation, Mathematics practice, Physics, Biology, and intermediate model & past papers.",
+    "twitterDescription": "Master 2nd Year MCQs Pakistan (Class 12 FSc/ICS/ICom): 2nd Year Chemistry objective preparation, Mathematics practice, Physics, Biology, and intermediate model & past papers.",
+    "imageAlt": "Second Year (Class 12) MCQs Pakistan — Intermediate Part II & Model Papers - BrainBuzz Pakistan"
   },
   {
     "path": "/classes/o-level/",
@@ -242,7 +267,12 @@
         "q": "How do O-Level Paper 1 MCQ drills help raise grades?",
         "a": "Timed Paper 1 practice trains fast distractor elimination, unit checking, and data-graph reading under real 60-second-per-question pressure."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/classes/o-level/",
+    "ogTitle": "Cambridge O Level MCQs – 5054 Physics, 5070 Chemistry, 5090 Biology | BrainBuzz Pakistan",
+    "ogDescription": "Practice Cambridge O Level MCQs for Physics (5054), Chemistry (5070), Biology (5090), Mathematics (4024), and Computer Science (2210) with instant explanations.",
+    "twitterDescription": "Practice Cambridge O Level MCQs for Physics (5054), Chemistry (5070), Biology (5090), Mathematics (4024), and Computer Science (2210) with instant explanations.",
+    "imageAlt": "Cambridge O Level MCQs & Paper 1 Practice Tests - BrainBuzz Pakistan"
   },
   {
     "path": "/classes/as-level/",
@@ -273,7 +303,12 @@
         "q": "Are Economics and Accounting included in AS-Level MCQ practice?",
         "a": "Yes. Both Science (Physics, Chemistry, Biology) and Commerce (Economics, Accounting) AS-Level topics are available."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/classes/as-level/",
+    "ogTitle": "Cambridge AS Level MCQs – Paper 1 Topical Practice & Notes | BrainBuzz Pakistan",
+    "ogDescription": "Free Cambridge AS Level Paper 1 MCQ practice in Physics, Chemistry, Biology, Mathematics, Economics, and Accounting with detailed solutions.",
+    "twitterDescription": "Free Cambridge AS Level Paper 1 MCQ practice in Physics, Chemistry, Biology, Mathematics, Economics, and Accounting with detailed solutions.",
+    "imageAlt": "Cambridge AS Level MCQs & Study Guides - BrainBuzz Pakistan"
   },
   {
     "path": "/classes/a2-level/",
@@ -302,9 +337,14 @@
     "faqs": [
       {
         "q": "Do A2 Level resources include calculus derivatives and integrals formula sheets?",
-        "a": "Yes. Dedicated A2 Mathematics formula summaries and organic chemistry revision sheets are included."
+        "a": "Yes. Published A2 Mathematics derivatives/integrals formula sheets and Chemistry practice tests are available."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/classes/a2-level/",
+    "ogTitle": "Cambridge A2 Level Examination Preparation & Practice Tests | BrainBuzz Pakistan",
+    "ogDescription": "Cambridge A2 Level MCQs, calculus formula sheets, organic chemistry notes, and timed practice assessments.",
+    "twitterDescription": "Cambridge A2 Level MCQs, calculus formula sheets, organic chemistry notes, and timed practice assessments.",
+    "imageAlt": "Cambridge A2 Level Examination Preparation - BrainBuzz Pakistan"
   },
   {
     "path": "/boards/",
@@ -318,8 +358,13 @@
     "keywords": "Sindh Board MCQs, Federal Board MCQs, FBISE SLO-based MCQs, Punjab Board MCQs, Aga Khan Board examination preparation, Cambridge O Level MCQs",
     "h1": "Pakistani & Cambridge Examination Boards Hub",
     "eyebrow": "Board-Specific Syllabi & Past Papers",
-    "intro": "Choose your educational board to inspect grade blueprints, solved past papers, and board-aligned MCQ tests.",
-    "faqs": []
+    "intro": "Choose your educational board to inspect grade blueprints, model & past paper guides, and board-aligned MCQ tests.",
+    "faqs": [],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/boards/",
+    "ogTitle": "Pakistani Education Boards – Sindh, Federal, Punjab, AKU-EB & CAIE | BrainBuzz Pakistan",
+    "ogDescription": "Explore Sindh Board MCQs, Federal Board FBISE SLO-based MCQs, Punjab Board BISE Lahore prep, Aga Khan Board AKU-EB, and Cambridge O/A Level syllabi.",
+    "twitterDescription": "Explore Sindh Board MCQs, Federal Board FBISE SLO-based MCQs, Punjab Board BISE Lahore prep, Aga Khan Board AKU-EB, and Cambridge O/A Level syllabi.",
+    "imageAlt": "Pakistani & Cambridge Examination Boards Hub - BrainBuzz Pakistan"
   },
   {
     "path": "/boards/sindh-board/",
@@ -330,11 +375,11 @@
     "cluster": "priority",
     "inSitemap": true,
     "title": "Sindh Board MCQs – Karachi Board Class 9 & Class 10 BSEK/BIEK Prep | BrainBuzz Pakistan",
-    "description": "Practice Sindh Board MCQs for Karachi Board Class 9, Class 10, First Year & Second Year (BSEK, BIEK, Hyderabad, Sukkur, Larkana) with solved past papers and notes.",
+    "description": "Practice Sindh Board MCQs for Karachi Board Class 9, Class 10, First Year & Second Year (BSEK, BIEK, Hyderabad, Sukkur, Larkana) with model & past paper guides and notes.",
     "keywords": "Sindh Board MCQs, Karachi Board Class 9 MCQs, Karachi Board Class 10 MCQs, BSEK BIEK past papers, Sindh textbook MCQs",
     "h1": "Sindh Board MCQs — Karachi, Hyderabad & Sindh Boards Prep",
     "eyebrow": "BSEK · BIEK · Regional Sindh Boards",
-    "intro": "Dedicated Sindh Textbook Board MCQ banks, Karachi Board Class 9 and Class 10 objective practice, Intermediate FSc notes, and downloadable BSEK/BIEK past papers.",
+    "intro": "Sindh Board MCQ practice sets, Karachi Board Class 9 and Class 10 objective practice, Intermediate FSc notes, and BSEK/BIEK model & past paper guides with PDF export.",
     "syllabusInfo": {
       "boardsCovered": "BSEK Karachi, BIEK Karachi, BISE Hyderabad, BISE Sukkur, BISE Larkana, BISE Mirpurkhas",
       "curriculumFocus": "Sindh Textbook Board (STBB Jamshoro) Class 9–12 Syllabi",
@@ -353,9 +398,14 @@
       },
       {
         "q": "Can I download Sindh Board model and past papers?",
-        "a": "Yes. Open any Sindh Board past paper on this hub to view full sections online or export a formatted PDF copy."
+        "a": "Yes. Open an available Sindh Board paper guide on this page to view sections online or export a formatted PDF copy."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/boards/sindh-board/",
+    "ogTitle": "Sindh Board MCQs – Karachi Board Class 9 & Class 10 BSEK/BIEK Prep | BrainBuzz Pakistan",
+    "ogDescription": "Practice Sindh Board MCQs for Karachi Board Class 9, Class 10, First Year & Second Year (BSEK, BIEK, Hyderabad, Sukkur, Larkana) with model & past paper guides and notes.",
+    "twitterDescription": "Practice Sindh Board MCQs for Karachi Board Class 9, Class 10, First Year & Second Year (BSEK, BIEK, Hyderabad, Sukkur, Larkana) with model & past paper guides and notes.",
+    "imageAlt": "Sindh Board MCQs — Karachi, Hyderabad & Sindh Boards Prep - BrainBuzz Pakistan"
   },
   {
     "path": "/boards/federal-board/",
@@ -391,7 +441,12 @@
         "q": "Are FBISE formula sheets and model papers included?",
         "a": "Yes. Kinematics formula sheets, SLO preparation articles, and Federal Board model papers are linked directly on this page."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/boards/federal-board/",
+    "ogTitle": "Federal Board MCQs – FBISE SLO-Based Practice Tests & Past Papers | BrainBuzz Pakistan",
+    "ogDescription": "Prepare Federal Board MCQs with FBISE SLO-based MCQs, conceptual Class 9–12 objective tests, formula sheets, and model papers for Islamabad & overseas schools.",
+    "twitterDescription": "Prepare Federal Board MCQs with FBISE SLO-based MCQs, conceptual Class 9–12 objective tests, formula sheets, and model papers for Islamabad & overseas schools.",
+    "imageAlt": "Federal Board MCQs — FBISE SLO-Based Exam Preparation - BrainBuzz Pakistan"
   },
   {
     "path": "/boards/punjab-board/",
@@ -406,7 +461,7 @@
     "keywords": "Punjab Board MCQs, BISE Lahore examination preparation, BISE Rawalpindi MCQs, Punjab textbook board MCQs",
     "h1": "Punjab Board MCQs — BISE Lahore & All Punjab Boards Prep",
     "eyebrow": "BISE Lahore · Rawalpindi · Multan · Faisalabad",
-    "intro": "Bilingual English and Urdu MCQ practice, Urdu grammar guides, and solved objective papers for BISE Lahore and all nine Punjab examination boards.",
+    "intro": "Bilingual English and Urdu MCQ practice, Urdu grammar guides, and sample model papers and practice sets for BISE Lahore and Punjab examination boards.",
     "syllabusInfo": {
       "boardsCovered": "BISE Lahore, Rawalpindi, Multan, Faisalabad, Gujranwala, Sargodha, Bahawalpur, Sahiwal & DG Khan",
       "curriculumFocus": "Punjab Curriculum & Textbook Board (PCTB) English & Urdu Medium Textbooks",
@@ -416,7 +471,7 @@
       "PCTB Class 9 & 10 Science & Arts Objective Practice",
       "FSc Pre-Medical & Pre-Engineering Part I & Part II Biology & Chemistry",
       "Urdu Grammar & Qawaid (اردو قواعد) & Islamiat Compulsory",
-      "BISE Lahore Model & Solved Past Papers"
+      "BISE Lahore Model & model & past paper guides"
     ],
     "faqs": [
       {
@@ -425,9 +480,14 @@
       },
       {
         "q": "Which Punjab BISE boards follow this syllabus?",
-        "a": "All nine Punjab boards (Lahore, Rawalpindi, Multan, Faisalabad, Gujranwala, Sargodha, Bahawalpur, Sahiwal, and D.G. Khan) follow the unified PCTB curriculum."
+        "a": "All nine Punjab BISE boards follow the unified PCTB curriculum; available Punjab Board MCQs, notes, and sample papers are grouped here as the bank expands."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/boards/punjab-board/",
+    "ogTitle": "Punjab Board MCQs – BISE Lahore, Rawalpindi & Multan Exam Prep | BrainBuzz Pakistan",
+    "ogDescription": "Free Punjab Board MCQs and BISE Lahore examination preparation in English and Urdu medium for Class 9, Class 10, First Year, and Second Year.",
+    "twitterDescription": "Free Punjab Board MCQs and BISE Lahore examination preparation in English and Urdu medium for Class 9, Class 10, First Year, and Second Year.",
+    "imageAlt": "Punjab Board MCQs — BISE Lahore & All Punjab Boards Prep - BrainBuzz Pakistan"
   },
   {
     "path": "/boards/aga-khan-board/",
@@ -458,7 +518,12 @@
         "q": "How does AKU-EB preparation differ from traditional rote boards?",
         "a": "AKU-EB Paper I emphasizes conceptual application, experimental scenarios, and multi-step reasoning rather than textbook memorization."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/boards/aga-khan-board/",
+    "ogTitle": "Aga Khan Board Examination Preparation – AKU-EB MCQs | BrainBuzz Pakistan",
+    "ogDescription": "Aga Khan Board examination preparation (AKU-EB) with higher-order cognitive MCQs and conceptual science tests for Grades 9 to 12.",
+    "twitterDescription": "Aga Khan Board examination preparation (AKU-EB) with higher-order cognitive MCQs and conceptual science tests for Grades 9 to 12.",
+    "imageAlt": "Aga Khan University Examination Board (AKU-EB) Prep - BrainBuzz Pakistan"
   },
   {
     "path": "/boards/o-and-a-level/",
@@ -487,9 +552,14 @@
     "faqs": [
       {
         "q": "Which Cambridge levels are available on BrainBuzz Pakistan?",
-        "a": "Dedicated question sets and study notes cover O-Level, AS-Level, and A2-Level across major science, mathematics, humanities, and commerce subjects."
+        "a": "Practice questions and study guides cover O-Level, AS-Level, and A2-Level across major science, mathematics, humanities, and commerce subjects."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/boards/o-and-a-level/",
+    "ogTitle": "Cambridge O & A Level MCQs – CAIE Topical Practice | BrainBuzz Pakistan",
+    "ogDescription": "Cambridge O Level MCQs and Cambridge A Level examination preparation across Physics, Chemistry, Biology, Mathematics, Economics & Computer Science.",
+    "twitterDescription": "Cambridge O Level MCQs and Cambridge A Level examination preparation across Physics, Chemistry, Biology, Mathematics, Economics & Computer Science.",
+    "imageAlt": "Cambridge O & A Level (CAIE) Topical MCQ Hub - BrainBuzz Pakistan"
   },
   {
     "path": "/subjects/",
@@ -504,7 +574,12 @@
     "h1": "All Subjects & Chapter-Wise MCQ Directory",
     "eyebrow": "14 Core Academic & Competitive Subjects",
     "intro": "Explore chapter breakdowns, study resources, and launch topic-focused practice tests for every subject.",
-    "faqs": []
+    "faqs": [],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/subjects/",
+    "ogTitle": "All Subjects & Chapters – Chapter-Wise MCQ Practice | BrainBuzz Pakistan",
+    "ogDescription": "Browse 14 academic and competitive subjects with chapter-wise MCQ practice: Physics, Chemistry, Biology, Mathematics, English, Computer Science, GK & Urdu.",
+    "twitterDescription": "Browse 14 academic and competitive subjects with chapter-wise MCQ practice: Physics, Chemistry, Biology, Mathematics, English, Computer Science, GK & Urdu.",
+    "imageAlt": "All Subjects & Chapter-Wise MCQ Directory - BrainBuzz Pakistan"
   },
   {
     "path": "/subjects/physics/",
@@ -534,7 +609,12 @@
         "q": "Do Physics MCQs include formulas and numerical explanations?",
         "a": "Yes. Each MCQ reveals an explanation showing the formula used, SI units, and why the correct option satisfies physical laws."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/subjects/physics/",
+    "ogTitle": "Physics MCQs Pakistan – Class 9, 10, 1st & 2nd Year Chapter-Wise Tests | BrainBuzz Pakistan",
+    "ogDescription": "Practice chapter-wise Physics MCQs with answers for Class 9 Physics, Class 10, First Year Physics, Second Year FSc, and O/A Level with formula sheets.",
+    "twitterDescription": "Practice chapter-wise Physics MCQs with answers for Class 9 Physics, Class 10, First Year Physics, Second Year FSc, and O/A Level with formula sheets.",
+    "imageAlt": "Physics MCQs Pakistan — Chapter-Wise Questions & Formula Guides - BrainBuzz Pakistan"
   },
   {
     "path": "/subjects/chemistry/",
@@ -558,13 +638,18 @@
     "faqs": [
       {
         "q": "Does Chemistry prep include equilibrium, pH, and organic reaction MCQs?",
-        "a": "Yes. Both Class 10 chemical equilibrium/acid-base concepts and Second Year organic chemistry mechanisms are included with full explanations."
+        "a": "Yes. Both Class 10 chemical equilibrium/acid-base concepts and Second Year organic chemistry mechanisms are included with clear explanations."
       },
       {
         "q": "Are Chemistry notes and formula guides included?",
         "a": "Yes. Sindh Board Chemical Equilibrium & pH notes and syllabus chapter summaries are linked directly from this subject page."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/subjects/chemistry/",
+    "ogTitle": "Chemistry MCQs Pakistan – Class 9, 10 & 2nd Year Objective Questions | BrainBuzz Pakistan",
+    "ogDescription": "Practice Class 10 Chemistry MCQs, 2nd Year Chemistry objective preparation, chemical bonding, equilibrium, and organic chemistry tests with instant explanations.",
+    "twitterDescription": "Practice Class 10 Chemistry MCQs, 2nd Year Chemistry objective preparation, chemical bonding, equilibrium, and organic chemistry tests with instant explanations.",
+    "imageAlt": "Chemistry MCQs Pakistan — Objective Questions & Study Guides - BrainBuzz Pakistan"
   },
   {
     "path": "/subjects/biology/",
@@ -590,7 +675,12 @@
         "q": "Are FSc Pre-Medical and MDCAT Biology topics covered?",
         "a": "Yes. Cell Structure & Organelles, Enzymes, Bioenergetics, Human Physiology, and Genetics align directly with FSc Pre-Medical and MDCAT blueprints."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/subjects/biology/",
+    "ogTitle": "Biology MCQs Pakistan – Class 9, 1st Year & MDCAT Biology Online Tests | BrainBuzz Pakistan",
+    "ogDescription": "Free Biology online tests and Class 9 Biology MCQs with answers, First Year FSc cell biology, genetics, human physiology & MDCAT practice.",
+    "twitterDescription": "Free Biology online tests and Class 9 Biology MCQs with answers, First Year FSc cell biology, genetics, human physiology & MDCAT practice.",
+    "imageAlt": "Biology MCQs Pakistan — Online Tests & Cell Biology Notes - BrainBuzz Pakistan"
   },
   {
     "path": "/subjects/mathematics/",
@@ -605,7 +695,7 @@
     "keywords": "Class 10 Mathematics MCQs, Maths objective questions, 2nd Year Mathematics MCQs, Mathematics practice, ECAT preparation",
     "h1": "Mathematics MCQs Pakistan — Objective Practice & Formula Sheets",
     "eyebrow": "Algebra · Trigonometry · Calculus · Vectors",
-    "intro": "Solve Class 9–12, A-Level, and ECAT Mathematics MCQs covering Complex Numbers, Matrices, Quadratics, Trigonometry, and Calculus with verified formula steps.",
+    "intro": "Solve Class 9–12, A-Level, and ECAT Mathematics MCQs covering Complex Numbers, Matrices, Quadratics, Trigonometry, and Calculus with step-by-step formula explanations.",
     "syllabusInfo": {
       "boardsCovered": "Sindh, Federal, Punjab, AKU-EB, CAIE 4024/9709 & ECAT / NTS",
       "curriculumFocus": "Real & Complex Numbers, Matrices, Quadratics, Trigonometry & Calculus",
@@ -616,7 +706,12 @@
         "q": "Do Mathematics MCQs show solution steps in explanations?",
         "a": "Yes. Click Show Answer & Explanation on any Mathematics question to review the exact formula substitution and algebraic steps."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/subjects/mathematics/",
+    "ogTitle": "Mathematics MCQs Pakistan – Class 10 & 2nd Year Maths Objective Practice | BrainBuzz Pakistan",
+    "ogDescription": "Practice Class 10 Mathematics MCQs, 2nd Year calculus derivatives & integrals, matrices, trigonometry, and ECAT Maths objective questions.",
+    "twitterDescription": "Practice Class 10 Mathematics MCQs, 2nd Year calculus derivatives & integrals, matrices, trigonometry, and ECAT Maths objective questions.",
+    "imageAlt": "Mathematics MCQs Pakistan — Objective Practice & Formula Sheets - BrainBuzz Pakistan"
   },
   {
     "path": "/subjects/computer-science/",
@@ -642,7 +737,12 @@
         "q": "Does Computer Science cover both school boards and FIA/NCCIA cyber tests?",
         "a": "Yes. Logic gates, databases, networking, programming fundamentals, and cybersecurity concepts are all included."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/subjects/computer-science/",
+    "ogTitle": "Computer Science MCQs – ICS, Matric & Cyber Security Tests | BrainBuzz Pakistan",
+    "ogDescription": "Computer Science MCQs for Class 9–12, ICS, O-Level 2210, and FIA/NCCIA cyber tests covering networking, databases, C/Python, and digital logic.",
+    "twitterDescription": "Computer Science MCQs for Class 9–12, ICS, O-Level 2210, and FIA/NCCIA cyber tests covering networking, databases, C/Python, and digital logic.",
+    "imageAlt": "Computer Science & IT MCQs Pakistan - BrainBuzz Pakistan"
   },
   {
     "path": "/subjects/english/",
@@ -668,7 +768,12 @@
         "q": "Is English MCQ practice useful for both Matric/FSc and CSS/NTS?",
         "a": "Yes. Grammar rules, prepositions, sentence correction, and vocabulary mastery apply directly across school boards and competitive screening exams."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/subjects/english/",
+    "ogTitle": "English Grammar & Vocabulary MCQs – Matric, FSc, CSS & NTS | BrainBuzz Pakistan",
+    "ogDescription": "Practice English grammar, synonyms, antonyms, prepositions, and sentence correction MCQs for school boards, CSS MPT, FPSC & NTS.",
+    "twitterDescription": "Practice English grammar, synonyms, antonyms, prepositions, and sentence correction MCQs for school boards, CSS MPT, FPSC & NTS.",
+    "imageAlt": "English Grammar, Vocabulary & Comprehension MCQs - BrainBuzz Pakistan"
   },
   {
     "path": "/subjects/pakistan-studies/",
@@ -694,7 +799,12 @@
         "q": "Are the 1956, 1962, and 1973 Constitutions covered in Pakistan Studies?",
         "a": "Yes. Both MCQs and a quick constitutional milestones revision guide cover Objectives Resolution through the 1973 Constitution."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/subjects/pakistan-studies/",
+    "ogTitle": "Pakistan Studies MCQs – History, Constitution & Geography | BrainBuzz Pakistan",
+    "ogDescription": "Pakistan Studies MCQs with answers covering Pakistan Movement (1857–1947), 1956/1962/1973 Constitutions, and Geography for Class 9–12, FPSC & CSS.",
+    "twitterDescription": "Pakistan Studies MCQs with answers covering Pakistan Movement (1857–1947), 1956/1962/1973 Constitutions, and Geography for Class 9–12, FPSC & CSS.",
+    "imageAlt": "Pakistan Studies & Pakistan Affairs MCQs - BrainBuzz Pakistan"
   },
   {
     "path": "/subjects/islamic-studies/",
@@ -709,7 +819,7 @@
     "keywords": "Islamic Studies MCQs Pakistan, Islamiat MCQs with answers",
     "h1": "Islamic Studies (Islamiat) MCQs & Study Hub",
     "eyebrow": "Quran · Seerah · Fiqh · Competitive Islamiat",
-    "intro": "Practice verified Islamiat MCQs with clear explanations for board exams and one-paper public service tests.",
+    "intro": "Practice Islamiat practice MCQs with clear explanations for board exams and one-paper public service tests.",
     "syllabusInfo": {
       "boardsCovered": "All Pakistani Boards, CAIE 2058, CSS MPT & FPSC/PPSC",
       "curriculumFocus": "Quranic Knowledge, Seerat-un-Nabi (PBUH), Ibadah & Islamic History",
@@ -720,7 +830,12 @@
         "q": "Are Islamiat MCQs suitable for CSS MPT and FPSC one-paper exams?",
         "a": "Yes. Questions cover Quranic facts, Seerah, Khulafa-e-Rashideen, and Islamic jurisprudence tested in board and public service screening exams."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/subjects/islamic-studies/",
+    "ogTitle": "Islamic Studies (Islamiat) MCQs with Answers | BrainBuzz Pakistan",
+    "ogDescription": "Islamiat MCQs for Matric, Intermediate, CSS MPT, FPSC, and PPSC preparation in English and Urdu.",
+    "twitterDescription": "Islamiat MCQs for Matric, Intermediate, CSS MPT, FPSC, and PPSC preparation in English and Urdu.",
+    "imageAlt": "Islamic Studies (Islamiat) MCQs & Study Hub - BrainBuzz Pakistan"
   },
   {
     "path": "/subjects/general-knowledge/",
@@ -746,7 +861,12 @@
         "q": "How does General Knowledge help with FPSC and PPSC tests?",
         "a": "General Knowledge typically accounts for 20% to 30% of one-paper federal and provincial recruitment tests across Pakistan."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/subjects/general-knowledge/",
+    "ogTitle": "Pakistan General Knowledge MCQs – Daily Quiz, FPSC & NTS | BrainBuzz Pakistan",
+    "ogDescription": "Practice Pakistan General Knowledge MCQs and Daily General Knowledge Quiz questions for CSS MPT, FPSC, PPSC, SPSC & NTS tests.",
+    "twitterDescription": "Practice Pakistan General Knowledge MCQs and Daily General Knowledge Quiz questions for CSS MPT, FPSC, PPSC, SPSC & NTS tests.",
+    "imageAlt": "Pakistan & World General Knowledge MCQs - BrainBuzz Pakistan"
   },
   {
     "path": "/subjects/current-affairs/",
@@ -772,7 +892,12 @@
         "q": "What topics are emphasized in Current Affairs MCQs?",
         "a": "National economic developments, diplomatic summits, regional organizations (SCO, OIC, UN), and science & climate milestones."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/subjects/current-affairs/",
+    "ogTitle": "Pakistan Current Affairs MCQs – CSS, FPSC & Competitive Prep | BrainBuzz Pakistan",
+    "ogDescription": "Stay updated with Pakistan Current Affairs MCQs covering national policy, diplomacy, economy, and global events for CSS, PMS & FPSC.",
+    "twitterDescription": "Stay updated with Pakistan Current Affairs MCQs covering national policy, diplomacy, economy, and global events for CSS, PMS & FPSC.",
+    "imageAlt": "Pakistan & Global Current Affairs MCQs - BrainBuzz Pakistan"
   },
   {
     "path": "/subjects/everyday-science/",
@@ -798,7 +923,12 @@
         "q": "Who should practice Everyday Science MCQs?",
         "a": "CSS, PMS, FPSC, PPSC, SPSC, and NTS candidates where General Science & Ability is a core screening component."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/subjects/everyday-science/",
+    "ogTitle": "Everyday Science MCQs – General Science & Ability Prep | BrainBuzz Pakistan",
+    "ogDescription": "Free Everyday Science MCQs with answers covering human biology, astronomy, physics, and chemistry concepts for CSS, FPSC, and NTS.",
+    "twitterDescription": "Free Everyday Science MCQs with answers covering human biology, astronomy, physics, and chemistry concepts for CSS, FPSC, and NTS.",
+    "imageAlt": "Everyday Science & General Science MCQs - BrainBuzz Pakistan"
   },
   {
     "path": "/subjects/economics/",
@@ -824,7 +954,12 @@
         "q": "Are both Microeconomics and Macroeconomics covered?",
         "a": "Yes. Chapters cover elasticity, consumer theory, market structures, national income (GDP/GNP), banking, and fiscal policy."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/subjects/economics/",
+    "ogTitle": "Economics MCQs – Intermediate, A-Level & Competitive Prep | BrainBuzz Pakistan",
+    "ogDescription": "Microeconomics, macroeconomics, elasticity, GDP, and fiscal policy MCQs for ICom, BA, A-Level, and FPSC exams.",
+    "twitterDescription": "Microeconomics, macroeconomics, elasticity, GDP, and fiscal policy MCQs for ICom, BA, A-Level, and FPSC exams.",
+    "imageAlt": "Economics MCQs & Concept Practice - BrainBuzz Pakistan"
   },
   {
     "path": "/subjects/accounting/",
@@ -850,7 +985,12 @@
         "q": "Does Accounting prep help with FPSC Senior Auditor and ICom exams?",
         "a": "Yes. Fundamental accounting principles, ratios, depreciation, and trial balance checks align with both ICom and commerce recruitment syllabi."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/subjects/accounting/",
+    "ogTitle": "Accounting & Commerce MCQs – ICom, O/A Level & Audit Tests | BrainBuzz Pakistan",
+    "ogDescription": "Principles of Accounting, financial statements, trial balance, and double-entry MCQs for ICom, CAIE 7707, and FPSC commerce jobs.",
+    "twitterDescription": "Principles of Accounting, financial statements, trial balance, and double-entry MCQs for ICom, CAIE 7707, and FPSC commerce jobs.",
+    "imageAlt": "Financial Accounting & Commerce MCQs - BrainBuzz Pakistan"
   },
   {
     "path": "/subjects/urdu/",
@@ -874,9 +1014,14 @@
     "faqs": [
       {
         "q": "Are Urdu grammar guides (اردو قواعد) included with the MCQs?",
-        "a": "Yes. Full Urdu Qawaid study notes covering Ism-e-Marifa, Muhawaraat, and Tashbeeh are included."
+        "a": "Yes. Urdu Qawaid study notes covering Ism-e-Marifa, Muhawaraat, and Tashbeeh are included."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/subjects/urdu/",
+    "ogTitle": "Urdu MCQs & Grammar Notes (اردو قواعد) – Matric & Intermediate | BrainBuzz Pakistan",
+    "ogDescription": "Urdu MCQs, Qawaid (اسم معرفہ، محاورات، تشبیہ), synonyms, and literature preparation for Class 9–12 and competitive exams.",
+    "twitterDescription": "Urdu MCQs, Qawaid (اسم معرفہ، محاورات، تشبیہ), synonyms, and literature preparation for Class 9–12 and competitive exams.",
+    "imageAlt": "Urdu Literature & Grammar (اردو قواعد) MCQs - BrainBuzz Pakistan"
   },
   {
     "path": "/competitive-exams/",
@@ -895,9 +1040,14 @@
     "faqs": [
       {
         "q": "Which competitive tests are available on BrainBuzz Pakistan?",
-        "a": "Dedicated preparation hubs cover CSS MPT, FPSC, PPSC, SPSC, NTS NAT & GAT, MDCAT, ECAT, and FIA/NCCIA Cyber Wing recruitment."
+        "a": "Competitive preparation pages cover CSS MPT, FPSC, PPSC, SPSC, NTS NAT & GAT, MDCAT, ECAT, and FIA/NCCIA Cyber Wing recruitment."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/competitive-exams/",
+    "ogTitle": "Competitive Exams Preparation Pakistan – CSS MPT, FPSC, PPSC, NTS & MDCAT | BrainBuzz Pakistan",
+    "ogDescription": "Free competitive exam MCQ practice for CSS MPT, FPSC, PPSC, SPSC, NTS NAT/GAT, MDCAT, ECAT, and FIA/NCCIA tests with instant analytics.",
+    "twitterDescription": "Free competitive exam MCQ practice for CSS MPT, FPSC, PPSC, SPSC, NTS NAT/GAT, MDCAT, ECAT, and FIA/NCCIA tests with instant analytics.",
+    "imageAlt": "Competitive Examinations & Entry Test Preparation Hub - BrainBuzz Pakistan"
   },
   {
     "path": "/competitive-exams/css/",
@@ -912,13 +1062,18 @@
     "keywords": "CSS MPT MCQs, CSS screening test preparation, CSS General Knowledge, CSS Everyday Science",
     "h1": "CSS MPT MCQs & FPSC Screening Test Preparation",
     "eyebrow": "FPSC · CSS MPT · PMS Priority Hub",
-    "intro": "Complete 200-mark CSS MPT objective test preparation covering Islamiat, Urdu, English Vocabulary & Grammar, General Abilities, and General Knowledge / Current Affairs.",
+    "intro": "CSS MPT objective practice following the 200-mark screening outline covering Islamiat, Urdu, English Vocabulary & Grammar, General Abilities, and General Knowledge / Current Affairs.",
     "faqs": [
       {
         "q": "Is BrainBuzz Pakistan affiliated with FPSC, PPSC, or FIA?",
         "a": "No. BrainBuzz Pakistan is an independent private study platform. Always confirm official CSS/FPSC notices, syllabi, and results on fpsc.gov.pk."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/competitive-exams/css/",
+    "ogTitle": "CSS MPT MCQs & FPSC Screening Preparation – Free Online Practice | BrainBuzz Pakistan",
+    "ogDescription": "Prepare CSS MPT MCQs (200-mark screening blueprint) across English, General Knowledge, Everyday Science, Pakistan Affairs, General Abilities, Urdu & Islamiat.",
+    "twitterDescription": "Prepare CSS MPT MCQs (200-mark screening blueprint) across English, General Knowledge, Everyday Science, Pakistan Affairs, General Abilities, Urdu & Islamiat.",
+    "imageAlt": "CSS MPT MCQs & FPSC Screening Test Preparation - BrainBuzz Pakistan"
   },
   {
     "path": "/competitive-exams/fpsc/",
@@ -955,7 +1110,12 @@
         "q": "Does BrainBuzz Pakistan represent FPSC or PPSC?",
         "a": "No. BrainBuzz Pakistan is a private testing and study platform with no government affiliation. Always verify exam schedules on fpsc.gov.pk or ppsc.gop.pk."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/competitive-exams/fpsc/",
+    "ogTitle": "FPSC, PPSC & SPSC Test Preparation – One-Paper MCQs with Answers | BrainBuzz Pakistan",
+    "ogDescription": "FPSC test preparation, PPSC MCQs with answers, and SPSC one-paper screening practice covering Pakistan Studies, GK, Current Affairs, English & Everyday Science.",
+    "twitterDescription": "FPSC test preparation, PPSC MCQs with answers, and SPSC one-paper screening practice covering Pakistan Studies, GK, Current Affairs, English & Everyday Science.",
+    "imageAlt": "FPSC, PPSC & SPSC One-Paper MCQs Preparation - BrainBuzz Pakistan"
   },
   {
     "path": "/competitive-exams/nts/",
@@ -991,7 +1151,12 @@
         "q": "Which subjects are included in the NTS Subject portion?",
         "a": "You can practice Physics, Chemistry, Mathematics, Biology, Computer Science, and Commerce subject MCQs directly from this hub."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/competitive-exams/nts/",
+    "ogTitle": "NTS NAT & GAT Preparation – Free Online MCQ Practice Tests | BrainBuzz Pakistan",
+    "ogDescription": "Practice NTS NAT preparation and NTS GAT preparation MCQs covering Verbal Reasoning, Quantitative Math, Analytical Logic, and Subject Aptitude.",
+    "twitterDescription": "Practice NTS NAT preparation and NTS GAT preparation MCQs covering Verbal Reasoning, Quantitative Math, Analytical Logic, and Subject Aptitude.",
+    "imageAlt": "NTS NAT & GAT Entrance Test Preparation - BrainBuzz Pakistan"
   },
   {
     "path": "/competitive-exams/mdcat/",
@@ -1001,7 +1166,7 @@
     "cluster": "priority",
     "inSitemap": true,
     "title": "MDCAT Practice Tests & Biology, Chemistry, Physics MCQs | BrainBuzz Pakistan",
-    "description": "Free MDCAT practice tests with chapter-wise Biology, Chemistry, Physics, and English MCQs, verified explanations, FSc Pre-Medical notes, and timed mock simulations.",
+    "description": "Free MDCAT practice tests with chapter-wise Biology, Chemistry, Physics, and English MCQs, clear answer explanations, FSc Pre-Medical notes, and timed mock simulations.",
     "keywords": "MDCAT practice tests, MDCAT Biology MCQs, MDCAT Chemistry MCQs, MDCAT Physics MCQs, FSc Pre-Medical entry test Pakistan",
     "h1": "MDCAT Practice Tests — Biology, Chemistry, Physics & English MCQs",
     "eyebrow": "Medical & Dental Entry Test · FSc Pre-Medical",
@@ -1030,7 +1195,12 @@
         "q": "Are Biology and Chemistry study notes included alongside MDCAT MCQs?",
         "a": "Yes. Cell Organelles comparison notes, Chemical Equilibrium/pH guides, and Kinematics equation summaries are directly accessible below."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/competitive-exams/mdcat/",
+    "ogTitle": "MDCAT Practice Tests & Biology, Chemistry, Physics MCQs | BrainBuzz Pakistan",
+    "ogDescription": "Free MDCAT practice tests with chapter-wise Biology, Chemistry, Physics, and English MCQs, clear answer explanations, FSc Pre-Medical notes, and timed mock simulations.",
+    "twitterDescription": "Free MDCAT practice tests with chapter-wise Biology, Chemistry, Physics, and English MCQs, clear answer explanations, FSc Pre-Medical notes, and timed mock simulations.",
+    "imageAlt": "MDCAT Practice Tests — Biology, Chemistry, Physics & English MCQs - BrainBuzz Pakistan"
   },
   {
     "path": "/competitive-exams/nccia/",
@@ -1045,8 +1215,13 @@
     "keywords": "NCCIA test preparation, FIA Cyber Wing MCQs, Cyber Security MCQs Pakistan",
     "h1": "NCCIA & FIA Cyber Wing Recruitment Prep",
     "eyebrow": "Cyber Forensics · PECA · Computer Science",
-    "intro": "Dedicated practice hub for cyber crime technical concepts, network security, and general aptitude MCQs.",
-    "faqs": []
+    "intro": "Practice page for cyber crime technical concepts, network security, and general aptitude MCQs.",
+    "faqs": [],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/competitive-exams/nccia/",
+    "ogTitle": "NCCIA & FIA Cyber Wing Test Preparation – Technical MCQs | BrainBuzz Pakistan",
+    "ogDescription": "Prepare NCCIA (National Cyber Crime Investigation Agency) and FIA Cyber Wing technical, computer networking, digital forensics, and PECA MCQs.",
+    "twitterDescription": "Prepare NCCIA (National Cyber Crime Investigation Agency) and FIA Cyber Wing technical, computer networking, digital forensics, and PECA MCQs.",
+    "imageAlt": "NCCIA & FIA Cyber Wing Recruitment Prep - BrainBuzz Pakistan"
   },
   {
     "path": "/study-resources/",
@@ -1055,13 +1230,18 @@
     "priority": 0.9,
     "cluster": "core",
     "inSitemap": true,
-    "title": "Educational Notes, Past Papers & Solved Questions | BrainBuzz Pakistan",
-    "description": "Free educational notes Pakistan, solved past papers PDF, solved MCQ explanations, and formula sheets in English and Urdu.",
+    "title": "Educational Notes, Past Papers & Questions & Explanations | BrainBuzz Pakistan",
+    "description": "Free educational notes Pakistan, model & past paper guides (PDF), MCQ answer explanations, and formula sheets in English and Urdu.",
     "keywords": "Educational notes Pakistan, Study tips for Pakistani students, Formula sheets Pakistan, Solved past papers",
-    "h1": "Study Resources — Notes, Past Papers & Solved Questions",
+    "h1": "Study Resources — Notes, Past Papers & Questions & Explanations",
     "eyebrow": "Notes · Formula Sheets · Past Papers · Solved Questions",
-    "intro": "Explore dedicated hubs for downloadable Board Past Papers, Chapter Study Notes & Formula Sheets, and Step-by-Step Solved Questions.",
-    "faqs": []
+    "intro": "Explore sections for Board Model & Past Paper Guides (PDF export), Chapter Study Notes & Formula Sheets, and Step-by-Step Questions & Explanations.",
+    "faqs": [],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/study-resources/",
+    "ogTitle": "Educational Notes, Past Papers & Questions & Explanations | BrainBuzz Pakistan",
+    "ogDescription": "Free educational notes Pakistan, model & past paper guides (PDF), MCQ answer explanations, and formula sheets in English and Urdu.",
+    "twitterDescription": "Free educational notes Pakistan, model & past paper guides (PDF), MCQ answer explanations, and formula sheets in English and Urdu.",
+    "imageAlt": "Study Resources — Notes, Past Papers & Questions & Explanations - BrainBuzz Pakistan"
   },
   {
     "path": "/study-resources/past-papers/",
@@ -1070,15 +1250,15 @@
     "priority": 0.95,
     "cluster": "priority",
     "inSitemap": true,
-    "title": "Solved Past Papers Pakistan – Matric, Intermediate & FBISE PDF | BrainBuzz Pakistan",
-    "description": "View online and download solved Class 9 past papers, Class 10 model papers, First Year & Second Year intermediate past papers for Sindh, Federal, Punjab & AKU-EB.",
+    "title": "model & past paper guides Pakistan – Matric, Intermediate & FBISE PDF | BrainBuzz Pakistan",
+    "description": "View online and export PDF model & past paper guides for Class 9, Class 10, First Year & Second Year for Sindh, Federal, Punjab & AKU-EB.",
     "keywords": "Class 9 past papers, Solved past papers, Intermediate past papers, Solved intermediate papers, FBISE model papers PDF",
-    "h1": "Solved Past Papers & Board Model Guides (Matric & Intermediate)",
+    "h1": "model & past paper guides & Board Model Guides (Matric & Intermediate)",
     "eyebrow": "Sindh · Federal · Punjab · AKU-EB · CAIE",
     "intro": "Inspect board-structured Past Papers and Model Papers online or export clean formatted PDF copies across Class 9, Class 10, First Year, Second Year, O/A Level, and Competitive exams.",
     "syllabusInfo": {
       "boardsCovered": "Sindh Board (BSEK/BIEK), Federal Board (FBISE), Punjab Board, O & A Level, AKU-EB, Competitive",
-      "curriculumFocus": "Full Objective Section A + Short Questions Section B + Descriptive Section C Blueprints",
+      "curriculumFocus": "Structured Section A, B & C Sample Paper Blueprints",
       "examPattern": "Authentic Time & Mark Allocations with Downloadable Printable PDF Export"
     },
     "topics": [
@@ -1090,13 +1270,18 @@
     "faqs": [
       {
         "q": "Can I download past papers in PDF format for offline revision?",
-        "a": "Yes. Every board class paper on this page includes a one-click PDF export button alongside an online section viewer."
+        "a": "Yes. Each published paper guide on this page includes a one-click PDF export button alongside an online section viewer."
       },
       {
         "q": "Which boards have model and past papers included?",
         "a": "Sindh Board, Federal Board (FBISE), Punjab Board, Cambridge O & A Level, Aga Khan University (AKU-EB), and CSS/NCCIA model papers are available."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/study-resources/past-papers/",
+    "ogTitle": "model & past paper guides Pakistan – Matric, Intermediate & FBISE PDF | BrainBuzz Pakistan",
+    "ogDescription": "View online and export PDF model & past paper guides for Class 9, Class 10, First Year & Second Year for Sindh, Federal, Punjab & AKU-EB.",
+    "twitterDescription": "View online and export PDF model & past paper guides for Class 9, Class 10, First Year & Second Year for Sindh, Federal, Punjab & AKU-EB.",
+    "imageAlt": "model & past paper guides & Board Model Guides (Matric & Intermediate) - BrainBuzz Pakistan"
   },
   {
     "path": "/study-resources/notes/",
@@ -1126,13 +1311,18 @@
     "faqs": [
       {
         "q": "Are study notes available in Urdu as well as English?",
-        "a": "Yes. We provide dedicated Urdu-script notes (such as Urdu Grammar/Qawaid), English formula sheets, and bilingual side-by-side summaries."
+        "a": "Yes. We provide Urdu-script notes (such as Urdu Grammar/Qawaid), English formula sheets, and bilingual side-by-side summaries."
       },
       {
         "q": "How do I practice MCQs related to a formula sheet or study note?",
-        "a": "Every note connects directly to matching MCQs and chapter practice quizzes below so you can immediately test retention."
+        "a": "Study notes pair with subject practice quizzes so you can test concepts right after reading."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/study-resources/notes/",
+    "ogTitle": "Free Educational Study Notes & Formula Sheets Pakistan | BrainBuzz Pakistan",
+    "ogDescription": "Read and revise bilingual English & Urdu study notes, Physics kinematics equations, Chemistry equilibrium & pH guides, Biology cell tables, and Calculus formula sheets.",
+    "twitterDescription": "Read and revise bilingual English & Urdu study notes, Physics kinematics equations, Chemistry equilibrium & pH guides, Biology cell tables, and Calculus formula sheets.",
+    "imageAlt": "Free Study Notes, Chapter Summaries & Formula Sheets - BrainBuzz Pakistan"
   },
   {
     "path": "/study-resources/solved-questions/",
@@ -1141,16 +1331,16 @@
     "priority": 0.9,
     "cluster": "priority",
     "inSitemap": true,
-    "title": "Solved MCQ Questions with Answers & Explanations Pakistan | BrainBuzz Pakistan",
-    "description": "Browse solved MCQ questions with verified answers, formula explanations, and board syllabus references across Physics, Chemistry, Biology, Maths, GK & English.",
+    "title": "MCQ Questions with Answers & Explanations Pakistan | BrainBuzz Pakistan",
+    "description": "Browse MCQs with answer explanations, formula explanations, and board syllabus references across Physics, Chemistry, Biology, Maths, GK & English.",
     "keywords": "Solved MCQs with answers, Explained multiple choice questions Pakistan, Board MCQ answer keys",
-    "h1": "Solved Questions Library — Verified Answers & Explanations",
+    "h1": "Questions & Explanations Library — answer explanations & Explanations",
     "eyebrow": "Step-by-Step Explanations · Answer References",
-    "intro": "Review solved multiple-choice questions across core science, arts, and competitive subjects with verified answer keys, conceptual explanations, and syllabus references.",
+    "intro": "Review multiple-choice questions with explanations across core science, arts, and competitive subjects with answer keys, conceptual explanations, and syllabus references.",
     "syllabusInfo": {
       "boardsCovered": "Sindh, Federal (FBISE), Punjab, CAIE O/A Level, AKU-EB & Competitive Exams",
       "curriculumFocus": "Worked Concept Proofs, SI Units, Reaction Equations & Constitutional Facts",
-      "examPattern": "Filter by Subject to Study Solved MCQs Before Launching Timed Quizzes"
+      "examPattern": "Filter by Subject to Study Practice MCQs with Answers Before Launching Timed Quizzes"
     },
     "topics": [
       "Physics & Mathematics Numerical & Formula Proof Explanations",
@@ -1160,14 +1350,19 @@
     ],
     "faqs": [
       {
-        "q": "Do solved questions include explanations for why an option is correct?",
-        "a": "Yes. Every solved question displays the verified answer option alongside a clear syllabus-referenced explanation."
+        "q": "Do questions with explanations include explanations for why an option is correct?",
+        "a": "Yes. Each question reveals the correct answer option along with an explanation when published."
       },
       {
-        "q": "Can I save difficult solved questions for later revision?",
+        "q": "Can I save difficult questions with explanations for later revision?",
         "a": "Yes. Signed-in students can bookmark any question directly into their Student Dashboard revision list."
       }
-    ]
+    ],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/study-resources/solved-questions/",
+    "ogTitle": "MCQ Questions with Answers & Explanations Pakistan | BrainBuzz Pakistan",
+    "ogDescription": "Browse MCQs with answer explanations, formula explanations, and board syllabus references across Physics, Chemistry, Biology, Maths, GK & English.",
+    "twitterDescription": "Browse MCQs with answer explanations, formula explanations, and board syllabus references across Physics, Chemistry, Biology, Maths, GK & English.",
+    "imageAlt": "Questions & Explanations Library — answer explanations & Explanations - BrainBuzz Pakistan"
   },
   {
     "path": "/mcqs/",
@@ -1181,8 +1376,13 @@
     "keywords": "Chapter-wise MCQ practice, Free online MCQ tests Pakistan, MCQs with answers Pakistan",
     "h1": "Searchable MCQ Bank — Filter Questions & Explanations",
     "eyebrow": "Search · Subject · Difficulty · Language",
-    "intro": "Browse verified multiple-choice questions with expandable explanations, bookmark tricky items, and launch custom practice quizzes.",
-    "faqs": []
+    "intro": "Browse practice multiple-choice questions with expandable explanations, bookmark tricky items, and launch custom practice quizzes.",
+    "faqs": [],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/mcqs/",
+    "ogTitle": "Searchable MCQ Bank Pakistan – Filter by Subject, Difficulty & Language | BrainBuzz Pakistan",
+    "ogDescription": "Search chapter-wise MCQ practice across 14 subjects, Easy/Medium/Hard difficulty levels, and English or Urdu languages with instant answer keys.",
+    "twitterDescription": "Search chapter-wise MCQ practice across 14 subjects, Easy/Medium/Hard difficulty levels, and English or Urdu languages with instant answer keys.",
+    "imageAlt": "Searchable MCQ Bank — Filter Questions & Explanations - BrainBuzz Pakistan"
   },
   {
     "path": "/quiz/",
@@ -1197,7 +1397,12 @@
     "h1": "Online MCQ Test Center — Practice & Mock Exam Modes",
     "eyebrow": "Practice Mode · Mock Test Mode",
     "intro": "Choose step-by-step Practice Mode or timed Mock Test Mode across any subject and receive instant grading and PDF reports.",
-    "faqs": []
+    "faqs": [],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/quiz/",
+    "ogTitle": "Online MCQ Tests with Instant Results – Practice & Mock Mode | BrainBuzz Pakistan",
+    "ogDescription": "Take free online MCQ tests in Practice Mode or timed Mock Test Mode with instant results, detailed answer review, and PDF scorecard download.",
+    "twitterDescription": "Take free online MCQ tests in Practice Mode or timed Mock Test Mode with instant results, detailed answer review, and PDF scorecard download.",
+    "imageAlt": "Online MCQ Test Center — Practice & Mock Exam Modes - BrainBuzz Pakistan"
   },
   {
     "path": "/daily-challenge/",
@@ -1212,7 +1417,12 @@
     "h1": "Daily Challenge & Study Streak Builder",
     "eyebrow": "Daily 5-Question Sprint",
     "intro": "Answer today's curated questions to grow your daily streak and climb the national student leaderboard.",
-    "faqs": []
+    "faqs": [],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/daily-challenge/",
+    "ogTitle": "Daily General Knowledge Quiz & Learning Streak | BrainBuzz Pakistan",
+    "ogDescription": "Attempt today's 5-question Daily General Knowledge Quiz, build your study streak, earn points, and unlock achievement badges.",
+    "twitterDescription": "Attempt today's 5-question Daily General Knowledge Quiz, build your study streak, earn points, and unlock achievement badges.",
+    "imageAlt": "Daily Challenge & Study Streak Builder - BrainBuzz Pakistan"
   },
   {
     "path": "/leaderboard/",
@@ -1227,7 +1437,12 @@
     "h1": "National Student Leaderboard",
     "eyebrow": "Points · Streaks · Achievements",
     "intro": "Privacy-safe academic rankings celebrating consistent student practice across Pakistan.",
-    "faqs": []
+    "faqs": [],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/leaderboard/",
+    "ogTitle": "National Student Leaderboard & Academic Rankings | BrainBuzz Pakistan",
+    "ogDescription": "View top student quiz scores, streaks, and academic badges across Pakistani school boards and competitive examination tracks.",
+    "twitterDescription": "View top student quiz scores, streaks, and academic badges across Pakistani school boards and competitive examination tracks.",
+    "imageAlt": "National Student Leaderboard - BrainBuzz Pakistan"
   },
   {
     "path": "/blog/",
@@ -1242,7 +1457,12 @@
     "h1": "Educational Blog, Study Tips & Exam Announcements",
     "eyebrow": "Study Guides · Exam Alerts · Success Tips",
     "intro": "Practical study guides, syllabus changes, and test-taking advice for Pakistani board and competitive candidates.",
-    "faqs": []
+    "faqs": [],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/blog/",
+    "ogTitle": "Study Tips for Pakistani Students & Exam Updates | BrainBuzz Pakistan",
+    "ogDescription": "Read study tips for Pakistani students, FBISE SLO guidance, Matric & FSc exam strategies, and platform syllabus updates.",
+    "twitterDescription": "Read study tips for Pakistani students, FBISE SLO guidance, Matric & FSc exam strategies, and platform syllabus updates.",
+    "imageAlt": "Educational Blog, Study Tips & Exam Announcements - BrainBuzz Pakistan"
   },
   {
     "path": "/about/",
@@ -1327,7 +1547,8 @@
         "q": "16. Where can I read the platform's policies?",
         "a": "Visit the Privacy Policy, Terms of Service, Cookies Policy and Student Code of Conduct pages through the website's Legal & Policies section."
       }
-    ]
+    ],
+    "twitterDescription": "Discover BrainBuzz Pakistan, an online learning platform offering MCQ practice, Matric and Intermediate preparation, quizzes and educational resources in English and Urdu."
   },
   {
     "path": "/contact/",
@@ -1337,12 +1558,17 @@
     "cluster": "core",
     "inSitemap": true,
     "title": "Contact Us – Student Support & Academic Help | BrainBuzz Pakistan",
-    "description": "Contact BrainBuzz Pakistan to report MCQ corrections, request solved past papers, or ask about teacher and student accounts.",
+    "description": "Contact BrainBuzz Pakistan to report MCQ corrections, request model & past paper guides, or ask about teacher and student accounts.",
     "keywords": "Contact BrainBuzz Pakistan, Student support",
     "h1": "Contact BrainBuzz Pakistan Support",
     "eyebrow": "Student Support & Feedback",
     "intro": "Send us academic questions, past paper requests, or feedback anytime.",
-    "faqs": []
+    "faqs": [],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/contact/",
+    "ogTitle": "Contact Us – Student Support & Academic Help | BrainBuzz Pakistan",
+    "ogDescription": "Contact BrainBuzz Pakistan to report MCQ corrections, request model & past paper guides, or ask about teacher and student accounts.",
+    "twitterDescription": "Contact BrainBuzz Pakistan to report MCQ corrections, request model & past paper guides, or ask about teacher and student accounts.",
+    "imageAlt": "Contact BrainBuzz Pakistan Support - BrainBuzz Pakistan"
   },
   {
     "path": "/privacy-policy/",
@@ -1411,7 +1637,8 @@
         "q": "Who developed BrainBuzz Pakistan?",
         "a": "BrainBuzz Pakistan is designed and developed by Orion Fx. It provides online educational resources, MCQ practice and examination preparation facilities for students in Pakistan."
       }
-    ]
+    ],
+    "twitterDescription": "Read the BrainBuzz Pakistan Privacy Policy to understand how student information, academic records, account details and cookies are collected, used, protected and managed."
   },
   {
     "path": "/terms-of-service/",
@@ -1496,7 +1723,8 @@
         "q": "How can I contact BrainBuzz Pakistan?",
         "a": "You can contact the platform through https://brainbuzzpakistan.site.je/contact/ or email info@orionfx.net."
       }
-    ]
+    ],
+    "twitterDescription": "Read BrainBuzz Pakistan's Terms of Service covering student accounts, online MCQ practice, examination preparation, paid class access, payments, refunds and platform rules."
   },
   {
     "path": "/student-code-of-conduct/",
@@ -1516,7 +1744,8 @@
     "imageAlt": "BrainBuzz Pakistan Student Code of Conduct and Responsible Learning",
     "canonicalUrl": "https://brainbuzzpakistan.site.je/student-code-of-conduct/",
     "dateModified": "2026-12-16",
-    "faqs": []
+    "faqs": [],
+    "twitterDescription": "Read the BrainBuzz Pakistan Student Code of Conduct. Learn the rules for academic honesty, fair MCQ practice, student safety, account security and responsible learning."
   },
   {
     "path": "/cookies-policy/",
@@ -1536,7 +1765,8 @@
     "imageAlt": "BrainBuzz Pakistan Cookies Policy and Student Privacy",
     "canonicalUrl": "https://brainbuzzpakistan.site.je/cookies-policy/",
     "dateModified": "2026-12-16",
-    "faqs": []
+    "faqs": [],
+    "twitterDescription": "Learn how BrainBuzz Pakistan uses cookies and similar technologies for website functionality, student accounts, security and privacy."
   },
   {
     "path": "/delete-account/",
@@ -1551,6 +1781,11 @@
     "h1": "Delete My Account",
     "eyebrow": "Account Control",
     "intro": "Self-service permanent account and quiz record deletion.",
-    "faqs": []
+    "faqs": [],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/delete-account/",
+    "ogTitle": "Delete My Account | BrainBuzz Pakistan",
+    "ogDescription": "Permanently delete your BrainBuzz Pakistan profile, saved bookmarks, and quiz attempt records.",
+    "twitterDescription": "Permanently delete your BrainBuzz Pakistan profile, saved bookmarks, and quiz attempt records.",
+    "imageAlt": "Delete My Account - BrainBuzz Pakistan"
   }
 ]

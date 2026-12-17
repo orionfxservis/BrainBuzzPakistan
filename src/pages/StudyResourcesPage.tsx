@@ -62,7 +62,7 @@ export const StudyResourcesPage: React.FC<StudyResourcesPageProps> = ({ onNaviga
           </h1>
           <p className="text-sm sm:text-base text-[var(--mut)] m-0">
             {t(
-              'Access bilingual English & Urdu chapter notes, formula sheets, syllabus guides, and downloadable study attachments across all Pakistani & Cambridge boards.',
+              'Access bilingual English & Urdu chapter notes, formula sheets, syllabus guides, and study summaries across Pakistani & Cambridge boards.',
               'انگریزی اور اردو میں ابواب کے نوٹس، فارمولا شیٹس، اسٹڈی گائیڈز اور بورڈ کے مطابق مواد حاصل کریں۔'
             )}
           </p>

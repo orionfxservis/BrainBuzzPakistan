@@ -742,7 +742,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, onNavigatePath
                 improvements that directly help students prepare better:
               </p>
               <ul className="list-disc ps-5 m-0 space-y-1">
-                <li>Expanding verified MCQ banks across Sindh, Federal, Punjab, O &amp; A Level and AKU-EB categories.</li>
+                <li>Expanding practice MCQ banks across Sindh, Federal, Punjab, O &amp; A Level and AKU-EB categories.</li>
                 <li>Increasing bilingual English and Urdu study materials and chapter explanations.</li>
                 <li>Strengthening past-paper archives, topic drills and timed mock-test simulations.</li>
                 <li>Growing competitive-exam coverage including CSS, NTS and MDCAT practice tracks.</li>

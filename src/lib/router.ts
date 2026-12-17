@@ -303,6 +303,12 @@ export function syncDocumentSeo(descriptivePath: string): void {
   upsertMeta('name', 'twitter:description', twitterDescription);
   upsertMeta('name', 'twitter:image', ogImageUrl);
   upsertMeta('name', 'twitter:image:alt', imageAlt);
+  const existingRobots = document.querySelector('meta[name="robots"]');
+  if (entry.inSitemap === false) {
+    upsertMeta('name', 'robots', 'noindex, nofollow');
+  } else if (existingRobots) {
+    existingRobots.remove();
+  }
   upsertCanonical(canonicalUrl);
   document.querySelectorAll('link[rel="icon"][type="image/svg+xml"]').forEach((el) => el.remove());
   upsertFavicon('icon', 'image/png', assetUrl('favicon-192.png'));

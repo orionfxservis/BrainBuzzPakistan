@@ -89,8 +89,8 @@ const COMPETITIVE_TRACKS: Array<{
     urduTitle: 'FPSC، PPSC اور SPSC ون پیپر',
     path: '/competitive-exams/fpsc/',
     badge: 'BS-16 / BS-17 Recruitment',
-    descEn: '100-MCQ federal and provincial public service screening tests with verified explanations.',
-    descUr: 'وفاقی و صوبائی پبلک سروس کمیشن کے 100 سوالات پر مبنی ون پیپر ٹیسٹ پریکٹس۔',
+    descEn: 'Federal and provincial one-paper public service screening practice with answer explanations.',
+    descUr: 'وفاقی و صوبائی پبلک سروس کمیشن کے ون پیپر ٹیسٹ پریکٹس اور وضاحتیں۔',
     color: '#0fb5a8',
     quizConfig: { board: 'Competitive Exams', count: 15, title: 'FPSC / PPSC One-Paper Quiz' },
   },
@@ -296,8 +296,8 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             <p className="a text-base sm:text-lg text-[var(--mut)] leading-relaxed max-w-[620px] m-0">
               {t(
-                'BrainBuzz Pakistan offers free MCQ tests for Matric, Intermediate, CSS, NTS and MDCAT, with instant results in English and Urdu. Students can practise chapter-wise objective questions, review solved board past papers and take timed mock exams.',
-                'BrainBuzz Pakistan میٹرک، انٹرمیڈیٹ، CSS، NTS اور MDCAT کے لیے انگریزی اور اردو میں فوری نتائج کے ساتھ مفت MCQs ٹیسٹ فراہم کرتا ہے۔ طلباء ابواب کے لحاظ سے معروضی سوالات، حل شدہ پرانے پرچے اور ٹائمڈ ماک امتحانات کی مشق کر سکتے ہیں۔'
+                'BrainBuzz Pakistan offers free online MCQ tests for Matric, Intermediate, CSS, NTS and MDCAT, with instant results in English and Urdu. Practise available MCQs by subject and board, browse sample model paper guides, and take timed mock quizzes.',
+                'BrainBuzz Pakistan میٹرک، انٹرمیڈیٹ، CSS، NTS اور MDCAT کے لیے انگریزی اور اردو میں فوری نتائج کے ساتھ مفت آن لائن MCQs ٹیسٹ فراہم کرتا ہے۔ طلباء دستیاب معروضی سوالات، ماڈل پرچہ گائیڈز اور ٹائمڈ ماک کوئز کی مشق کر سکتے ہیں۔'
               )}
             </p>
 
@@ -401,7 +401,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <AnimatedCounter target={questions.length} />+
               </div>
               <div className="font-bold text-sm mt-1.5 opacity-95">
-                {t('Verified MCQs Ready', 'تصدیق شدہ MCQs')}
+                {t('Practice MCQs Available', 'دستیاب پریکٹس MCQs')}
               </div>
             </div>
 
@@ -454,8 +454,8 @@ export const HomePage: React.FC<HomePageProps> = ({
               </h3>
               <p className="text-sm text-[var(--mut)] leading-relaxed m-0">
                 {t(
-                  'Complete syllabus practice for Sindh, Federal (FBISE), Punjab, AKU-EB Matric and Cambridge O-Level students with bilingual explanations.',
-                  'سندھ، فیڈرل، پنجاب، آغا خان بورڈ (نہم و دہم) اور کیمبرج او لیول کے طلباء کے لیے مکمل نصاب اور اردو/انگریزی وضاحت۔'
+                  'Syllabus-oriented practice for Sindh, Federal (FBISE), Punjab, AKU-EB Matric and Cambridge O-Level students with bilingual explanations.',
+                  'سندھ، فیڈرل، پنجاب، آغا خان بورڈ (نہم و دہم) اور کیمبرج او لیول کے طلباء کے لیے نصاب کے مطابق مشق اور اردو/انگریزی وضاحت۔'
                 )}
               </p>
             </div>
@@ -496,8 +496,8 @@ export const HomePage: React.FC<HomePageProps> = ({
               </h3>
               <p className="text-sm text-[var(--mut)] leading-relaxed m-0">
                 {t(
-                  'Pre-Medical, Pre-Engineering, ICS, ICom, and Cambridge AS/A2 chapter breakdowns, formula sheets, and downloadable board past papers.',
-                  'پری میڈیکل، پری انجینئرنگ، آئی سی ایس، آئی کام اور اے لیول کے ابواب، فارمولا شیٹس اور بورڈ کے پرانے پرچے۔'
+                  'Pre-Medical, Pre-Engineering, ICS, ICom, and Cambridge AS/A2 topic guides, formula sheets, and sample board paper guides (PDF export).',
+                  'پری میڈیکل، پری انجینئرنگ، آئی سی ایس، آئی کام اور اے لیول کے موضوعات، فارمولا شیٹس اور ماڈل پرچہ گائیڈز۔'
                 )}
               </p>
             </div>
@@ -601,8 +601,8 @@ export const HomePage: React.FC<HomePageProps> = ({
           eyebrowColor="var(--co)"
           title={t('Explore Pakistani Education Boards', 'پاکستانی تعلیمی بورڈز دریافت کریں')}
           subtitle={t(
-            'Select your regional or international board to study with dedicated MCQ banks, exam blueprints, and past papers. Coverage spans Sindh Board, Federal Board (FBISE), Punjab Board, Aga Khan Board (AKU-EB), and Cambridge O & A Level.',
-            'سندھ، فیڈرل، پنجاب، آغا خان بورڈ اور کیمبرج او/اے لیول کے نصابی MCQs اور پرانے پرچے حاصل کریں۔ ہر بورڈ کے لیے الگ امتحانی تیاری موجود ہے۔'
+            'Select a regional or international board to browse syllabus structures, available MCQ sets, and sample paper guides across Sindh Board, Federal Board (FBISE), Punjab Board, Aga Khan Board (AKU-EB), and Cambridge O & A Level.',
+            'سندھ، فیڈرل، پنجاب، آغا خان بورڈ اور کیمبرج او/اے لیول کے نصابی ڈھانچے، دستیاب MCQs اور ماڈل پرچہ گائیڈز دیکھیں۔'
           )}
           actionLabel={t('Browse All Boards →', 'تمام بورڈز دیکھیں')}
           onAction={() => onNavigate('boards')}
@@ -858,8 +858,8 @@ export const HomePage: React.FC<HomePageProps> = ({
             'CSS، FPSC، NTS اور MDCAT کی تیاری کریں'
           )}
           subtitle={t(
-            'Dedicated competitive and university entry-test hubs featuring screening blueprints, verified MCQs, and timed practice sets. Prepare systematically for CSS MPT, FPSC, PPSC, SPSC, NTS NAT/GAT, and MDCAT.',
-            'CSS MPT، FPSC، PPSC، SPSC، NTS اور میڈیکل انٹری ٹیسٹ MDCAT کے لیے خصوصی پریکٹس ہب۔ تصدیق شدہ MCQs اور ٹائمڈ مشق کے ساتھ تیاری کریں۔'
+            'Competitive and university entry-test practice pages with screening outlines, available practice MCQs, and timed quiz sets covering CSS MPT, FPSC, PPSC, SPSC, NTS NAT/GAT, and MDCAT topics.',
+            'CSS MPT، FPSC، PPSC، SPSC، NTS اور میڈیکل انٹری ٹیسٹ MDCAT کے لیے نصابی خاکے، دستیاب پریکٹس MCQs اور ٹائمڈ کوئز کے ساتھ تیاری کریں۔'
           )}
           actionLabel={t('Competitive Hub →', 'مسابقتی ہب دیکھیں')}
           onAction={() => (onOpenPath ? onOpenPath('/competitive-exams/') : onNavigate('css-prep'))}
@@ -922,8 +922,8 @@ export const HomePage: React.FC<HomePageProps> = ({
             'مفت اسٹڈی نوٹس اور پرانے پرچے حاصل کریں'
           )}
           subtitle={t(
-            'Download board past papers in PDF, study bilingual formula sheets and chapter notes, and review step-by-step solved MCQs. Everything is structured to support quick revision before school, college, and entry examinations.',
-            'بورڈ کے پرانے پرچے PDF میں ڈاؤن لوڈ کریں، فارمولا شیٹس پڑھیں اور حل شدہ سوالات مع وضاحت دیکھیں۔ امتحان سے قبل تیز دہرائی کے لیے تمام مواد یکجا ہے۔'
+            'Browse sample model and past paper guides with PDF export, read bilingual formula sheets and chapter notes, and review available MCQs with answer explanations.',
+            'ماڈل اور پرانے پرچوں کے گائیڈز PDF میں محفوظ کریں، فارمولا شیٹس پڑھیں اور دستیاب سوالات مع وضاحت دیکھیں۔'
           )}
           actionLabel={t('All Study Resources →', 'تمام اسٹڈی نوٹس دیکھیں')}
           onAction={() => onNavigate('study-resources')}
@@ -939,15 +939,15 @@ export const HomePage: React.FC<HomePageProps> = ({
           >
             <div className="space-y-1.5">
               <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--co)]">
-                {papers.length} {t('Papers Ready · PDF', 'پرچے موجود · PDF')}
+                {papers.length} {t('Paper Guides · PDF', 'پرچہ گائیڈز · PDF')}
               </div>
               <h3 className="text-lg font-extrabold m-0">
-                {t('Solved Past Papers PDF', 'حل شدہ پرانے پرچے')}
+                {t('Model & Past Paper Guides', 'ماڈل اور پرانے پرچے')}
               </h3>
               <p className="text-xs text-[var(--mut)] m-0 leading-relaxed">
                 {t(
-                  'View online or export Sindh, Federal (FBISE), Punjab, CAIE & AKU-EB past papers.',
-                  'سندھ، فیڈرل، پنجاب اور کیمبرج کے پرانے پرچے آن لائن پڑھیں یا PDF محفوظ کریں۔'
+                  'View published Sindh, Federal (FBISE), Punjab, CAIE & AKU-EB paper guides online or export as PDF.',
+                  'سندھ، فیڈرل، پنجاب اور کیمبرج کے دستیاب پرچہ گائیڈز آن لائن پڑھیں یا PDF محفوظ کریں۔'
                 )}
               </p>
             </div>
@@ -989,15 +989,15 @@ export const HomePage: React.FC<HomePageProps> = ({
           >
             <div className="space-y-1.5">
               <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--te)]">
-                {questions.length}+ {t('Verified Solutions', 'تصدیق شدہ جوابات')}
+                {questions.length}+ {t('Answer Explanations', 'وضاحتی جوابات')}
               </div>
               <h3 className="text-lg font-extrabold m-0">
-                {t('Solved Questions & Explanations', 'حل شدہ سوالات اور وضاحتیں')}
+                {t('Questions & Explanations', 'سوالات اور وضاحتیں')}
               </h3>
               <p className="text-xs text-[var(--mut)] m-0 leading-relaxed">
                 {t(
-                  'Step-by-step explanations and syllabus answer references across all core subjects.',
-                  'تمام اہم مضامین کے حل شدہ معروضی سوالات اور نصابی حوالہ جات۔'
+                  'Step-by-step explanations and syllabus references for published questions across core subjects.',
+                  'اہم مضامین کے دستیاب معروضی سوالات اور نصابی وضاحتیں۔'
                 )}
               </p>
             </div>
@@ -1117,8 +1117,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                   'BrainBuzz Pakistan پر کون سے پاکستانی بورڈز اور جماعتیں شامل ہیں؟'
                 ),
                 a: t(
-                  'BrainBuzz Pakistan covers Class 9, Class 10, First Year (Class 11), and Second Year (Class 12) across Sindh Board (BSEK/BIEK), Federal Board (FBISE SLO-based), Punjab Board (BISE Lahore), Aga Khan Board (AKU-EB), and Cambridge O & A Level tracks.',
-                  'یہاں جماعت نہم، دہم، فرسٹ ایئر اور سیکنڈ ایئر کے لیے سندھ، فیڈرل (FBISE)، پنجاب، آغا خان بورڈ (AKU-EB) اور کیمبرج او/اے لیول کی تیاری شامل ہے۔'
+                  'BrainBuzz Pakistan includes academic structures for Class 9, Class 10, First Year (Class 11), and Second Year (Class 12) across Sindh Board (BSEK/BIEK), Federal Board (FBISE), Punjab Board, Aga Khan Board (AKU-EB), and Cambridge O & A Level, with published question sets expanding over time.',
+                  'یہاں جماعت نہم، دہم، فرسٹ ایئر اور سیکنڈ ایئر کے لیے سندھ، فیڈرل (FBISE)، پنجاب، آغا خان بورڈ (AKU-EB) اور کیمبرج او/اے لیول کے تعلیمی ڈھانچے شامل ہیں، اور دستیاب سوالات میں وقت کے ساتھ اضافہ کیا جا رہا ہے۔'
                 ),
               },
               {
@@ -1127,8 +1127,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                   'کیا میں یہاں CSS، FPSC، NTS اور MDCAT کے MCQs کی مشق کر سکتا ہوں؟'
                 ),
                 a: t(
-                  'Yes. Dedicated competitive and entry-test hubs cover CSS MPT, PMS, FPSC, PPSC, SPSC, NTS NAT/GAT, MDCAT, and NCCIA practice tests with verified explanations.',
-                  'جی ہاں۔ CSS MPT، PMS، FPSC، PPSC، SPSC، NTS NAT/GAT، MDCAT اور NCCIA ٹیسٹوں کے لیے الگ پریکٹس ہب اور وضاحتی جوابات موجود ہیں۔'
+                  'Yes. Competitive and entry-test pages cover CSS MPT, FPSC, PPSC, SPSC, NTS NAT/GAT, MDCAT, and NCCIA topics using available practice questions, syllabus outlines, and answer explanations.',
+                  'جی ہاں۔ CSS MPT، FPSC، PPSC، SPSC، NTS NAT/GAT، MDCAT اور NCCIA کے صفحات پر دستیاب پریکٹس سوالات، نصابی خاکے اور وضاحتی جوابات موجود ہیں۔'
                 ),
               },
               {
@@ -1137,18 +1137,18 @@ export const HomePage: React.FC<HomePageProps> = ({
                   'کیا آن لائن MCQs ٹیسٹ انگریزی اور اردو دونوں زبانوں میں دستیاب ہیں؟'
                 ),
                 a: t(
-                  'Yes. Students can switch the interface between English and Urdu and practise English, Urdu, and bilingual chapter-wise MCQs with instant answer checking.',
-                  'جی ہاں۔ طلباء کسی بھی وقت انگریزی اور اردو انٹرفیس میں سوئچ کر کے دونوں زبانوں میں ابواب کے لحاظ سے MCQs حل کر سکتے ہیں۔'
+                  'Yes. Students can switch the interface between English and Urdu and practise English, Urdu, and bilingual MCQs where available with instant answer checking.',
+                  'جی ہاں۔ طلباء کسی بھی وقت انگریزی اور اردو انٹرفیس میں سوئچ کر کے دستیاب سوالات حل کر سکتے ہیں۔'
                 ),
               },
               {
                 q: t(
-                  'Does BrainBuzz Pakistan offer chapter-wise MCQs and solved past papers?',
-                  'کیا یہاں ابواب کے لحاظ سے MCQs اور حل شدہ پرانے پرچے موجود ہیں؟'
+                  'Does BrainBuzz Pakistan offer chapter-wise MCQs and past paper guides?',
+                  'کیا یہاں ابواب کے لحاظ سے MCQs اور پرچہ گائیڈز موجود ہیں؟'
                 ),
                 a: t(
-                  'Yes. Questions are organised by board, class, subject, and chapter, alongside downloadable board past papers, study notes, and formula sheets.',
-                  'جی ہاں۔ تمام سوالات بورڈ، جماعت، مضمون اور باب کے مطابق مرتب ہیں اور پرانے پرچے، اسٹڈی نوٹس اور فارمولا شیٹس بھی دستیاب ہیں۔'
+                  'Yes. Questions are organised by board, class, and subject where published, alongside sample model & past paper guides (PDF export), study notes, and formula sheets.',
+                  'جی ہاں۔ دستیاب سوالات بورڈ، جماعت اور مضمون کے مطابق مرتب ہیں اور ماڈل پرچہ گائیڈز (PDF)، اسٹڈی نوٹس اور فارمولا شیٹس بھی دستیاب ہیں۔'
                 ),
               },
               {

@@ -890,8 +890,8 @@ export const SeoDetailPage: React.FC<SeoDetailPageProps> = ({
           {matchingPapers.length === 0 ? (
             <p className="text-xs sm:text-sm text-[var(--mut)] m-0 leading-relaxed">
               {t(
-                'Explore solved past papers, FBISE SLO model papers, and downloadable PDF blueprints across Pakistani examination boards.',
-                'تمام پاکستانی تعلیمی بورڈز کے حل شدہ اور ماڈل پرانے پرچے PDF میں دیکھیں۔'
+                'Explore available model & past paper guides, FBISE SLO sample blueprints, and PDF exports across Pakistani examination boards.',
+                'پاکستانی تعلیمی بورڈز کے دستیاب ماڈل اور پرانے پرچے PDF میں دیکھیں۔'
               )}
             </p>
           ) : (

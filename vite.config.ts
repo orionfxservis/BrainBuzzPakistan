@@ -135,7 +135,7 @@ export default defineConfig(() => {
 
           // Ensure root dist/index.html carries canonical link to brainbuzzpakistan.site.je,
           // no keywords meta tag, and full semantic noscript content with paragraphs, links, FAQs & footer.
-          const rootNoscript = `<noscript><div style="padding:24px;font-family:sans-serif;line-height:1.6;max-width:960px;margin:0 auto">${rootNavHtml}<main><h1>Online MCQ Practice &amp; Examination Preparation in Pakistan</h1><p>BrainBuzz Pakistan offers free MCQ tests for Matric, Intermediate, CSS, NTS and MDCAT, with instant results in English and Urdu. Students can practise chapter-wise objective questions, review solved board past papers and take timed mock exams.</p><p><a href="${escapeHtmlAttr(
+          const rootNoscript = `<noscript><div style="padding:24px;font-family:sans-serif;line-height:1.6;max-width:960px;margin:0 auto">${rootNavHtml}<main><h1>Online MCQ Practice &amp; Examination Preparation in Pakistan</h1><p>BrainBuzz Pakistan offers free online MCQ tests for Matric, Intermediate, CSS, NTS and MDCAT, with instant results in English and Urdu. Students can practise available objective questions by subject and board, browse sample model paper guides, and take timed mock quizzes.</p><p><a href="${escapeHtmlAttr(
             `${rootLinkPrefix}quiz/`
           )}">Start Online Quiz</a> · <a href="${escapeHtmlAttr(
             `${rootLinkPrefix}classes/`
@@ -143,7 +143,7 @@ export default defineConfig(() => {
             `${rootLinkPrefix}mcqs/`
           )}">Explore MCQs Bank</a> · <a href="${escapeHtmlAttr(
             `${rootLinkPrefix}study-resources/past-papers/`
-          )}">Solved Past Papers</a></p><section><h2>Prepare for Matric &amp; Intermediate Examinations</h2><p>Jump directly into Class 9, Class 10, First Year (Class 11), Second Year (Class 12), and Cambridge O &amp; A Level study hubs organised by board syllabus. Each class hub includes chapter-wise objective MCQs, bilingual study notes, and solved board past papers to guide consistent revision.</p><p><a href="${escapeHtmlAttr(
+          )}">Past Papers &amp; Model Guides</a></p><section><h2>Prepare for Matric &amp; Intermediate Examinations</h2><p>Jump directly into Class 9, Class 10, First Year (Class 11), Second Year (Class 12), and Cambridge O &amp; A Level pages organised by syllabus. Each class page connects to subject-wise MCQs, study notes, and available model paper guides.</p><p><a href="${escapeHtmlAttr(
             `${rootLinkPrefix}classes/class-9/`
           )}">Class 9 MCQs</a> · <a href="${escapeHtmlAttr(
             `${rootLinkPrefix}classes/class-10/`
@@ -153,7 +153,7 @@ export default defineConfig(() => {
             `${rootLinkPrefix}classes/second-year/`
           )}">Second Year MCQs</a> · <a href="${escapeHtmlAttr(
             `${rootLinkPrefix}classes/o-level/`
-          )}">Cambridge O-Level</a></p></section><section><h2>Explore Pakistani Education Boards</h2><p>Select your examination board to practise questions aligned with regional textbooks and official paper patterns across Pakistan. Coverage includes Sindh Board (BSEK Karachi &amp; BIEK), Federal Board (FBISE SLO-based), Punjab Board (BISE Lahore &amp; Rawalpindi), Aga Khan Board (AKU-EB), and Cambridge CAIE.</p><p><a href="${escapeHtmlAttr(
+          )}">Cambridge O-Level</a></p></section><section><h2>Explore Pakistani Education Boards</h2><p>Select an examination board to explore syllabus structures and available MCQ practice aligned with regional textbooks. Board categories include Sindh Board (BSEK Karachi &amp; BIEK), Federal Board (FBISE SLO-based), Punjab Board, Aga Khan Board (AKU-EB), and Cambridge O &amp; A Level.</p><p><a href="${escapeHtmlAttr(
             `${rootLinkPrefix}boards/sindh-board/`
           )}">Sindh Board MCQs</a> · <a href="${escapeHtmlAttr(
             `${rootLinkPrefix}boards/federal-board/`
@@ -162,8 +162,8 @@ export default defineConfig(() => {
           )}">Punjab Board MCQs</a> · <a href="${escapeHtmlAttr(
             `${rootLinkPrefix}boards/aga-khan-board/`
           )}">AKU-EB MCQs</a> · <a href="${escapeHtmlAttr(
-            `${rootLinkPrefix}boards/cambridge-caie/`
-          )}">Cambridge CAIE</a></p></section><section><h2>Practise Subject-Wise MCQs</h2><p>Focus your revision on individual science, humanities, commerce, or language subjects without searching through unorganised files. Students can practise Physics, Chemistry, Biology, Mathematics, Computer Science, English, Pakistan Studies, Islamic Studies, General Knowledge, and Urdu chapter by chapter.</p><p><a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}boards/o-and-a-level/`
+          )}">Cambridge O &amp; A Level</a></p></section><section><h2>Practise Subject-Wise MCQs</h2><p>Focus your revision on individual science, humanities, commerce, or language subjects without searching through unorganised files. Students can practise Physics, Chemistry, Biology, Mathematics, Computer Science, English, Pakistan Studies, Islamic Studies, General Knowledge, and Urdu topics.</p><p><a href="${escapeHtmlAttr(
             `${rootLinkPrefix}subjects/physics/`
           )}">Physics MCQs</a> · <a href="${escapeHtmlAttr(
             `${rootLinkPrefix}subjects/chemistry/`
@@ -177,7 +177,7 @@ export default defineConfig(() => {
             `${rootLinkPrefix}subjects/english/`
           )}">English MCQs</a> · <a href="${escapeHtmlAttr(
             `${rootLinkPrefix}subjects/urdu/`
-          )}">Urdu MCQs</a></p></section><section><h2>Take Online Mock Examinations</h2><p>Test your exam readiness using step-by-step Practice Mode with instant explanations or Timed Mock Test Mode with realistic countdowns. Every test checks your score automatically, highlights weak topics, and generates a downloadable PDF scorecard for revision.</p><p><a href="${escapeHtmlAttr(
+          )}">Urdu MCQs</a></p></section><section><h2>Take Online Mock Examinations</h2><p>Test your exam readiness using step-by-step Practice Mode with answer explanations or Timed Mock Test Mode with realistic countdowns. Completed tests score your attempt automatically and let you export a PDF scorecard for review.</p><p><a href="${escapeHtmlAttr(
             `${rootLinkPrefix}quiz/`
           )}">Start Practice Quiz</a> · <a href="${escapeHtmlAttr(
             `${rootLinkPrefix}mock/`
@@ -185,7 +185,7 @@ export default defineConfig(() => {
             `${rootLinkPrefix}daily-challenge/`
           )}">Daily 5-MCQ Challenge</a> · <a href="${escapeHtmlAttr(
             `${rootLinkPrefix}leaderboard/`
-          )}">Student Leaderboard</a></p></section><section><h2>Prepare for CSS, FPSC, NTS &amp; MDCAT</h2><p>Competitive and university entry-test candidates can practise screening blueprints and high-frequency objective questions in one structured hub. Dedicated sections cover CSS MPT, FPSC, PPSC, SPSC, NTS NAT &amp; GAT, MDCAT Pre-Medical, and FIA/NCCIA test preparation.</p><p><a href="${escapeHtmlAttr(
+          )}">Student Leaderboard</a></p></section><section><h2>Prepare for CSS, FPSC, NTS &amp; MDCAT</h2><p>Competitive and university entry-test candidates can review screening outlines and practise available objective questions in structured sections covering CSS MPT, FPSC/PPSC/SPSC, NTS NAT &amp; GAT, MDCAT Pre-Medical, and FIA/NCCIA topics.</p><p><a href="${escapeHtmlAttr(
             `${rootLinkPrefix}competitive-exams/css/`
           )}">CSS MPT &amp; PMS</a> · <a href="${escapeHtmlAttr(
             `${rootLinkPrefix}competitive-exams/fpsc/`
@@ -195,15 +195,15 @@ export default defineConfig(() => {
             `${rootLinkPrefix}competitive-exams/mdcat/`
           )}">MDCAT Practice Tests</a> · <a href="${escapeHtmlAttr(
             `${rootLinkPrefix}competitive-exams/nccia/`
-          )}">NCCIA Preparation</a></p></section><section><h2>Access Free Study Notes &amp; Past Papers</h2><p>Review chapter summaries, formula sheets, Urdu grammar guides, and solved multiple-choice collections prepared for quick revision before exams. Learners can read board past papers online or export clean PDF copies for offline study.</p><p><a href="${escapeHtmlAttr(
+          )}">NCCIA Preparation</a></p></section><section><h2>Access Free Study Notes &amp; Past Papers</h2><p>Review chapter summaries, formula sheets, Urdu grammar guides, and sample model &amp; past paper guides prepared for quick revision. Learners can read published paper guides online or export clean PDF copies for offline study.</p><p><a href="${escapeHtmlAttr(
             `${rootLinkPrefix}study-resources/`
           )}">All Study Resources</a> · <a href="${escapeHtmlAttr(
             `${rootLinkPrefix}study-resources/past-papers/`
-          )}">Solved Past Papers PDF</a> · <a href="${escapeHtmlAttr(
+          )}">Model &amp; Past Papers (PDF)</a> · <a href="${escapeHtmlAttr(
             `${rootLinkPrefix}study-resources/notes/`
           )}">Chapter Notes &amp; Formula Sheets</a> · <a href="${escapeHtmlAttr(
             `${rootLinkPrefix}study-resources/solved-questions/`
-          )}">Solved Questions</a> · <a href="${escapeHtmlAttr(
+          )}">Questions &amp; Explanations</a> · <a href="${escapeHtmlAttr(
             `${rootLinkPrefix}blog/`
           )}">Study Blog</a></p></section>${rootFaqsHtml}</main>${rootFooterHtml}</div></noscript>`;
 
@@ -229,7 +229,8 @@ export default defineConfig(() => {
             const targetDir = path.join(distDir, ...segments);
             fs.mkdirSync(targetDir, {recursive: true});
 
-            const fullPageUrl = item.canonicalUrl || `${siteOrigin}${item.path}`;
+            const normalizedRoutePath = `/${cleanSub}/`;
+            const fullPageUrl = item.canonicalUrl || `${siteOrigin}${normalizedRoutePath}`;
             const ogTitle = item.ogTitle || item.title;
             const ogDescription = item.ogDescription || item.description;
             const twitterDescription = item.twitterDescription || ogDescription;
@@ -247,6 +248,10 @@ export default defineConfig(() => {
               .replace(
                 /<meta\s+name="description"[\s\S]*?\/>/,
                 `<meta name="description" content="${escapeHtmlAttr(item.description)}" />`
+              )
+              .replace(
+                /<meta\s+property="og:type"[\s\S]*?\/>/,
+                `<meta property="og:type" content="website" />`
               )
               .replace(
                 /<meta\s+property="og:title"[\s\S]*?\/>/,
@@ -267,6 +272,10 @@ export default defineConfig(() => {
               .replace(
                 /<meta\s+property="og:image:alt"[\s\S]*?\/>/,
                 `<meta property="og:image:alt" content="${escapeHtmlAttr(imageAlt)}" />`
+              )
+              .replace(
+                /<meta\s+name="twitter:card"[\s\S]*?\/>/,
+                `<meta name="twitter:card" content="summary_large_image" />`
               )
               .replace(
                 /<meta\s+name="twitter:title"[\s\S]*?\/>/,
@@ -294,6 +303,13 @@ export default defineConfig(() => {
                   '</head>',
                   `    <link rel="canonical" href="${escapeHtmlAttr(fullPageUrl)}" />\n  </head>`
                 );
+
+            if (item.inSitemap === false) {
+              pageHtml = pageHtml.replace(
+                '</head>',
+                '    <meta name="robots" content="noindex, nofollow" />\n  </head>'
+              );
+            }
 
             const breadcrumbItems: Array<Record<string, unknown>> = [
               {

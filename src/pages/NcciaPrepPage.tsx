@@ -132,8 +132,8 @@ export const NcciaPrepPage: React.FC<NcciaPrepPageProps> = ({ onStartQuiz, onNav
         </h2>
         <p className="a text-sm text-[var(--mut)] mb-5">
           {t(
-            'Select any syllabus domain below to practise verified MCQs with detailed explanations.',
-            'تفصیلی وضاحت کے ساتھ تصدیق شدہ MCQs کی مشق کے لیے نیچے کوئی بھی شعبہ منتخب کریں۔'
+            'Select any syllabus domain below to practise available topic MCQs with explanations.',
+            'وضاحت کے ساتھ دستیاب MCQs کی مشق کے لیے نیچے کوئی بھی شعبہ منتخب کریں۔'
           )}
         </p>
 
