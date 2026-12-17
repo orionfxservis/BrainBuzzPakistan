@@ -60,6 +60,34 @@
         "notifyParent": {
           "type": "boolean"
         },
+        "schoolName": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "studentWhatsapp": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "guardianWhatsapp": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "sessionYear": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["JazzCash", "Easypaisa", "Bank Account"],
+          "maxLength": 30
+        },
+        "paymentReference": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "studentFormCompleted": {
+          "type": "boolean"
+        },
         "photoURL": {
           "type": "string",
           "maxLength": 512
@@ -798,6 +826,162 @@
         "sentByUid",
         "createdAt"
       ]
+    },
+    "FinanceRecord": {
+      "title": "FinanceRecord",
+      "description": "Admin-managed financial ledger records for student fee collections, teacher payouts, and operational expenses.",
+      "type": "object",
+      "properties": {
+        "recordType": {
+          "type": "string",
+          "enum": ["fee_collection", "teacher_payout", "expense"],
+          "maxLength": 30
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "amount": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["JazzCash", "Easypaisa", "Bank Account", "Cash"],
+          "maxLength": 30
+        },
+        "sessionYear": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 30
+        },
+        "recordDate": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": ["paid", "pending", "refunded"],
+          "maxLength": 20
+        },
+        "personId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "personName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "grade": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "referenceNo": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "paymentTiming": {
+          "type": "string",
+          "enum": ["online_checkout", "deposit_slip", "manual"],
+          "maxLength": 30
+        },
+        "slipUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "slipFileName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "recordType",
+        "title",
+        "amount",
+        "paymentMethod",
+        "sessionYear",
+        "recordDate",
+        "status",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PaymentConfig": {
+      "title": "PaymentConfig",
+      "description": "Public academy receiving wallet/bank instructions and default session fee configured by Admin (never stores secret merchant keys).",
+      "type": "object",
+      "properties": {
+        "defaultSessionFee": {
+          "type": "number"
+        },
+        "jazzCashNumber": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "jazzCashTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "easypaisaNumber": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "easypaisaTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "bankName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "bankAccountTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "bankIban": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "defaultSessionFee",
+        "updatedBy",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -844,6 +1028,14 @@
     "/notifications/{notificationId}": {
       "schema": { "$ref": "#/entities/ParentNotification" },
       "description": "Parent email grade notification records."
+    },
+    "/finance_records/{recordId}": {
+      "schema": { "$ref": "#/entities/FinanceRecord" },
+      "description": "Student enrollment fee submissions (pending verification / verified paid), teacher payouts, and operational expenses."
+    },
+    "/app_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PaymentConfig" },
+      "description": "Admin-managed public academy wallet/bank payment receiving details and default session fee."
     }
   }
 }

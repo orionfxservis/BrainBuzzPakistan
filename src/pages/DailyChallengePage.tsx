@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Award, Calendar, CheckCircle2, Flame, RotateCcw, Sparkles, Trophy, XCircle } from 'lucide-react';
+import { StudentOnboardingForm, isStudentFormComplete } from '../components/StudentOnboardingForm';
 import { useAuth } from '../context/AuthContext';
 import { getPakistanDateKey, useData } from '../context/DataContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -20,9 +21,12 @@ function seededIndex(seedStr: string, mod: number): number {
 }
 
 export const DailyChallengePage: React.FC<DailyChallengePageProps> = ({ onNavigate }) => {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const { questions, leaderboard, recordDailyChallengeCompletion } = useData();
   const { t, isUrdu } = useLanguage();
+  const needsStudentForm = Boolean(
+    user && profile && profile.role === 'student' && !isStudentFormComplete(profile)
+  );
 
   const todayKey = useMemo(() => getPakistanDateKey(0), []);
   const storageKey = `bb_daily_done_${todayKey}`;
@@ -115,6 +119,20 @@ export const DailyChallengePage: React.FC<DailyChallengePageProps> = ({ onNaviga
   const answeredCount = Object.keys(answers).length;
   const currentStreakVal = myEntry?.currentStreak ?? (alreadyCompletedToday ? 1 : 0);
   const bestStreakVal = myEntry?.bestStreak ?? (alreadyCompletedToday ? 1 : 0);
+
+  if (needsStudentForm) {
+    return (
+      <section className="w-full px-4 sm:px-6 lg:px-10 py-9">
+        <StudentOnboardingForm
+          title={t(
+            'Complete Student Form Before Daily Challenge',
+            'ڈیلی چیلنج شروع کرنے سے پہلے اسٹوڈنٹ فارم مکمل کریں'
+          )}
+          submitLabel={t('Save & Start Daily Challenge →', 'محفوظ کریں اور ڈیلی چیلنج شروع کریں ←')}
+        />
+      </section>
+    );
+  }
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-10 pt-8 pb-8 space-y-6 text-start">

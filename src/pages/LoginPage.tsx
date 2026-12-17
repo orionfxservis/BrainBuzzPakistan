@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
+  BookOpen,
   CheckCircle2,
   Clock,
   Eye,
@@ -23,12 +25,13 @@ import { trBoard, trGrade, trRole } from '../lib/i18n';
 import type { PageRoute, UserRole } from '../types';
 
 interface LoginPageProps {
+  mode?: 'user' | 'admin';
   onNavigate: (route: PageRoute) => void;
 }
 
 type AuthTab = 'signin' | 'signup';
 
-export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
+export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'user', onNavigate }) => {
   const {
     user,
     profile,
@@ -36,6 +39,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
     authError,
     accountStatus,
     isAccountApproved,
+    isAdmin,
     loginWithGoogle,
     loginWithEmail,
     signUpWithEmail,
@@ -45,8 +49,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
     logout,
   } = useAuth();
   const { isUrdu, t } = useLanguage();
+  const isAdminMode = mode === 'admin';
 
   const [tab, setTab] = useState<AuthTab>('signin');
+  const [selectedSignInRole, setSelectedSignInRole] = useState<'student' | 'teacher' | 'parent'>('student');
+  const loginEmailInputRef = useRef<HTMLInputElement | null>(null);
 
   // Sign-In state
   const [loginEmail, setLoginEmail] = useState('');
@@ -72,18 +79,22 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
   const availableGrades = useMemo(() => getGradesForBoard(board), [board]);
 
   useEffect(() => {
-    if (user && user.emailVerified && profile && isAccountApproved) {
-      onNavigate('dashboard');
+    if (isAdminMode) {
+      setTab('signin');
     }
-  }, [user, profile, isAccountApproved, onNavigate]);
+  }, [isAdminMode]);
 
-  const selectPortalRole = (selectedRole: UserRole) => {
-    setTab('signup');
-    setRole(selectedRole);
-    setLocalError('');
-    setLocalNotice('');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  useEffect(() => {
+    if (user && user.emailVerified && profile && isAccountApproved) {
+      if (isAdminMode) {
+        if (isAdmin || profile.role === 'admin') {
+          onNavigate('manage');
+        }
+      } else {
+        onNavigate('dashboard');
+      }
+    }
+  }, [user, profile, isAccountApproved, isAdminMode, isAdmin, onNavigate]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -407,68 +418,142 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
     );
   }
 
+  // Gate 3 (Admin portal only): signed in as non-admin user
+  if (isAdminMode && user && user.emailVerified && profile && isAccountApproved && !isAdmin && profile.role !== 'admin') {
+    return (
+      <section className="w-full px-4 sm:px-6 lg:px-10 py-12 text-start">
+        <div className="bb-panel a max-w-[540px] mx-auto space-y-5">
+          <div className="flex items-center gap-3">
+            <div
+              className="w-12 h-12 rounded-2xl grid place-items-center shrink-0"
+              style={{ background: 'rgba(255, 106, 61, 0.16)' }}
+            >
+              <Shield className="w-6 h-6 text-[var(--co)]" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-extrabold m-0">
+                {t('Administrator Access Required', 'ایڈمنسٹریٹر رسائی درکار ہے')}
+              </h1>
+              <p className="text-xs text-[var(--mut)] m-0">
+                {t('Signed in as', 'سائن ان ای میل:')}{' '}
+                <span dir="ltr">{profile.email}</span> ({trRole(profile.role, isUrdu)})
+              </p>
+            </div>
+          </div>
+
+          <p className="text-sm text-[var(--mut)] m-0 leading-relaxed">
+            {t(
+              'This page is restricted to platform Administrators. Sign out to log in with an Administrator account, or continue to your dashboard.',
+              'یہ صفحہ صرف ایڈمنسٹریٹرز کے لیے مختص ہے۔ ایڈمن اکاؤنٹ سے سائن ان کرنے کے لیے لاگ آؤٹ کریں یا اپنے ڈیش بورڈ پر جائیں۔'
+            )}
+          </p>
+
+          <div className="flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onClick={() => onNavigate('dashboard')}
+              className="bb-btn te sm"
+            >
+              <span>{t('Go to Dashboard', 'ڈیش بورڈ پر جائیں')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={logout}
+              className="bb-btn gh sm"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>{t('Sign Out & Switch Account', 'سائن آؤٹ کریں')}</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="w-full px-4 sm:px-6 lg:px-10 py-10 space-y-8 text-start">
       {/* Main Auth Window */}
-      <div className="bb-panel a max-w-[780px] mx-auto space-y-6">
+      <div className={`bb-panel a mx-auto space-y-6 ${isAdminMode ? 'max-w-[560px]' : 'max-w-[780px]'}`}>
         <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--ln)]">
           <div className="flex items-center gap-3">
             <div
               className="w-12 h-12 rounded-2xl grid place-items-center shrink-0"
               style={{ background: 'rgba(255, 106, 61, 0.16)' }}
             >
-              <ShieldCheck className="w-6 h-6 text-[var(--co)]" />
+              {isAdminMode ? (
+                <Shield className="w-6 h-6 text-[var(--co)]" />
+              ) : (
+                <ShieldCheck className="w-6 h-6 text-[var(--co)]" />
+              )}
             </div>
             <div>
               <h1 className="text-2xl sm:text-3xl font-extrabold m-0">
-                {t('BrainBuzzPakistan Portal', 'BrainBuzzPakistan پورٹل')}
+                {isAdminMode
+                  ? t('Admin Sign In', 'ایڈمن سائن ان')
+                  : t('BrainBuzzPakistan Portal', 'BrainBuzzPakistan پورٹل')}
               </h1>
               <p className="text-xs sm:text-sm text-[var(--mut)] m-0">
-                {t(
-                  'Unified Sign In & Role-Based Sign Up for Students, Teachers, Parents & Admin',
-                  'طلباء، اساتذہ، والدین اور ایڈمن کے لیے یکجا سائن ان اور رجسٹریشن پورٹل'
-                )}
+                {isAdminMode
+                  ? t(
+                      'Dedicated Administrator Sign In for BrainBuzz Pakistan management.',
+                      'BrainBuzz Pakistan کے انتظام کے لیے مخصوص ایڈمنسٹریٹر سائن ان پورٹل۔'
+                    )
+                  : t(
+                      'Sign In & Role-Based Sign Up for Students, Teachers & Parents',
+                      'طلباء، اساتذہ اور والدین کے لیے سائن ان اور رجسٹریشن پورٹل'
+                    )}
               </p>
             </div>
           </div>
 
-          {/* Sign In / Sign Up Switch */}
-          <div
-            className="inline-flex p-1 rounded-full shrink-0"
-            style={{ background: 'var(--track)' }}
-          >
+          {/* Sign In / Sign Up Switch (hidden in dedicated /admin/ login) */}
+          {isAdminMode ? (
             <button
               type="button"
-              onClick={() => {
-                setTab('signin');
-                setForgotMode(false);
-                setLocalError('');
-                setLocalNotice('');
-              }}
-              className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold border-0 cursor-pointer transition-all ${
-                tab === 'signin'
-                  ? 'bg-[var(--surface)] text-[var(--co)] shadow-sm'
-                  : 'bg-transparent text-[var(--mut)]'
-              }`}
+              onClick={() => onNavigate('login')}
+              className="bb-btn gh sm shrink-0"
             >
-              {t('Sign In', 'سائن ان')}
+              <ArrowLeft className={`w-3.5 h-3.5 ${isUrdu ? 'rotate-180' : ''}`} />
+              <span>{t('User Login', 'صارف لاگ ان')}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setTab('signup');
-                setLocalError('');
-                setLocalNotice('');
-              }}
-              className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold border-0 cursor-pointer transition-all ${
-                tab === 'signup'
-                  ? 'bg-[var(--surface)] text-[var(--co)] shadow-sm'
-                  : 'bg-transparent text-[var(--mut)]'
-              }`}
+          ) : (
+            <div
+              className="inline-flex p-1 rounded-full shrink-0"
+              style={{ background: 'var(--track)' }}
             >
-              {t('Sign Up', 'رجسٹریشن (سائن اپ)')}
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab('signin');
+                  setForgotMode(false);
+                  setLocalError('');
+                  setLocalNotice('');
+                }}
+                className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold border-0 cursor-pointer transition-all ${
+                  tab === 'signin'
+                    ? 'bg-[var(--surface)] text-[var(--co)] shadow-sm'
+                    : 'bg-transparent text-[var(--mut)]'
+                }`}
+              >
+                {t('Sign In', 'سائن ان')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab('signup');
+                  setLocalError('');
+                  setLocalNotice('');
+                }}
+                className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold border-0 cursor-pointer transition-all ${
+                  tab === 'signup'
+                    ? 'bg-[var(--surface)] text-[var(--co)] shadow-sm'
+                    : 'bg-transparent text-[var(--mut)]'
+                }`}
+              >
+                {t('Sign Up', 'رجسٹریشن (سائن اپ)')}
+              </button>
+            </div>
+          )}
         </div>
 
         {(localError || authError) && (
@@ -483,7 +568,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
         )}
 
         {/* TAB 1: SIGN IN */}
-        {tab === 'signin' && (
+        {(isAdminMode || tab === 'signin') && (
           <div className="space-y-5">
             {!forgotMode ? (
               <form onSubmit={handleSignIn} className="space-y-4">
@@ -493,12 +578,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                       {t('Email Address', 'ای میل پتہ')}
                     </label>
                     <input
+                      ref={loginEmailInputRef}
                       type="email"
                       dir="ltr"
                       required
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
-                      placeholder="name@example.com"
+                      placeholder={isAdminMode ? 'admin@brainbuzzpakistan.site.je' : 'name@example.com'}
                       className="bb-input text-sm"
                     />
                   </div>
@@ -531,6 +617,59 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                   </div>
                 </div>
 
+                {/* Compact Role Cards under Email Address (Student, Teacher, Parents) */}
+                {!isAdminMode && (
+                  <div className="grid grid-cols-3 gap-2.5 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedSignInRole('student');
+                        loginEmailInputRef.current?.focus();
+                      }}
+                      className={`px-3 py-2.5 rounded-xl border text-center cursor-pointer transition-all flex items-center justify-center gap-2 font-extrabold text-xs sm:text-sm ${
+                        selectedSignInRole === 'student'
+                          ? 'border-[var(--co)] bg-[var(--co)]/15 text-[var(--co)] shadow-sm'
+                          : 'border-[var(--ln)] bg-[var(--surface-alt)] text-[var(--ink)] hover:border-[var(--co)]/60'
+                      }`}
+                    >
+                      <BookOpen className="w-4 h-4 shrink-0" />
+                      <span>{t('Student', 'طالب علم')}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedSignInRole('teacher');
+                        loginEmailInputRef.current?.focus();
+                      }}
+                      className={`px-3 py-2.5 rounded-xl border text-center cursor-pointer transition-all flex items-center justify-center gap-2 font-extrabold text-xs sm:text-sm ${
+                        selectedSignInRole === 'teacher'
+                          ? 'border-[var(--te)] bg-[var(--te)]/15 text-[var(--te)] shadow-sm'
+                          : 'border-[var(--ln)] bg-[var(--surface-alt)] text-[var(--ink)] hover:border-[var(--te)]/60'
+                      }`}
+                    >
+                      <GraduationCap className="w-4 h-4 shrink-0" />
+                      <span>{t('Teacher', 'استاد / ٹیچر')}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedSignInRole('parent');
+                        loginEmailInputRef.current?.focus();
+                      }}
+                      className={`px-3 py-2.5 rounded-xl border text-center cursor-pointer transition-all flex items-center justify-center gap-2 font-extrabold text-xs sm:text-sm ${
+                        selectedSignInRole === 'parent'
+                          ? 'border-[var(--sk)] bg-[var(--sk)]/15 text-[var(--sk)] shadow-sm'
+                          : 'border-[var(--ln)] bg-[var(--surface-alt)] text-[var(--ink)] hover:border-[var(--sk)]/60'
+                      }`}
+                    >
+                      <Users className="w-4 h-4 shrink-0" />
+                      <span>{t('Parents', 'والدین')}</span>
+                    </button>
+                  </div>
+                )}
+
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <button
                     type="button"
@@ -555,6 +694,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                     <span>
                       {busyAction
                         ? t('Signing In...', 'سائن ان ہو رہا ہے...')
+                        : isAdminMode
+                        ? t('Sign In to Admin Portal', 'ایڈمن پورٹل میں سائن ان')
                         : t('Sign In with Email', 'ای میل کے ذریعے سائن ان')}
                     </span>
                   </button>
@@ -613,6 +754,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
               <span>
                 {signingIn
                   ? t('Connecting Google...', 'گوگل سے رابطہ ہو رہا ہے...')
+                  : isAdminMode
+                  ? t('Continue with Google (Admin)', 'گوگل کے ذریعے جاری رکھیں (ایڈمن)')
                   : t('Continue with Google', 'گوگل کے ذریعے جاری رکھیں')}
               </span>
             </button>
@@ -620,7 +763,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
         )}
 
         {/* TAB 2: SIGN UP (Role - Verify - Password) */}
-        {tab === 'signup' && (
+        {!isAdminMode && tab === 'signup' && (
           <form onSubmit={handleSignUp} className="space-y-5">
             {/* Role - Verify - Password Stepper */}
             <div className="grid grid-cols-3 gap-2.5">
@@ -669,7 +812,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                 <div>
                   <label className="block text-xs font-bold mb-1">{t('Role', 'کردار')}</label>
                   <select
-                    value={role}
+                    value={role === 'admin' ? 'student' : role}
                     onChange={(e) => setRole(e.target.value as UserRole)}
                     className="bb-input text-sm font-bold"
                   >
@@ -679,9 +822,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
                     </option>
                     <option value="parent">
                       {t('Parent (Requires Admin Approval)', 'والدین (ایڈمن منظوری درکار)')}
-                    </option>
-                    <option value="admin">
-                      {t('Admin (Requires Admin Approval)', 'ایڈمن (ایڈمن منظوری درکار)')}
                     </option>
                   </select>
                 </div>
@@ -876,101 +1016,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate }) => {
             </div>
           </form>
         )}
-      </div>
-
-      {/* Role Portal Boxes Under Login / Sign Up Window: Teachers, Parents, Admin */}
-      <div className="max-w-[980px] mx-auto space-y-3">
-        <div className="text-center">
-          <h2 className="text-lg font-extrabold m-0">
-            {t('Dedicated Role Portals', 'مخصوص کردار پورٹلز')}
-          </h2>
-          <p className="text-xs text-[var(--mut)] m-0 mt-1">
-            {t(
-              'Select a role box below to pre-configure Sign Up for Teachers, Parents, or Admin.',
-              'اساتذہ، والدین یا ایڈمن رجسٹریشن کے لیے نیچے اپنا متعلقہ پورٹل منتخب کریں۔'
-            )}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Box 1: Teachers */}
-          <div
-            className="bb-card a flex flex-col justify-between gap-4"
-            style={{ '--c': '#0fb5a8' } as React.CSSProperties}
-          >
-            <div className="space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-[var(--te)]/15 text-[var(--te)] grid place-items-center">
-                <GraduationCap className="w-5 h-5" />
-              </div>
-              <h3 className="text-lg font-extrabold m-0">{t('Teachers', 'اساتذہ')}</h3>
-              <p className="text-xs text-[var(--mut)] leading-relaxed m-0">
-                {t(
-                  'Create MCQs, upload past papers, publish study resources, and grade student quizzes within admin-assigned boards, grades, and studio sections.',
-                  'ایڈمن کے تفویض کردہ بورڈز، جماعتوں اور سیکشنز میں MCQs بنائیں، پرانے پرچے اور نوٹس اپ لوڈ کریں اور طلباء کے کوئز چیک کریں۔'
-                )}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => selectPortalRole('teacher')}
-              className="bb-btn te sm w-full"
-            >
-              {t('Sign Up as Teacher →', 'بطور استاد سائن اپ کریں ←')}
-            </button>
-          </div>
-
-          {/* Box 2: Parents */}
-          <div
-            className="bb-card a flex flex-col justify-between gap-4"
-            style={{ '--c': '#3b82f6' } as React.CSSProperties}
-          >
-            <div className="space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-[var(--sk)]/15 text-[var(--sk)] grid place-items-center">
-                <Users className="w-5 h-5" />
-              </div>
-              <h3 className="text-lg font-extrabold m-0">{t('Parents', 'والدین')}</h3>
-              <p className="text-xs text-[var(--mut)] leading-relaxed m-0">
-                {t(
-                  "Monitor your child's board preparation, receive verified assessment alerts, review teacher feedback, and track performance milestones.",
-                  'اپنے بچے کی بورڈ تیاری کی نگرانی کریں، تصدیق شدہ رزلٹ اطلاعات حاصل کریں اور اساتذہ کے ریمارکس دیکھیں۔'
-                )}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => selectPortalRole('parent')}
-              className="bb-btn gh sm w-full"
-            >
-              {t('Sign Up as Parent →', 'بطور والدین سائن اپ کریں ←')}
-            </button>
-          </div>
-
-          {/* Box 3: Admin */}
-          <div
-            className="bb-card a flex flex-col justify-between gap-4"
-            style={{ '--c': '#ff6a3d' } as React.CSSProperties}
-          >
-            <div className="space-y-2">
-              <div className="w-10 h-10 rounded-xl bg-[var(--co)]/15 text-[var(--co)] grid place-items-center">
-                <Shield className="w-5 h-5" />
-              </div>
-              <h3 className="text-lg font-extrabold m-0">{t('Admin', 'ایڈمن')}</h3>
-              <p className="text-xs text-[var(--mut)] leading-relaxed m-0">
-                {t(
-                  'Approve pending users, put accounts on hold, delete users, send password resets, and assign exact sections teachers can manage.',
-                  'زیر التواء صارفین منظور کریں، اکاؤنٹس ہولڈ یا حذف کریں، پاس ورڈ ری سیٹ بھیجیں اور اساتذہ کے سیکشن اختیارات مقرر کریں۔'
-                )}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => selectPortalRole('admin')}
-              className="bb-btn sm w-full"
-            >
-              {t('Admin Access →', 'ایڈمن رسائی ←')}
-            </button>
-          </div>
-        </div>
       </div>
     </section>
   );

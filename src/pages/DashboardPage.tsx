@@ -1,22 +1,29 @@
 import React, { useMemo, useState } from 'react';
-import { Award, Bookmark, Download, Eye, Flame, Mail, Trash2, Trophy, X } from 'lucide-react';
+import { Award, Bookmark, CheckCircle2, CreditCard, Download, Edit3, Eye, Flame, Mail, Trash2, Trophy, X } from 'lucide-react';
+import { AdminDashboardView } from '../components/AdminDashboardView';
+import { StudentOnboardingForm, isStudentFormComplete } from '../components/StudentOnboardingForm';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { useLanguage } from '../context/LanguageContext';
 import { trBoard, trGrade, trRole, trSubject } from '../lib/i18n';
 import { exportAnalyticsSummaryPdf, exportAttemptReportPdf } from '../lib/pdfExport';
-import type { PageRoute, QuizAttempt } from '../types';
+import type { AdminManageSection, PageRoute, QuizAttempt } from '../types';
 
 interface DashboardPageProps {
   onNavigate: (route: PageRoute) => void;
+  onOpenAdminSection?: (section: AdminManageSection) => void;
 }
 
-export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
-  const { user, profile, accountStatus, isAccountApproved, logout } = useAuth();
-  const { attempts, notifications, bookmarks, leaderboard, questions, toggleBookmark, sendParentNotification } = useData();
+export const DashboardPage: React.FC<DashboardPageProps> = ({
+  onNavigate,
+  onOpenAdminSection,
+}) => {
+  const { user, profile, isAdmin, accountStatus, isAccountApproved, logout } = useAuth();
+  const { attempts, notifications, bookmarks, leaderboard, questions, financeRecords, toggleBookmark, sendParentNotification } = useData();
   const { isUrdu, t } = useLanguage();
   const [selectedAttempt, setSelectedAttempt] = useState<QuizAttempt | null>(null);
   const [alertFeedback, setAlertFeedback] = useState<Record<string, string>>({});
+  const [editingStudentForm, setEditingStudentForm] = useState(false);
 
   const myAttempts = useMemo(() => {
     if (!user) return [];
@@ -27,6 +34,20 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
     if (!user) return null;
     return leaderboard.find((e) => e.uid === user.uid) || null;
   }, [leaderboard, user]);
+
+  const myFeeRecord = useMemo(() => {
+    if (!user) return null;
+    return (
+      financeRecords.find(
+        (r) =>
+          r.recordType === 'fee_collection' &&
+          r.personId === user.uid &&
+          (!profile?.sessionYear || r.sessionYear === profile.sessionYear)
+      ) ||
+      financeRecords.find((r) => r.recordType === 'fee_collection' && r.personId === user.uid) ||
+      null
+    );
+  }, [financeRecords, user, profile?.sessionYear]);
 
   const analytics = useMemo(() => {
     const total = myAttempts.length;
@@ -147,38 +168,166 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
     setAlertFeedback((prev) => ({ ...prev, [attempt.id]: res.message }));
   };
 
+  const isStudent = profile.role === 'student';
+  const needsStudentForm = isStudent && !isStudentFormComplete(profile);
+
   return (
     <section className="w-full px-4 sm:px-6 lg:px-10 py-9 space-y-7 text-start">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="a text-3xl sm:text-4xl font-extrabold tracking-tight">
-            {t(`${profile.displayName}'s Dashboard`, `${profile.displayName} کا ڈیش بورڈ`)}
+            {isAdmin
+              ? t('Dashboard', 'ڈیش بورڈ')
+              : t(`${profile.displayName}'s Dashboard`, `${profile.displayName} کا ڈیش بورڈ`)}
           </h1>
-          <p className="a text-sm text-[var(--mut)] mt-1">
-            {t('Role:', 'کردار:')}{' '}
-            <strong className="text-[var(--co)]">{trRole(profile.role, isUrdu)}</strong> ·{' '}
-            {trBoard(profile.board, isUrdu)} · {trGrade(profile.grade, isUrdu)}
-          </p>
+          {!isAdmin && (
+            <p className="a text-sm text-[var(--mut)] mt-1">
+              {t('Role:', 'کردار:')}{' '}
+              <strong className="text-[var(--co)]">{trRole(profile.role, isUrdu)}</strong> ·{' '}
+              {trBoard(profile.board, isUrdu)} · {trGrade(profile.grade, isUrdu)}
+              {isStudent && profile.sessionYear ? ` · ${t('Session:', 'سیشن:')} ${profile.sessionYear}` : ''}
+            </p>
+          )}
         </div>
 
-        <div className="flex flex-wrap gap-2.5">
-          <button type="button" onClick={() => onNavigate('quiz')} className="bb-btn sm">
-            {t('New Quiz →', 'نیا کوئز شروع کریں ←')}
-          </button>
+        {!isAdmin ? (
+          <div className="flex flex-wrap gap-2.5">
+            <button type="button" onClick={() => onNavigate('quiz')} className="bb-btn sm">
+              {t('New Quiz →', 'نیا کوئز شروع کریں ←')}
+            </button>
+            <button
+              type="button"
+              disabled={myAttempts.length === 0}
+              onClick={() =>
+                exportAnalyticsSummaryPdf(profile.displayName, profile.board, profile.grade, myAttempts)
+              }
+              className="bb-btn te sm"
+            >
+              <Download className="w-4 h-4" />
+              <span>{t('Export Analytics PDF', 'کارکردگی PDF ڈاؤن لوڈ کریں')}</span>
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                onOpenAdminSection ? onOpenAdminSection('questions-mcqs') : onNavigate('manage')
+              }
+              className="bb-btn gh sm"
+            >
+              {t('Questions', 'سوالات')}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onOpenAdminSection ? onOpenAdminSection('users') : onNavigate('manage')
+              }
+              className="bb-btn gh sm"
+            >
+              {t('Manage Users', 'صارفین کا انتظام')}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onOpenAdminSection ? onOpenAdminSection('finance') : onNavigate('manage')
+              }
+              className="bb-btn te sm"
+            >
+              {t('Manage Finance', 'فائنانس')}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                onOpenAdminSection ? onOpenAdminSection('reports') : onNavigate('manage')
+              }
+              className="bb-btn sm"
+            >
+              {t('Reports', 'رپورٹس')}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {isAdmin ? (
+        <AdminDashboardView
+          onOpenAdminSection={(sec) => {
+            if (onOpenAdminSection) onOpenAdminSection(sec);
+            else onNavigate('manage');
+          }}
+          onNavigate={onNavigate}
+        />
+      ) : (
+        <>
+
+      {/* Required Student Registration & Payment Form Gate / Editor */}
+      {isStudent && (needsStudentForm || editingStudentForm) && (
+        <StudentOnboardingForm
+          submitLabel={
+            needsStudentForm
+              ? t('Save & Unlock Tests →', 'محفوظ کریں اور ٹیسٹ کھولیں ←')
+              : t('Update Student Form ✓', 'اسٹوڈنٹ فارم اپڈیٹ کریں ✓')
+          }
+          onComplete={() => setEditingStudentForm(false)}
+          onCancel={needsStudentForm ? undefined : () => setEditingStudentForm(false)}
+        />
+      )}
+
+      {/* Completed Student Summary Card */}
+      {isStudent && !needsStudentForm && !editingStudentForm && (
+        <div className="bb-panel a p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 bg-[var(--surface-soft)]">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold text-emerald-500">
+              <CheckCircle2 className="w-4 h-4" />
+              <span>{t('Student Registration & Payment Verified', 'اسٹوڈنٹ رجسٹریشن اور ادائیگی کی تفصیلات مکمل ہیں')}</span>
+            </div>
+            <div className="text-xs sm:text-sm text-[var(--mut)] flex flex-wrap gap-x-4 gap-y-1">
+              <span>
+                <strong className="text-[var(--ink)]">{t('School:', 'اسکول:')}</strong> {profile.schoolName}
+              </span>
+              <span>
+                <strong className="text-[var(--ink)]">{t('Session:', 'سیشن:')}</strong> {profile.sessionYear}
+              </span>
+              <span dir="ltr">
+                <strong className="text-[var(--ink)]">{t('Student WhatsApp:', 'طالب علم واٹس ایپ:')}</strong>{' '}
+                {profile.studentWhatsapp}
+              </span>
+              <span>
+                <strong className="text-[var(--ink)]">{t('Guardian:', 'سرپرست:')}</strong> {profile.parentName} (
+                <span dir="ltr">{profile.guardianWhatsapp}</span>)
+              </span>
+              <span className="inline-flex items-center gap-1 text-[var(--co)] font-bold">
+                <CreditCard className="w-3.5 h-3.5" />
+                {profile.paymentMethod}
+                {profile.paymentReference ? ` · ${profile.paymentReference}` : ''}
+              </span>
+              {myFeeRecord && (
+                <span
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-extrabold ${
+                    myFeeRecord.status === 'paid'
+                      ? 'bg-emerald-500/15 text-emerald-500'
+                      : 'bg-amber-500/15 text-amber-500'
+                  }`}
+                >
+                  {myFeeRecord.status === 'paid'
+                    ? t(`Fee Paid · PKR ${myFeeRecord.amount.toLocaleString('en-US')} ✓`, `فیس ادا شدہ · PKR ${myFeeRecord.amount.toLocaleString('en-US')} ✓`)
+                    : t(`Fee Pending Verification · PKR ${myFeeRecord.amount.toLocaleString('en-US')}`, `فیس تصدیق زیر التوا · PKR ${myFeeRecord.amount.toLocaleString('en-US')}`)}
+                </span>
+              )}
+            </div>
+          </div>
+
           <button
             type="button"
-            disabled={myAttempts.length === 0}
-            onClick={() =>
-              exportAnalyticsSummaryPdf(profile.displayName, profile.board, profile.grade, myAttempts)
-            }
-            className="bb-btn te sm"
+            onClick={() => setEditingStudentForm(true)}
+            className="bb-btn gh sm shrink-0"
           >
-            <Download className="w-4 h-4" />
-            <span>{t('Export Analytics PDF', 'کارکردگی PDF ڈاؤن لوڈ کریں')}</span>
+            <Edit3 className="w-3.5 h-3.5" />
+            <span>{t('Update Student Form / Deposit Slip', 'اسٹوڈنٹ فارم / ڈپازٹ سلپ اپڈیٹ کریں')}</span>
           </button>
         </div>
-      </div>
+      )}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -598,6 +747,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             </div>
           </div>
         </div>
+      )}
+        </>
       )}
     </section>
   );

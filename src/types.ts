@@ -96,6 +96,7 @@ export type PageRoute =
   | 'profile'
   | 'manage'
   | 'login'
+  | 'admin-login'
   | 'privacy'
   | 'terms'
   | 'code-of-conduct'
@@ -103,6 +104,8 @@ export type PageRoute =
   | 'delete-account'
   | 'about'
   | 'contact';
+
+export type PaymentMethod = 'JazzCash' | 'Easypaisa' | 'Bank Account';
 
 export interface UserProfile {
   uid: string;
@@ -120,6 +123,13 @@ export interface UserProfile {
   parentEmail?: string;
   parentName?: string;
   notifyParent?: boolean;
+  schoolName?: string;
+  studentWhatsapp?: string;
+  guardianWhatsapp?: string;
+  sessionYear?: string;
+  paymentMethod?: PaymentMethod | '';
+  paymentReference?: string;
+  studentFormCompleted?: boolean;
   photoURL?: string;
   createdAt?: unknown;
   updatedAt?: unknown;
@@ -310,3 +320,61 @@ export interface ParentNotification {
   sentByUid: string;
   createdAt?: unknown;
 }
+
+export type FinanceRecordType = 'fee_collection' | 'teacher_payout' | 'expense';
+
+export type FinanceRecordStatus = 'paid' | 'pending' | 'refunded';
+
+export type FinancePaymentMethod = PaymentMethod | 'Cash';
+
+export type FinancePaymentTiming = 'online_checkout' | 'deposit_slip' | 'manual';
+
+export interface FinanceRecord {
+  id: string;
+  recordType: FinanceRecordType;
+  title: string;
+  amount: number;
+  paymentMethod: FinancePaymentMethod;
+  sessionYear: string;
+  recordDate: string;
+  status: FinanceRecordStatus;
+  personId?: string;
+  personName?: string;
+  grade?: string;
+  category?: string;
+  referenceNo?: string;
+  notes?: string;
+  paymentTiming?: FinancePaymentTiming;
+  slipUrl?: string;
+  slipFileName?: string;
+  createdBy: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface PaymentConfig {
+  defaultSessionFee: number;
+  jazzCashNumber?: string;
+  jazzCashTitle?: string;
+  easypaisaNumber?: string;
+  easypaisaTitle?: string;
+  bankName?: string;
+  bankAccountTitle?: string;
+  bankIban?: string;
+  updatedBy?: string;
+  updatedAt?: unknown;
+}
+
+export type AdminManageSection =
+  | 'questions-mcqs'
+  | 'questions-quiz'
+  | 'questions-exams'
+  | 'users'
+  | 'finance'
+  | 'reports'
+  | 'papers'
+  | 'resources'
+  | 'blog'
+  | 'grading'
+  | 'inbox';
+

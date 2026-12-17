@@ -235,3 +235,117 @@ export function exportClassPaperPdf(paper: ClassPaper) {
   const safeName = paper.title.replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 45);
   doc.save(`${safeName}.pdf`);
 }
+
+export interface AdminReportExportPayload {
+  title: string;
+  subtitle: string;
+  summaryLines: string[];
+  columns: string[];
+  rows: string[][];
+  fileNameBase: string;
+}
+
+export function exportAdminReportPdf(payload: AdminReportExportPayload) {
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  doc.setFillColor(255, 106, 61);
+  doc.rect(0, 0, 297, 26, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(17);
+  doc.text('BrainBuzzPakistan — Official Admin Report', 14, 12);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.text(payload.subtitle, 14, 20);
+
+  doc.setTextColor(29, 36, 51);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(14);
+  doc.text(payload.title, 14, 36);
+
+  let y = 43;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9.5);
+  doc.setTextColor(70, 80, 100);
+  payload.summaryLines.forEach((line) => {
+    doc.text(line, 14, y);
+    y += 5.2;
+  });
+
+  y += 3;
+  doc.setDrawColor(225, 215, 200);
+  doc.line(14, y, 283, y);
+  y += 6;
+
+  const usableWidth = 269;
+  const colCount = Math.max(1, payload.columns.length);
+  const colWidth = usableWidth / colCount;
+
+  const drawTableHeader = () => {
+    doc.setFillColor(244, 245, 248);
+    doc.rect(14, y - 4, usableWidth, 7, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.setTextColor(29, 36, 51);
+    payload.columns.forEach((col, i) => {
+      doc.text(String(col).slice(0, 24), 15 + i * colWidth, y + 0.5);
+    });
+    y += 7;
+  };
+
+  drawTableHeader();
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.2);
+
+  payload.rows.forEach((row, rIdx) => {
+    if (y > 190) {
+      doc.addPage();
+      y = 18;
+      drawTableHeader();
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.2);
+    }
+    if (rIdx % 2 === 1) {
+      doc.setFillColor(250, 250, 252);
+      doc.rect(14, y - 3.8, usableWidth, 6, 'F');
+    }
+    doc.setTextColor(35, 42, 58);
+    row.forEach((cell, i) => {
+      const safeCell = String(cell || '—').slice(0, 28);
+      doc.text(safeCell, 15 + i * colWidth, y);
+    });
+    y += 6;
+  });
+
+  const safeBase = payload.fileNameBase.replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 50);
+  doc.save(`${safeBase}.pdf`);
+}
+
+export function exportAdminReportCsv(payload: AdminReportExportPayload) {
+  const escapeCsv = (val: string) => {
+    const str = String(val ?? '');
+    if (/[",\n\r]/.test(str)) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  };
+
+  const lines = [
+    payload.columns.map(escapeCsv).join(','),
+    ...payload.rows.map((row) => row.map(escapeCsv).join(',')),
+  ];
+
+  const blob = new Blob([`\uFEFF${lines.join('\r\n')}`], {
+    type: 'text/csv;charset=utf-8;',
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const safeBase = payload.fileNameBase.replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 50);
+  link.href = url;
+  link.setAttribute('download', `${safeBase}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+

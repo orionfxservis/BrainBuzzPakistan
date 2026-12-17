@@ -114,7 +114,9 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'uid', 'email', 'displayName', 'role', 'requestedRole', 'status',
           'board', 'grade', 'preferredLanguage', 'parentEmail', 'parentName',
-          'notifyParent', 'photoURL', 'allowedStandards', 'allowedBoards', 'allowedSections',
+          'notifyParent', 'schoolName', 'studentWhatsapp', 'guardianWhatsapp',
+          'sessionYear', 'paymentMethod', 'paymentReference', 'studentFormCompleted',
+          'photoURL', 'allowedStandards', 'allowedBoards', 'allowedSections',
           'createdAt', 'updatedAt'
         ])
         && isValidId(data.uid)
@@ -129,6 +131,13 @@ service cloud.firestore {
         && (!('parentEmail' in data) || (data.parentEmail is string && data.parentEmail.size() <= 256))
         && (!('parentName' in data) || (data.parentName is string && data.parentName.size() <= 120))
         && (!('notifyParent' in data) || data.notifyParent is bool)
+        && (!('schoolName' in data) || (data.schoolName is string && data.schoolName.size() <= 150))
+        && (!('studentWhatsapp' in data) || (data.studentWhatsapp is string && data.studentWhatsapp.size() <= 30))
+        && (!('guardianWhatsapp' in data) || (data.guardianWhatsapp is string && data.guardianWhatsapp.size() <= 30))
+        && (!('sessionYear' in data) || (data.sessionYear is string && data.sessionYear.size() <= 30))
+        && (!('paymentMethod' in data) || data.paymentMethod in ['', 'JazzCash', 'Easypaisa', 'Bank Account'])
+        && (!('paymentReference' in data) || (data.paymentReference is string && data.paymentReference.size() <= 100))
+        && (!('studentFormCompleted' in data) || data.studentFormCompleted is bool)
         && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 512))
         && (!('allowedStandards' in data) || (data.allowedStandards is list && data.allowedStandards.size() <= 20 && (data.allowedStandards.size() == 0 || (data.allowedStandards[0] is string && data.allowedStandards[0].size() <= 40))))
         && (!('allowedBoards' in data) || (data.allowedBoards is list && data.allowedBoards.size() <= 10 && (data.allowedBoards.size() == 0 || (data.allowedBoards[0] is string && data.allowedBoards[0].size() <= 80))))
@@ -383,6 +392,57 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidFinanceRecord(data) {
+      return data.keys().hasAll([
+          'recordType', 'title', 'amount', 'paymentMethod', 'sessionYear',
+          'recordDate', 'status', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'recordType', 'title', 'amount', 'paymentMethod', 'sessionYear',
+          'recordDate', 'status', 'personId', 'personName', 'grade',
+          'category', 'referenceNo', 'notes', 'paymentTiming', 'slipUrl',
+          'slipFileName', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.recordType in ['fee_collection', 'teacher_payout', 'expense']
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 160
+        && data.amount is number && data.amount >= 0 && data.amount <= 100000000
+        && data.paymentMethod in ['JazzCash', 'Easypaisa', 'Bank Account', 'Cash']
+        && data.sessionYear is string && data.sessionYear.size() >= 2 && data.sessionYear.size() <= 30
+        && data.recordDate is string && data.recordDate.size() >= 4 && data.recordDate.size() <= 20
+        && data.status in ['paid', 'pending', 'refunded']
+        && (!('personId' in data) || (data.personId is string && data.personId.size() <= 128))
+        && (!('personName' in data) || (data.personName is string && data.personName.size() <= 120))
+        && (!('grade' in data) || (data.grade is string && data.grade.size() <= 40))
+        && (!('category' in data) || (data.category is string && data.category.size() <= 80))
+        && (!('referenceNo' in data) || (data.referenceNo is string && data.referenceNo.size() <= 100))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 500))
+        && (!('paymentTiming' in data) || data.paymentTiming in ['online_checkout', 'deposit_slip', 'manual'])
+        && (!('slipUrl' in data) || (data.slipUrl is string && data.slipUrl.size() <= 1000 && data.slipUrl.matches('^https://.*')))
+        && (!('slipFileName' in data) || (data.slipFileName is string && data.slipFileName.size() <= 200))
+        && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPaymentConfig(data) {
+      return data.keys().hasAll(['defaultSessionFee', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly([
+          'defaultSessionFee', 'jazzCashNumber', 'jazzCashTitle',
+          'easypaisaNumber', 'easypaisaTitle', 'bankName',
+          'bankAccountTitle', 'bankIban', 'updatedBy', 'updatedAt'
+        ])
+        && data.defaultSessionFee is number && data.defaultSessionFee >= 0 && data.defaultSessionFee <= 500000
+        && (!('jazzCashNumber' in data) || (data.jazzCashNumber is string && data.jazzCashNumber.size() <= 40))
+        && (!('jazzCashTitle' in data) || (data.jazzCashTitle is string && data.jazzCashTitle.size() <= 120))
+        && (!('easypaisaNumber' in data) || (data.easypaisaNumber is string && data.easypaisaNumber.size() <= 40))
+        && (!('easypaisaTitle' in data) || (data.easypaisaTitle is string && data.easypaisaTitle.size() <= 120))
+        && (!('bankName' in data) || (data.bankName is string && data.bankName.size() <= 120))
+        && (!('bankAccountTitle' in data) || (data.bankAccountTitle is string && data.bankAccountTitle.size() <= 120))
+        && (!('bankIban' in data) || (data.bankIban is string && data.bankIban.size() <= 80))
+        && isValidId(data.updatedBy)
+        && data.updatedAt is timestamp;
+    }
+
     // --- Collection Rules ---
     match /users/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
@@ -423,7 +483,9 @@ service cloud.firestore {
           (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
             'role', 'requestedRole', 'status', 'allowedStandards', 'allowedBoards', 'allowedSections',
             'displayName', 'board', 'grade', 'preferredLanguage', 'parentEmail', 'parentName',
-            'notifyParent', 'photoURL', 'updatedAt'
+            'notifyParent', 'schoolName', 'studentWhatsapp', 'guardianWhatsapp',
+            'sessionYear', 'paymentMethod', 'paymentReference', 'studentFormCompleted',
+            'photoURL', 'updatedAt'
           ])) ||
           (isOwner(userId)
             && isAccountApproved(existing())
@@ -433,13 +495,17 @@ service cloud.firestore {
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'role', 'allowedStandards', 'allowedBoards', 'allowedSections',
               'displayName', 'board', 'grade', 'preferredLanguage', 'parentEmail', 'parentName',
-              'notifyParent', 'photoURL', 'updatedAt'
+              'notifyParent', 'schoolName', 'studentWhatsapp', 'guardianWhatsapp',
+              'sessionYear', 'paymentMethod', 'paymentReference', 'studentFormCompleted',
+              'photoURL', 'updatedAt'
             ])) ||
           (isOwner(userId)
             && incoming().role == existing().role
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'displayName', 'board', 'grade', 'preferredLanguage', 'parentEmail',
-              'parentName', 'notifyParent', 'photoURL', 'updatedAt'
+              'parentName', 'notifyParent', 'schoolName', 'studentWhatsapp', 'guardianWhatsapp',
+              'sessionYear', 'paymentMethod', 'paymentReference', 'studentFormCompleted',
+              'photoURL', 'updatedAt'
             ]))
         );
       allow delete: if isValidId(userId) && (isAdmin() || (isVerifiedUser() && isOwner(userId)));
@@ -659,6 +725,76 @@ service cloud.firestore {
         && (incoming().studentId == request.auth.uid || isTeacherOrAdmin())
         && incoming().createdAt == request.time;
       allow update, delete: if isValidId(notificationId) && isAdmin();
+    }
+
+    match /finance_records/{recordId} {
+      allow get: if isValidId(recordId) && (isAdmin() || (isVerifiedUser() && existing().personId == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.personId == request.auth.uid);
+      allow create: if isValidId(recordId)
+        && isValidFinanceRecord(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (isVerifiedUser()
+            && incoming().recordType == 'fee_collection'
+            && incoming().personId == request.auth.uid
+            && incoming().status == 'pending'
+            && incoming().amount >= 0
+            && incoming().amount <= 500000)
+        );
+      allow update: if isValidId(recordId)
+        && isValidFinanceRecord(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'recordType', 'title', 'amount', 'paymentMethod', 'sessionYear',
+            'recordDate', 'status', 'personId', 'personName', 'grade',
+            'category', 'referenceNo', 'notes', 'paymentTiming', 'slipUrl',
+            'slipFileName', 'updatedAt'
+          ])) ||
+          (isVerifiedUser()
+            && existing().personId == request.auth.uid
+            && existing().createdBy == request.auth.uid
+            && existing().recordType == 'fee_collection'
+            && existing().status == 'pending'
+            && incoming().recordType == existing().recordType
+            && incoming().personId == existing().personId
+            && incoming().status == 'pending'
+            && incoming().amount >= 0
+            && incoming().amount <= 500000
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'amount', 'paymentMethod', 'paymentTiming', 'referenceNo',
+              'slipUrl', 'slipFileName', 'notes', 'updatedAt'
+            ]))
+        );
+      allow delete: if isValidId(recordId) && isAdmin();
+    }
+
+    match /app_settings/{settingId} {
+      allow get: if isValidId(settingId) && (isAdmin() || (settingId == 'payment_config' && isVerifiedUser()));
+      allow list: if isAdmin();
+      allow create: if isValidId(settingId)
+        && isAdmin()
+        && settingId == 'payment_config'
+        && isValidPaymentConfig(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId)
+        && isAdmin()
+        && settingId == 'payment_config'
+        && isValidPaymentConfig(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'defaultSessionFee', 'jazzCashNumber', 'jazzCashTitle',
+          'easypaisaNumber', 'easypaisaTitle', 'bankName',
+          'bankAccountTitle', 'bankIban', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(settingId) && isAdmin();
     }
   }
 }

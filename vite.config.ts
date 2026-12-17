@@ -446,7 +446,7 @@ export default defineConfig(() => {
       (function () {
         var path = window.location.pathname || '/';
         var configuredBase = ${JSON.stringify(configuredBase)};
-        var known = ['classes','boards','subjects','competitive-exams','mcqs','quiz','mock','past-papers','study-resources','daily-challenge','leaderboard','blog','whats-new','about','contact','privacy-policy','terms-of-service','student-code-of-conduct','code-of-conduct','cookies-policy','delete-account','dashboard','profile','manage','login'];
+        var known = ['classes','boards','subjects','competitive-exams','mcqs','quiz','mock','past-papers','study-resources','daily-challenge','leaderboard','blog','whats-new','about','contact','privacy-policy','terms-of-service','student-code-of-conduct','code-of-conduct','cookies-policy','delete-account','dashboard','profile','manage','login','admin'];
         var root = '/';
         var target = '/';
         if (configuredBase && configuredBase !== '/' && path.toLowerCase().indexOf(configuredBase.toLowerCase().replace(/\\/$/, '')) === 0) {
@@ -496,9 +496,60 @@ export default defineConfig(() => {
           const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n\n${sitemapEntries}\n\n</urlset>\n`;
           fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
 
+          // Generate static noindex /admin/index.html for dedicated Administrator login
+          const adminDir = path.join(distDir, 'admin');
+          fs.mkdirSync(adminDir, {recursive: true});
+          let adminHtml = cleanBaseHtml;
+          if (basePath === './') {
+            adminHtml = adminHtml
+              .replace(/(["'])\.\/assets\//g, '$1../assets/')
+              .replace(/(["'])\.\/(favicon(?:-\d+)?\.(?:ico|svg|png)|apple-touch-icon\.png)/g, '$1../$2');
+          }
+          const adminUrl = `${siteOrigin}/admin/`;
+          adminHtml = adminHtml
+            .replace(/<title>[\s\S]*?<\/title>/, '<title>Admin Sign In | BrainBuzz Pakistan</title>')
+            .replace(
+              /<meta\s+name="description"[\s\S]*?\/>/,
+              '<meta name="description" content="Administrator sign-in portal for BrainBuzz Pakistan." />'
+            )
+            .replace(
+              /<meta\s+property="og:title"[\s\S]*?\/>/,
+              '<meta property="og:title" content="Admin Sign In | BrainBuzz Pakistan" />'
+            )
+            .replace(
+              /<meta\s+property="og:description"[\s\S]*?\/>/,
+              '<meta property="og:description" content="Administrator sign-in portal for BrainBuzz Pakistan." />'
+            )
+            .replace(
+              /<meta\s+property="og:url"[\s\S]*?\/>/,
+              `<meta property="og:url" content="${escapeHtmlAttr(adminUrl)}" />`
+            )
+            .replace(
+              /<meta\s+name="twitter:title"[\s\S]*?\/>/,
+              '<meta name="twitter:title" content="Admin Sign In | BrainBuzz Pakistan" />'
+            )
+            .replace(
+              /<meta\s+name="twitter:description"[\s\S]*?\/>/,
+              '<meta name="twitter:description" content="Administrator sign-in portal for BrainBuzz Pakistan." />'
+            );
+          adminHtml = /<link\s+rel="canonical"[^>]*>/i.test(adminHtml)
+            ? adminHtml.replace(
+                /<link\s+rel="canonical"[^>]*>/i,
+                `<link rel="canonical" href="${escapeHtmlAttr(adminUrl)}" />`
+              )
+            : adminHtml.replace(
+                '</head>',
+                `    <link rel="canonical" href="${escapeHtmlAttr(adminUrl)}" />\n  </head>`
+              );
+          adminHtml = adminHtml.replace(
+            '</head>',
+            '    <meta name="robots" content="noindex, nofollow" />\n  </head>'
+          );
+          fs.writeFileSync(path.join(adminDir, 'index.html'), adminHtml, 'utf-8');
+
           const publicRobotsPath = path.resolve(__dirname, 'public/robots.txt');
           if (!fs.existsSync(publicRobotsPath)) {
-            const robotsTxt = `# BrainBuzz Pakistan - Robots.txt\n# Website: ${siteOrigin}/\n\nUser-agent: *\nAllow: /\n\nDisallow: /manage/\nDisallow: /dashboard/\nDisallow: /profile/\nDisallow: /login/\nDisallow: /delete-account/\n\nSitemap: ${siteOrigin}/sitemap.xml\n`;
+            const robotsTxt = `# BrainBuzz Pakistan - Robots.txt\n# Website: ${siteOrigin}/\n\nUser-agent: *\nAllow: /\n\nDisallow: /admin/\nDisallow: /manage/\nDisallow: /dashboard/\nDisallow: /profile/\nDisallow: /login/\nDisallow: /delete-account/\n\nSitemap: ${siteOrigin}/sitemap.xml\n`;
             fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt, 'utf-8');
           }
         },

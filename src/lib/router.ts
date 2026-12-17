@@ -34,6 +34,7 @@ const KNOWN_FIRST_SEGMENTS = new Set([
   'profile',
   'manage',
   'login',
+  'admin',
 ]);
 
 function computeAppBasePrefix(): string {
@@ -270,18 +271,27 @@ function buildStructuredData(entry: SeoRouteEntry, canonicalUrl: string): Record
 
 export function syncDocumentSeo(descriptivePath: string): void {
   if (typeof document === 'undefined') return;
+  const norm = normalizeRoutePath(descriptivePath);
+  const isAdminRoute = norm === '/admin/';
   const entry = getSeoEntryByPath(descriptivePath) || SEO_ENTRIES[0];
-  const canonicalUrl =
-    entry.canonicalUrl ||
-    `${CANONICAL_ORIGIN}${entry.path === '/' ? '/' : normalizeRoutePath(entry.path)}`;
+  const canonicalUrl = isAdminRoute
+    ? `${CANONICAL_ORIGIN}/admin/`
+    : entry.canonicalUrl ||
+      `${CANONICAL_ORIGIN}${entry.path === '/' ? '/' : normalizeRoutePath(entry.path)}`;
   const ogImageUrl = `${CANONICAL_ORIGIN}/assets/og-brainbuzz.jpg`;
-  const ogTitle = entry.ogTitle || entry.title;
-  const ogDescription = entry.ogDescription || entry.description;
-  const twitterDescription = entry.twitterDescription || ogDescription;
-  const imageAlt = entry.imageAlt || entry.title;
+  const pageTitle = isAdminRoute ? 'Admin Sign In | BrainBuzz Pakistan' : entry.title;
+  const pageDescription = isAdminRoute
+    ? 'Administrator sign-in portal for BrainBuzz Pakistan.'
+    : entry.description;
+  const ogTitle = isAdminRoute ? pageTitle : entry.ogTitle || entry.title;
+  const ogDescription = isAdminRoute ? pageDescription : entry.ogDescription || entry.description;
+  const twitterDescription = isAdminRoute
+    ? pageDescription
+    : entry.twitterDescription || ogDescription;
+  const imageAlt = isAdminRoute ? 'BrainBuzz Pakistan Admin Portal' : entry.imageAlt || entry.title;
 
-  document.title = entry.title;
-  upsertMeta('name', 'description', entry.description);
+  document.title = pageTitle;
+  upsertMeta('name', 'description', pageDescription);
   const existingKeywords = document.querySelector('meta[name="keywords"]');
   if (existingKeywords) {
     existingKeywords.remove();
@@ -304,7 +314,7 @@ export function syncDocumentSeo(descriptivePath: string): void {
   upsertMeta('name', 'twitter:image', ogImageUrl);
   upsertMeta('name', 'twitter:image:alt', imageAlt);
   const existingRobots = document.querySelector('meta[name="robots"]');
-  if (entry.inSitemap === false) {
+  if (isAdminRoute || entry.inSitemap === false) {
     upsertMeta('name', 'robots', 'noindex, nofollow');
   } else if (existingRobots) {
     existingRobots.remove();

@@ -35,7 +35,7 @@ import {
   googleProvider,
 } from '../lib/firebase';
 import { handleFirestoreError, OperationType } from '../lib/firestoreError';
-import type { AccountStatus, TeacherSection, UserProfile, UserRole } from '../types';
+import type { AccountStatus, PaymentMethod, TeacherSection, UserProfile, UserRole } from '../types';
 
 interface PendingSignupPayload {
   displayName: string;
@@ -79,6 +79,13 @@ interface AuthContextValue {
     parentEmail: string;
     parentName: string;
     notifyParent: boolean;
+    schoolName?: string;
+    studentWhatsapp?: string;
+    guardianWhatsapp?: string;
+    sessionYear?: string;
+    paymentMethod?: PaymentMethod | '';
+    paymentReference?: string;
+    studentFormCompleted?: boolean;
   }) => Promise<void>;
   deleteMyAccount: () => Promise<void>;
 }
@@ -501,11 +508,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     parentEmail: string;
     parentName: string;
     notifyParent: boolean;
+    schoolName?: string;
+    studentWhatsapp?: string;
+    guardianWhatsapp?: string;
+    sessionYear?: string;
+    paymentMethod?: PaymentMethod | '';
+    paymentReference?: string;
+    studentFormCompleted?: boolean;
   }) => {
     if (!user || !profile) return;
     const path = `users/${user.uid}`;
     const ref = doc(db, 'users', user.uid);
-    const payload = {
+    const nextPaymentMethod =
+      updates.paymentMethod !== undefined
+        ? updates.paymentMethod
+        : profile.paymentMethod || '';
+    const payload: Record<string, unknown> = {
       displayName: updates.displayName.trim().slice(0, 120) || profile.displayName,
       board: updates.board.trim().slice(0, 80) || 'Federal Board',
       grade: updates.grade.trim().slice(0, 40) || 'Grade 10',
@@ -513,6 +531,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       parentEmail: updates.parentEmail.trim().slice(0, 256),
       parentName: updates.parentName.trim().slice(0, 120),
       notifyParent: Boolean(updates.notifyParent),
+      schoolName: (updates.schoolName !== undefined ? updates.schoolName : profile.schoolName || '')
+        .trim()
+        .slice(0, 150),
+      studentWhatsapp: (
+        updates.studentWhatsapp !== undefined ? updates.studentWhatsapp : profile.studentWhatsapp || ''
+      )
+        .trim()
+        .slice(0, 30),
+      guardianWhatsapp: (
+        updates.guardianWhatsapp !== undefined ? updates.guardianWhatsapp : profile.guardianWhatsapp || ''
+      )
+        .trim()
+        .slice(0, 30),
+      sessionYear: (
+        updates.sessionYear !== undefined ? updates.sessionYear : profile.sessionYear || ''
+      )
+        .trim()
+        .slice(0, 30),
+      paymentMethod: nextPaymentMethod,
+      paymentReference: (
+        updates.paymentReference !== undefined ? updates.paymentReference : profile.paymentReference || ''
+      )
+        .trim()
+        .slice(0, 100),
+      studentFormCompleted:
+        updates.studentFormCompleted !== undefined
+          ? Boolean(updates.studentFormCompleted)
+          : Boolean(profile.studentFormCompleted),
       updatedAt: serverTimestamp(),
     };
     try {
@@ -521,7 +567,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         prev
           ? {
               ...prev,
-              ...payload,
+              ...(payload as Partial<UserProfile>),
             }
           : prev
       );

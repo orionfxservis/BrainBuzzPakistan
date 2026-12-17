@@ -4,7 +4,7 @@ import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
 import { Navbar } from './components/Navbar';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { DataProvider } from './context/DataContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -40,7 +40,7 @@ import { SeoDetailPage } from './pages/SeoDetailPage';
 import { StudyResourcesPage } from './pages/StudyResourcesPage';
 import { SubjectsPage } from './pages/SubjectsPage';
 import { WhatsNewPage } from './pages/WhatsNewPage';
-import type { PageRoute } from './types';
+import type { AdminManageSection, PageRoute } from './types';
 
 function BrainBuzzShell() {
   const [currentPath, setCurrentPath] = useState<string>(resolveCurrentAppPath);
@@ -52,6 +52,13 @@ function BrainBuzzShell() {
   const [mcqBoard, setMcqBoard] = useState('');
   const [mcqGrade, setMcqGrade] = useState('');
   const [mcqSubject, setMcqSubject] = useState('');
+  const [adminManageSection, setAdminManageSection] = useState<AdminManageSection>('questions-mcqs');
+  const [adminSectionTriggerKey, setAdminSectionTriggerKey] = useState(0);
+  const [paymentBanner, setPaymentBanner] = useState<{
+    status: 'success' | 'failed';
+    provider: string;
+    ref: string;
+  } | null>(null);
 
   const seoEntry = useMemo(() => getSeoEntryByPath(currentPath), [currentPath]);
 
@@ -68,6 +75,7 @@ function BrainBuzzShell() {
   }, [currentPath, seoEntry]);
 
   const { t } = useLanguage();
+  const { isAdmin } = useAuth();
 
   const isDetailSeoPage = Boolean(
     seoEntry &&
@@ -88,11 +96,15 @@ function BrainBuzzShell() {
     route === 'manage' ||
     route === 'dashboard' ||
     route === 'profile' ||
+    route === 'admin-login' ||
     isLegalDocumentPage ||
     route === 'quiz' ||
     route === 'papers' ||
     route === 'about';
-  const hideFooter = route === 'manage';
+  const isAdminFooter =
+    route === 'manage' ||
+    route === 'admin-login' ||
+    (isAdmin && (route === 'profile' || route === 'dashboard'));
 
   const compactFooterPageName = useMemo(() => {
     if (isDetailSeoPage && seoEntry) return seoEntry.h1;
@@ -131,6 +143,8 @@ function BrainBuzzShell() {
         return t('Profile & Settings', 'پروفائل اور سیٹنگز');
       case 'login':
         return t('Sign In', 'سائن ان');
+      case 'admin-login':
+        return t('Admin Sign In', 'ایڈمن سائن ان');
       case 'about':
         return t('About Us', 'ہمارا تعارف');
       case 'privacy':
@@ -164,8 +178,23 @@ function BrainBuzzShell() {
     syncDocumentSeo(currentPath);
   }, [currentPath]);
 
-  // Normalize legacy hash URLs on first mount to clean descriptive URLs
+  // Normalize legacy hash URLs on first mount and capture payment gateway callback notices
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const pStatus = params.get('payment_status');
+    if (pStatus === 'success' || pStatus === 'failed') {
+      const provider = (params.get('payment_provider') || 'Gateway').replace(/[^a-zA-Z0-9 ]/g, '').slice(0, 30);
+      const ref = (params.get('payment_ref') || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
+      setPaymentBanner({ status: pStatus, provider, ref });
+      params.delete('payment_status');
+      params.delete('payment_provider');
+      params.delete('payment_ref');
+      params.delete('payment_amount');
+      const nextQs = params.toString();
+      const cleanUrl = `${window.location.pathname}${nextQs ? `?${nextQs}` : ''}${window.location.hash}`;
+      window.history.replaceState({}, '', cleanUrl);
+    }
+
     if (window.location.hash) {
       const resolved = resolveCurrentAppPath();
       pushAppPath(resolved, true);
@@ -281,12 +310,27 @@ function BrainBuzzShell() {
     navigateWithCurtain('mcqs');
   };
 
+  const handleOpenAdminSection = useCallback(
+    (section: AdminManageSection) => {
+      setAdminManageSection(section);
+      setAdminSectionTriggerKey((k) => k + 1);
+      if (route === 'manage') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        navigateWithCurtain('manage');
+      }
+    },
+    [navigateWithCurtain, route]
+  );
+
   return (
     <div className="min-h-screen flex flex-col">
       {curtainActive && <div key={curtainKey} className="cur go" />}
       <Navbar
         currentRoute={route}
+        activeAdminSection={route === 'manage' ? adminManageSection : undefined}
         variant={isLegalDocumentPage ? 'legal' : 'full'}
+        onOpenAdminSection={handleOpenAdminSection}
         onNavigate={(r) => {
           if (r === 'mcqs') {
             setMcqSearch('');
@@ -299,6 +343,36 @@ function BrainBuzzShell() {
       />
 
       <main id="bb-main" key={currentPath} className="flex-1">
+        {paymentBanner && (
+          <div className="w-full px-4 sm:px-6 lg:px-10 pt-5">
+            <div
+              className={`max-w-[900px] mx-auto p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm font-bold ${
+                paymentBanner.status === 'success'
+                  ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-500'
+                  : 'border-rose-500/40 bg-rose-500/12 text-rose-500'
+              }`}
+            >
+              <span>
+                {paymentBanner.status === 'success'
+                  ? t(
+                      `✓ ${paymentBanner.provider} payment verified (Ref: ${paymentBanner.ref || 'Recorded'}). Your fee entry is in Finance for confirmation.`,
+                      `✓ ${paymentBanner.provider} ادائیگی کی تصدیق ہو گئی (Ref: ${paymentBanner.ref || 'درج'})۔ آپ کی فیس فنانس ریکارڈ میں محفوظ ہے۔`
+                    )
+                  : t(
+                      `✕ ${paymentBanner.provider} payment was cancelled or could not be verified (Ref: ${paymentBanner.ref || 'N/A'}). You can upload a deposit slip in your Dashboard.`,
+                      `✕ ${paymentBanner.provider} ادائیگی منسوخ ہو گئی یا تصدیق نہ ہو سکی۔ آپ ڈیش بورڈ سے ڈپازٹ سلپ اپ لوڈ کر سکتے ہیں۔`
+                    )}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPaymentBanner(null)}
+                className="px-2.5 py-1 rounded-lg bg-[var(--surface)] text-[var(--ink)] border border-[var(--ln)] cursor-pointer text-xs"
+              >
+                {t('Dismiss', 'بند کریں')}
+              </button>
+            </div>
+          </div>
+        )}
         {isDetailSeoPage && seoEntry ? (
           <SeoDetailPage
             entry={seoEntry}
@@ -390,10 +464,24 @@ function BrainBuzzShell() {
                 onNavigate={(r) => navigateWithCurtain(r)}
               />
             )}
-            {route === 'dashboard' && <DashboardPage onNavigate={(r) => navigateWithCurtain(r)} />}
+            {route === 'dashboard' && (
+              <DashboardPage
+                onNavigate={(r) => navigateWithCurtain(r)}
+                onOpenAdminSection={handleOpenAdminSection}
+              />
+            )}
             {route === 'profile' && <ProfilePage onNavigate={(r) => navigateWithCurtain(r)} />}
-            {route === 'manage' && <ManagePage />}
+            {route === 'manage' && (
+              <ManagePage
+                initialSection={adminManageSection}
+                sectionTriggerKey={adminSectionTriggerKey}
+                onSectionChange={setAdminManageSection}
+              />
+            )}
             {route === 'login' && <LoginPage onNavigate={(r) => navigateWithCurtain(r)} />}
+            {route === 'admin-login' && (
+              <LoginPage mode="admin" onNavigate={(r) => navigateWithCurtain(r)} />
+            )}
             {route === 'about' && (
               <AboutPage
                 onNavigate={(r) => navigateWithCurtain(r)}
@@ -417,21 +505,19 @@ function BrainBuzzShell() {
 
       {!hideContactSection && <ContactSection />}
 
-      {!hideFooter && (
-        <Footer
-          variant={isMainHomePage ? 'full' : 'compact'}
-          pageName={isMainHomePage ? undefined : compactFooterPageName}
-          onNavigate={(r) => {
-            if (r === 'mcqs') {
-              setMcqSearch('');
-              setMcqBoard('');
-              setMcqGrade('');
-              setMcqSubject('');
-            }
-            navigateWithCurtain(r);
-          }}
-        />
-      )}
+      <Footer
+        variant={isAdminFooter ? 'admin' : isMainHomePage ? 'full' : 'compact'}
+        pageName={isMainHomePage || isAdminFooter ? undefined : compactFooterPageName}
+        onNavigate={(r) => {
+          if (r === 'mcqs') {
+            setMcqSearch('');
+            setMcqBoard('');
+            setMcqGrade('');
+            setMcqSubject('');
+          }
+          navigateWithCurtain(r);
+        }}
+      />
 
       <CookieConsentBanner onNavigate={(r) => navigateWithCurtain(r)} />
     </div>

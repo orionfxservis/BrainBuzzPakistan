@@ -90,6 +90,7 @@ const ROUTE_TO_PATH: Partial<Record<PageRoute, string>> = {
   profile: '/profile/',
   manage: '/manage/',
   login: '/login/',
+  'admin-login': '/admin/',
 };
 
 const EXTRA_PAGE_ROUTES: Record<string, PageRoute> = {
@@ -99,6 +100,7 @@ const EXTRA_PAGE_ROUTES: Record<string, PageRoute> = {
   '/profile/': 'profile',
   '/manage/': 'manage',
   '/login/': 'login',
+  '/admin/': 'admin-login',
 };
 
 export function getDescriptivePathForRoute(route: PageRoute): string {

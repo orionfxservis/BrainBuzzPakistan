@@ -33,11 +33,18 @@ import {
   type ClassPaper,
   type ContactMessage,
   type Difficulty,
+  type FinancePaymentMethod,
+  type FinancePaymentTiming,
+  type FinanceRecord,
+  type FinanceRecordStatus,
+  type FinanceRecordType,
   type LeaderboardEntry,
   type McqOption,
   type PaperSection,
   type PaperType,
   type ParentNotification,
+  type PaymentConfig,
+  type PaymentMethod,
   type Question,
   type QuestionLanguage,
   type QuizAttempt,
@@ -103,6 +110,49 @@ interface CreateBlogPostInput {
   isPublished: boolean;
 }
 
+export interface CreateFinanceRecordInput {
+  recordType: FinanceRecordType;
+  title: string;
+  amount: number;
+  paymentMethod: FinancePaymentMethod;
+  sessionYear: string;
+  recordDate: string;
+  status: FinanceRecordStatus;
+  personId?: string;
+  personName?: string;
+  grade?: string;
+  category?: string;
+  referenceNo?: string;
+  notes?: string;
+  paymentTiming?: FinancePaymentTiming;
+  slipUrl?: string;
+  slipFileName?: string;
+}
+
+export interface SubmitStudentFeeInput {
+  studentName: string;
+  grade: string;
+  sessionYear: string;
+  amount: number;
+  paymentMethod: PaymentMethod;
+  paymentTiming: 'online_checkout' | 'deposit_slip';
+  referenceNo?: string;
+  slipUrl?: string;
+  slipFileName?: string;
+  notes?: string;
+}
+
+const DEFAULT_PAYMENT_CONFIG: PaymentConfig = {
+  defaultSessionFee: 2500,
+  jazzCashNumber: '',
+  jazzCashTitle: 'BrainBuzz Pakistan',
+  easypaisaNumber: '',
+  easypaisaTitle: 'BrainBuzz Pakistan',
+  bankName: '',
+  bankAccountTitle: '',
+  bankIban: '',
+};
+
 interface DataContextValue {
   questions: Question[];
   papers: ClassPaper[];
@@ -115,6 +165,8 @@ interface DataContextValue {
   notifications: ParentNotification[];
   allUsers: UserProfile[];
   teacherAccounts: TeacherAccount[];
+  financeRecords: FinanceRecord[];
+  paymentConfig: PaymentConfig;
   loadingData: boolean;
   refreshData: () => Promise<void>;
   addQuestion: (input: CreateQuestionInput) => Promise<void>;
@@ -189,6 +241,12 @@ interface DataContextValue {
     active: boolean;
   }) => Promise<void>;
   deleteTeacherAccount: (email: string) => Promise<void>;
+  addFinanceRecord: (input: CreateFinanceRecordInput) => Promise<void>;
+  updateFinanceRecord: (id: string, input: CreateFinanceRecordInput) => Promise<void>;
+  deleteFinanceRecord: (id: string) => Promise<void>;
+  uploadDepositSlipFile: (file: File) => Promise<{ slipUrl: string; slipFileName: string }>;
+  submitStudentFeeCollection: (input: SubmitStudentFeeInput) => Promise<void>;
+  savePaymentConfig: (input: PaymentConfig) => Promise<void>;
 }
 
 const DataContext = createContext<DataContextValue>({
@@ -203,6 +261,8 @@ const DataContext = createContext<DataContextValue>({
   notifications: [],
   allUsers: [],
   teacherAccounts: [],
+  financeRecords: [],
+  paymentConfig: DEFAULT_PAYMENT_CONFIG,
   loadingData: false,
   refreshData: async () => {},
   addQuestion: async () => {},
@@ -232,6 +292,12 @@ const DataContext = createContext<DataContextValue>({
   createTeacherAccount: async () => {},
   updateTeacherAccount: async () => {},
   deleteTeacherAccount: async () => {},
+  addFinanceRecord: async () => {},
+  updateFinanceRecord: async () => {},
+  deleteFinanceRecord: async () => {},
+  uploadDepositSlipFile: async () => ({ slipUrl: '', slipFileName: '' }),
+  submitStudentFeeCollection: async () => {},
+  savePaymentConfig: async () => {},
 });
 
 function toMillis(ts: unknown): number {
@@ -349,6 +415,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [notifications, setNotifications] = useState<ParentNotification[]>([]);
   const [allUsers, setAllUsers] = useState<UserProfile[]>([]);
   const [teacherAccounts, setTeacherAccounts] = useState<TeacherAccount[]>([]);
+  const [financeRecords, setFinanceRecords] = useState<FinanceRecord[]>([]);
+  const [paymentConfig, setPaymentConfig] = useState<PaymentConfig>(DEFAULT_PAYMENT_CONFIG);
   const [loadingData, setLoadingData] = useState(false);
 
   const refreshData = useCallback(async () => {
@@ -456,9 +524,23 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
           handleFirestoreError(err, OperationType.LIST, `users/${user.uid}/bookmarks`);
         }
 
+        try {
+          const cfgSnap = await getDoc(doc(db, 'app_settings', 'payment_config'));
+          if (cfgSnap.exists()) {
+            setPaymentConfig({
+              ...DEFAULT_PAYMENT_CONFIG,
+              ...(cfgSnap.data() as PaymentConfig),
+            });
+          } else {
+            setPaymentConfig(DEFAULT_PAYMENT_CONFIG);
+          }
+        } catch {
+          setPaymentConfig(DEFAULT_PAYMENT_CONFIG);
+        }
+
         if (isAdmin) {
           try {
-            const uSnap = await getDocs(query(collection(db, 'users'), limit(100)));
+            const uSnap = await getDocs(query(collection(db, 'users'), limit(300)));
             const uRows = uSnap.docs.map((d) => d.data() as UserProfile);
             setAllUsers(uRows);
           } catch (err) {
@@ -466,7 +548,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
 
           try {
-            const tSnap = await getDocs(query(collection(db, 'teacher_accounts'), limit(100)));
+            const tSnap = await getDocs(query(collection(db, 'teacher_accounts'), limit(150)));
             const tRows = tSnap.docs.map((d) => ({ ...(d.data() as Omit<TeacherAccount, 'id'>), id: d.id }));
             setTeacherAccounts(tRows);
           } catch (err) {
@@ -474,17 +556,42 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
 
           try {
-            const cSnap = await getDocs(query(collection(db, 'contact_messages'), limit(100)));
+            const cSnap = await getDocs(query(collection(db, 'contact_messages'), limit(150)));
             const cRows = cSnap.docs.map((d) => ({ ...(d.data() as Omit<ContactMessage, 'id'>), id: d.id }));
             cRows.sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
             setContactMessages(cRows);
           } catch (err) {
             handleFirestoreError(err, OperationType.LIST, 'contact_messages');
           }
+
+          try {
+            const fSnap = await getDocs(query(collection(db, 'finance_records'), limit(300)));
+            const fRows = fSnap.docs.map((d) => ({ ...(d.data() as Omit<FinanceRecord, 'id'>), id: d.id }));
+            fRows.sort((a, b) => {
+              const dateCmp = (b.recordDate || '').localeCompare(a.recordDate || '');
+              return dateCmp !== 0 ? dateCmp : toMillis(b.createdAt) - toMillis(a.createdAt);
+            });
+            setFinanceRecords(fRows);
+          } catch (err) {
+            handleFirestoreError(err, OperationType.LIST, 'finance_records');
+          }
         } else {
           setAllUsers([]);
           setTeacherAccounts([]);
           setContactMessages([]);
+          try {
+            const myFeeSnap = await getDocs(
+              query(collection(db, 'finance_records'), where('personId', '==', user.uid), limit(50))
+            );
+            const myFeeRows = myFeeSnap.docs.map((d) => ({ ...(d.data() as Omit<FinanceRecord, 'id'>), id: d.id }));
+            myFeeRows.sort((a, b) => {
+              const dateCmp = (b.recordDate || '').localeCompare(a.recordDate || '');
+              return dateCmp !== 0 ? dateCmp : toMillis(b.createdAt) - toMillis(a.createdAt);
+            });
+            setFinanceRecords(myFeeRows);
+          } catch (err) {
+            handleFirestoreError(err, OperationType.LIST, 'finance_records');
+          }
         }
       } else {
         setAttempts([]);
@@ -493,6 +600,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setAllUsers([]);
         setTeacherAccounts([]);
         setContactMessages([]);
+        setFinanceRecords([]);
+        setPaymentConfig(DEFAULT_PAYMENT_CONFIG);
       }
     } finally {
       setLoadingData(false);
@@ -1455,6 +1564,198 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const addFinanceRecord = async (input: CreateFinanceRecordInput) => {
+    if (!user || !isAdmin) throw new Error('Administrator privileges required.');
+    const safeSlipUrl =
+      input.slipUrl?.trim() && /^https:\/\//i.test(input.slipUrl.trim())
+        ? input.slipUrl.trim().slice(0, 1000)
+        : '';
+    const payload: Record<string, unknown> = {
+      recordType: input.recordType,
+      title: input.title.trim().slice(0, 160),
+      amount: Math.max(0, Math.min(100000000, Number(input.amount) || 0)),
+      paymentMethod: input.paymentMethod,
+      sessionYear: (input.sessionYear || '2026-2027').trim().slice(0, 30),
+      recordDate: (input.recordDate || getPakistanDateKey(0)).trim().slice(0, 20),
+      status: input.status,
+      createdBy: user.uid,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    if (input.personId?.trim()) payload.personId = input.personId.trim().slice(0, 128);
+    if (input.personName?.trim()) payload.personName = input.personName.trim().slice(0, 120);
+    if (input.grade?.trim()) payload.grade = input.grade.trim().slice(0, 40);
+    if (input.category?.trim()) payload.category = input.category.trim().slice(0, 80);
+    if (input.referenceNo?.trim()) payload.referenceNo = input.referenceNo.trim().slice(0, 100);
+    if (input.notes?.trim()) payload.notes = input.notes.trim().slice(0, 500);
+    if (input.paymentTiming) payload.paymentTiming = input.paymentTiming;
+    if (safeSlipUrl) payload.slipUrl = safeSlipUrl;
+    if (input.slipFileName?.trim()) payload.slipFileName = input.slipFileName.trim().slice(0, 200);
+
+    try {
+      await addDoc(collection(db, 'finance_records'), payload);
+      await refreshData();
+    } catch (err) {
+      handleFirestoreError(err, OperationType.CREATE, 'finance_records');
+    }
+  };
+
+  const updateFinanceRecord = async (id: string, input: CreateFinanceRecordInput) => {
+    if (!user || !isAdmin) throw new Error('Administrator privileges required.');
+    const safeSlipUrl =
+      input.slipUrl?.trim() && /^https:\/\//i.test(input.slipUrl.trim())
+        ? input.slipUrl.trim().slice(0, 1000)
+        : '';
+    const payload: Record<string, unknown> = {
+      recordType: input.recordType,
+      title: input.title.trim().slice(0, 160),
+      amount: Math.max(0, Math.min(100000000, Number(input.amount) || 0)),
+      paymentMethod: input.paymentMethod,
+      sessionYear: (input.sessionYear || '2026-2027').trim().slice(0, 30),
+      recordDate: (input.recordDate || getPakistanDateKey(0)).trim().slice(0, 20),
+      status: input.status,
+      personId: input.personId?.trim() ? input.personId.trim().slice(0, 128) : deleteField(),
+      personName: input.personName?.trim() ? input.personName.trim().slice(0, 120) : deleteField(),
+      grade: input.grade?.trim() ? input.grade.trim().slice(0, 40) : deleteField(),
+      category: input.category?.trim() ? input.category.trim().slice(0, 80) : deleteField(),
+      referenceNo: input.referenceNo?.trim() ? input.referenceNo.trim().slice(0, 100) : deleteField(),
+      notes: input.notes?.trim() ? input.notes.trim().slice(0, 500) : deleteField(),
+      paymentTiming: input.paymentTiming ? input.paymentTiming : deleteField(),
+      slipUrl: safeSlipUrl ? safeSlipUrl : deleteField(),
+      slipFileName: input.slipFileName?.trim() ? input.slipFileName.trim().slice(0, 200) : deleteField(),
+      updatedAt: serverTimestamp(),
+    };
+    try {
+      await updateDoc(doc(db, 'finance_records', id), payload);
+      await refreshData();
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `finance_records/${id}`);
+    }
+  };
+
+  const deleteFinanceRecord = async (id: string) => {
+    if (!user || !isAdmin) throw new Error('Administrator privileges required.');
+    try {
+      await deleteDoc(doc(db, 'finance_records', id));
+      setFinanceRecords((prev) => prev.filter((r) => r.id !== id));
+    } catch (err) {
+      handleFirestoreError(err, OperationType.DELETE, `finance_records/${id}`);
+    }
+  };
+
+  const uploadDepositSlipFile = async (
+    file: File
+  ): Promise<{ slipUrl: string; slipFileName: string }> => {
+    if (!user) throw new Error('Sign in required to upload a deposit slip.');
+    const allowedMime = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+    if (file.type && !allowedMime.includes(file.type)) {
+      throw new Error('Deposit slip must be an image (JPG, PNG, WebP) or PDF.');
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error('Deposit slip file must be 5 MB or smaller.');
+    }
+    const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 140) || 'deposit_slip';
+    const storagePath = `deposit_slips/${user.uid}/${Date.now()}_${cleanName}`;
+    const fileRef = ref(storage, storagePath);
+    await uploadBytes(fileRef, file);
+    const slipUrl = await getDownloadURL(fileRef);
+    return { slipUrl, slipFileName: cleanName };
+  };
+
+  const submitStudentFeeCollection = async (input: SubmitStudentFeeInput) => {
+    if (!user) throw new Error('Sign in required to submit fee details.');
+    const cleanSession = (input.sessionYear || '2026-2027').trim().slice(0, 30);
+    const sessionSlug = cleanSession.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30) || 'session';
+    const recordId = `fee_${user.uid}_${sessionSlug}`.slice(0, 128);
+    const safeSlipUrl =
+      input.slipUrl?.trim() && /^https:\/\//i.test(input.slipUrl.trim())
+        ? input.slipUrl.trim().slice(0, 1000)
+        : '';
+    const boundedAmount = Math.max(0, Math.min(500000, Number(input.amount) || 0));
+
+    const recordRef = doc(db, 'finance_records', recordId);
+    try {
+      const existingSnap = await getDoc(recordRef);
+      if (existingSnap.exists()) {
+        const existingData = existingSnap.data() as FinanceRecord;
+        if (existingData.status === 'paid') {
+          await refreshData();
+          return;
+        }
+        const updatePayload: Record<string, unknown> = {
+          amount: boundedAmount,
+          paymentMethod: input.paymentMethod,
+          paymentTiming: input.paymentTiming,
+          referenceNo: input.referenceNo?.trim() ? input.referenceNo.trim().slice(0, 100) : deleteField(),
+          slipUrl: safeSlipUrl ? safeSlipUrl : deleteField(),
+          slipFileName: input.slipFileName?.trim()
+            ? input.slipFileName.trim().slice(0, 200)
+            : deleteField(),
+          notes: input.notes?.trim() ? input.notes.trim().slice(0, 500) : deleteField(),
+          updatedAt: serverTimestamp(),
+        };
+        await updateDoc(recordRef, updatePayload);
+      } else {
+        const createPayload: Record<string, unknown> = {
+          recordType: 'fee_collection',
+          title: `Enrollment Fee — ${input.studentName.trim().slice(0, 100)} (${cleanSession})`.slice(0, 160),
+          amount: boundedAmount,
+          paymentMethod: input.paymentMethod,
+          paymentTiming: input.paymentTiming,
+          sessionYear: cleanSession,
+          recordDate: getPakistanDateKey(0),
+          status: 'pending',
+          personId: user.uid,
+          personName: input.studentName.trim().slice(0, 120),
+          grade: input.grade.trim().slice(0, 40),
+          category: 'Session Fee',
+          createdBy: user.uid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        };
+        if (input.referenceNo?.trim()) {
+          createPayload.referenceNo = input.referenceNo.trim().slice(0, 100);
+        }
+        if (safeSlipUrl) {
+          createPayload.slipUrl = safeSlipUrl;
+        }
+        if (input.slipFileName?.trim()) {
+          createPayload.slipFileName = input.slipFileName.trim().slice(0, 200);
+        }
+        if (input.notes?.trim()) {
+          createPayload.notes = input.notes.trim().slice(0, 500);
+        }
+        await setDoc(recordRef, createPayload);
+      }
+      await refreshData();
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, `finance_records/${recordId}`);
+    }
+  };
+
+  const savePaymentConfig = async (input: PaymentConfig) => {
+    if (!user || !isAdmin) throw new Error('Administrator privileges required.');
+    const payload: Record<string, unknown> = {
+      defaultSessionFee: Math.max(0, Math.min(500000, Number(input.defaultSessionFee) || 0)),
+      updatedBy: user.uid,
+      updatedAt: serverTimestamp(),
+    };
+    if (input.jazzCashNumber?.trim()) payload.jazzCashNumber = input.jazzCashNumber.trim().slice(0, 40);
+    if (input.jazzCashTitle?.trim()) payload.jazzCashTitle = input.jazzCashTitle.trim().slice(0, 120);
+    if (input.easypaisaNumber?.trim()) payload.easypaisaNumber = input.easypaisaNumber.trim().slice(0, 40);
+    if (input.easypaisaTitle?.trim()) payload.easypaisaTitle = input.easypaisaTitle.trim().slice(0, 120);
+    if (input.bankName?.trim()) payload.bankName = input.bankName.trim().slice(0, 120);
+    if (input.bankAccountTitle?.trim()) payload.bankAccountTitle = input.bankAccountTitle.trim().slice(0, 120);
+    if (input.bankIban?.trim()) payload.bankIban = input.bankIban.trim().slice(0, 80);
+
+    try {
+      await setDoc(doc(db, 'app_settings', 'payment_config'), payload);
+      await refreshData();
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, 'app_settings/payment_config');
+    }
+  };
+
   return (
     <DataContext.Provider
       value={{
@@ -1469,6 +1770,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         notifications,
         allUsers,
         teacherAccounts,
+        financeRecords,
+        paymentConfig,
         loadingData,
         refreshData,
         addQuestion,
@@ -1498,6 +1801,12 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         createTeacherAccount,
         updateTeacherAccount,
         deleteTeacherAccount,
+        addFinanceRecord,
+        updateFinanceRecord,
+        deleteFinanceRecord,
+        uploadDepositSlipFile,
+        submitStudentFeeCollection,
+        savePaymentConfig,
       }}
     >
       {children}

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BarChart3,
   CheckCircle2,
   ClipboardList,
   Copy,
@@ -16,10 +17,13 @@ import {
   ShieldCheck,
   Target,
   Trash2,
-  UserPlus,
   Users,
+  Wallet,
   X,
 } from 'lucide-react';
+import { AdminFinanceSection } from '../components/AdminFinanceSection';
+import { AdminReportsSection } from '../components/AdminReportsSection';
+import { AdminUserManagementSection } from '../components/AdminUserManagementSection';
 import {
   ALL_GRADES,
   BOARDS,
@@ -43,7 +47,7 @@ import {
 import { exportAttemptReportPdf } from '../lib/pdfExport';
 import {
   ALL_TEACHER_SECTIONS,
-  TEACHER_SECTION_OPTIONS,
+  type AdminManageSection,
   type BlogCategory,
   type BlogPost,
   type ClassPaper,
@@ -56,21 +60,10 @@ import {
   type QuizAttemptItem,
   type ResourceType,
   type StudyResource,
-  type TeacherAccount,
   type TeacherSection,
-  type UserRole,
 } from '../types';
 
-type ManageTab =
-  | 'questions-mcqs'
-  | 'questions-quiz'
-  | 'questions-exams'
-  | 'papers'
-  | 'resources'
-  | 'blog'
-  | 'grading'
-  | 'teachers'
-  | 'inbox';
+type ManageTab = AdminManageSection;
 
 interface AnswerSlot {
   enabled: boolean;
@@ -149,7 +142,17 @@ const COMPETITIVE_PRESETS: Array<{
   },
 ];
 
-export const ManagePage: React.FC = () => {
+interface ManagePageProps {
+  initialSection?: AdminManageSection;
+  sectionTriggerKey?: number;
+  onSectionChange?: (section: AdminManageSection) => void;
+}
+
+export const ManagePage: React.FC<ManagePageProps> = ({
+  initialSection,
+  sectionTriggerKey,
+  onSectionChange,
+}) => {
   const { profile, isAdmin, isTeacherOrAdmin } = useAuth();
   const { isUrdu, t } = useLanguage();
   const {
@@ -159,9 +162,9 @@ export const ManagePage: React.FC = () => {
     blogPosts,
     contactMessages,
     attempts,
-    allUsers,
-    teacherAccounts,
     notifications,
+    allUsers,
+    financeRecords,
     addQuestion,
     updateQuestion,
     deleteQuestion,
@@ -178,14 +181,20 @@ export const ManagePage: React.FC = () => {
     updateContactMessageStatus,
     deleteContactMessage,
     gradeAttempt,
-    updateUserRole,
-    createTeacherAccount,
-    updateTeacherAccount,
-    deleteTeacherAccount,
   } = useData();
 
-  const [tab, setTab] = useState<ManageTab>('questions-mcqs');
+  const [tab, setTab] = useState<ManageTab>(initialSection || 'questions-mcqs');
   const questionFormRef = useRef<HTMLFormElement | null>(null);
+
+  useEffect(() => {
+    if (initialSection && sectionTriggerKey && sectionTriggerKey > 0) {
+      setTab(initialSection);
+    }
+  }, [initialSection, sectionTriggerKey]);
+
+  useEffect(() => {
+    onSectionChange?.(tab);
+  }, [tab, onSectionChange]);
   const paperFormRef = useRef<HTMLFormElement | null>(null);
   const resourceFormRef = useRef<HTMLFormElement | null>(null);
   const blogFormRef = useRef<HTMLFormElement | null>(null);
@@ -277,12 +286,6 @@ export const ManagePage: React.FC = () => {
       });
     }
     if (isAdmin) {
-      base.push({
-        id: 'teachers',
-        label: isUrdu
-          ? `اساتذہ اور جماعتیں (${teacherAccounts.length})`
-          : `Teachers & Standards (${teacherAccounts.length})`,
-      });
       const newCount = contactMessages.filter((m) => m.status === 'new').length;
       base.push({
         id: 'inbox',
@@ -298,13 +301,34 @@ export const ManagePage: React.FC = () => {
     studyResources.length,
     blogPosts.length,
     attempts.length,
-    teacherAccounts.length,
     contactMessages,
   ]);
 
+  const adminOperationsTabs = useMemo<Array<{ id: ManageTab; label: string }>>(() => {
+    if (!isAdmin) return [];
+    return [
+      {
+        id: 'users',
+        label: isUrdu
+          ? `صارفین کا انتظام (${allUsers.length})`
+          : `Manage Users (${allUsers.length})`,
+      },
+      {
+        id: 'finance',
+        label: isUrdu
+          ? `مالیاتی انتظام (${financeRecords.length})`
+          : `Manage Finance (${financeRecords.length})`,
+      },
+      {
+        id: 'reports',
+        label: isUrdu ? 'رپورٹس و تفصیلات' : 'Reports',
+      },
+    ];
+  }, [isAdmin, isUrdu, allUsers.length, financeRecords.length]);
+
   const allAllowedTabs = useMemo(
-    () => [...questionTabs, ...mainSectionTabs].map((item) => item.id),
-    [questionTabs, mainSectionTabs]
+    () => [...questionTabs, ...adminOperationsTabs, ...mainSectionTabs].map((item) => item.id),
+    [questionTabs, adminOperationsTabs, mainSectionTabs]
   );
 
   useEffect(() => {
@@ -508,32 +532,6 @@ export const ManagePage: React.FC = () => {
   const [notifyParentNow, setNotifyParentNow] = useState(true);
   const [gradingMsg, setGradingMsg] = useState('');
   const [gradingSaving, setGradingSaving] = useState(false);
-
-  // Admin: Create Teacher Account state
-  const [tName, setTName] = useState('');
-  const [tEmail, setTEmail] = useState('');
-  const [tStandards, setTStandards] = useState<string[]>(['Grade 9', 'Grade 10']);
-  const [tBoards, setTBoards] = useState<string[]>([
-    'Federal Board',
-    'Sindh Board',
-    'Punjab Board',
-  ]);
-  const [tSections, setTSections] = useState<TeacherSection[]>([...ALL_TEACHER_SECTIONS]);
-  const [tMsg, setTMsg] = useState('');
-  const [tError, setTError] = useState('');
-  const [tSaving, setTSaving] = useState(false);
-
-  // Admin: Edit existing teacher standards modal/inline state
-  const [editingTeacher, setEditingTeacher] = useState<TeacherAccount | null>(null);
-  const [editStandards, setEditStandards] = useState<string[]>([]);
-  const [editTeacherSections, setEditTeacherSections] = useState<TeacherSection[]>([
-    ...ALL_TEACHER_SECTIONS,
-  ]);
-
-  const sectionLabelMap = useMemo(
-    () => new Map(TEACHER_SECTION_OPTIONS.map((s) => [s.id, isUrdu ? s.urduLabel : s.label])),
-    [isUrdu]
-  );
 
   if (!isTeacherOrAdmin) {
     return (
@@ -1043,67 +1041,6 @@ export const ManagePage: React.FC = () => {
     }
   };
 
-  const toggleStandardSelection = (std: string, list: string[], setter: (v: string[]) => void) => {
-    if (list.includes(std)) setter(list.filter((s) => s !== std));
-    else setter([...list, std]);
-  };
-
-  const handleCreateTeacher = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setTMsg('');
-    setTError('');
-    setTSaving(true);
-    try {
-      await createTeacherAccount({
-        email: tEmail,
-        displayName: tName,
-        allowedStandards: tStandards,
-        allowedBoards: tBoards,
-        allowedSections: tSections,
-      });
-      setTMsg(
-        t(
-          `✓ Teacher account created for ${tEmail.trim().toLowerCase()} with access to ${tStandards.join(', ')}.`,
-          `✓ ${tEmail.trim().toLowerCase()} کے لیے ٹیچر اکاؤنٹ ${tStandards.map((g) => trGrade(g, true)).join('، ')} تک رسائی کے ساتھ بنا دیا گیا ہے۔`
-        )
-      );
-      setTName('');
-      setTEmail('');
-    } catch (err) {
-      setTError(
-        err instanceof Error
-          ? err.message
-          : t('Failed to create teacher account.', 'ٹیچر اکاؤنٹ بنانے میں ناکامی ہوئی۔')
-      );
-    } finally {
-      setTSaving(false);
-    }
-  };
-
-  const handleSaveEditedTeacher = async () => {
-    if (!editingTeacher || editStandards.length === 0) return;
-    await updateTeacherAccount({
-      email: editingTeacher.email,
-      displayName: editingTeacher.displayName,
-      allowedStandards: editStandards,
-      allowedBoards: editingTeacher.allowedBoards,
-      allowedSections: editTeacherSections,
-      active: editingTeacher.active,
-    });
-    setEditingTeacher(null);
-    setTMsg(
-      t(
-        `✓ Updated assigned standards & sections for ${editingTeacher.displayName}.`,
-        `✓ ${editingTeacher.displayName} کے لیے تفویض کردہ جماعتیں اور سیکشنز اپڈیٹ ہو گئے۔`
-      )
-    );
-  };
-
-  const handleRoleChange = async (uid: string, role: UserRole) => {
-    await updateUserRole(uid, role, role === 'teacher' ? ['Grade 9', 'Grade 10'] : undefined);
-    setTMsg(t('✓ User role updated.', '✓ صارف کا کردار اپڈیٹ ہو گیا۔'));
-  };
-
   return (
     <section className="w-full px-4 sm:px-6 lg:px-10 py-8 space-y-6 text-start">
       {/* Header & Live Counts */}
@@ -1151,17 +1088,17 @@ export const ManagePage: React.FC = () => {
         </div>
       </div>
 
-      {/* Separated Workspace Switchers: 1) Dedicated Questions Sections  2) Content, Grading & Admin Sections */}
+      {/* Separated Workspace Switchers */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
         {questionTabs.length > 0 && (
-          <div className="xl:col-span-5 rounded-2xl border border-[var(--ln)] bg-[var(--surface)] p-3.5 space-y-2.5">
+          <div className={`${isAdmin ? 'xl:col-span-4' : 'xl:col-span-5'} rounded-2xl border border-[var(--ln)] bg-[var(--surface)] p-3.5 space-y-2.5`}>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-extrabold text-[var(--co)]">
                 <ClipboardList className="w-4 h-4 shrink-0" />
-                <span>{t('Questions Sections (MCQs, Quiz & Prep)', 'سوالات کے سیکشنز (MCQs، کوئز اور تیاری)')}</span>
+                <span>{t('Questions (All Classes & Subjects)', 'سوالات (تمام جماعتیں اور مضامین)')}</span>
               </div>
               <span className="text-[11px] font-semibold text-[var(--mut)]">
-                {t('Add & Update', 'شامل و اپڈیٹ')}
+                {t('Separate Section', 'علیحدہ سیکشن')}
               </span>
             </div>
             <div className="flex flex-wrap gap-1.5 p-1 rounded-xl" style={{ background: 'var(--track)' }}>
@@ -1183,10 +1120,47 @@ export const ManagePage: React.FC = () => {
           </div>
         )}
 
+        {isAdmin && adminOperationsTabs.length > 0 && (
+          <div className="xl:col-span-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface)] p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-extrabold text-[var(--su)]">
+                <Users className="w-4 h-4 shrink-0 text-[var(--co)]" />
+                <span>{t('Users, Finance & Reports', 'صارفین، مالیات اور رپورٹس')}</span>
+              </div>
+              <span className="text-[11px] font-semibold text-[var(--mut)]">
+                {t('Admin Sections', 'ایڈمن سیکشنز')}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5 p-1 rounded-xl" style={{ background: 'var(--track)' }}>
+              {adminOperationsTabs.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setTab(item.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold cursor-pointer border-0 transition-all whitespace-nowrap shrink-0 ${
+                    tab === item.id
+                      ? 'bg-[var(--surface)] text-[var(--co)] shadow-sm'
+                      : 'bg-transparent text-[var(--mut)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {item.id === 'users' && <Users className="w-3.5 h-3.5" />}
+                  {item.id === 'finance' && <Wallet className="w-3.5 h-3.5" />}
+                  {item.id === 'reports' && <BarChart3 className="w-3.5 h-3.5" />}
+                  <span>{item.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {mainSectionTabs.length > 0 && (
           <div
             className={`${
-              questionTabs.length > 0 ? 'xl:col-span-7' : 'xl:col-span-12'
+              isAdmin
+                ? 'xl:col-span-4'
+                : questionTabs.length > 0
+                ? 'xl:col-span-7'
+                : 'xl:col-span-12'
             } rounded-2xl border border-[var(--ln)] bg-[var(--surface)] p-3.5 space-y-2.5`}
           >
             <div className="flex items-center justify-between gap-2">
@@ -1194,8 +1168,8 @@ export const ManagePage: React.FC = () => {
                 <Layers className="w-4 h-4 shrink-0" />
                 <span>
                   {t(
-                    'Papers, Study Resources, Blogs & Operations',
-                    'پرچے، اسٹڈی نوٹس، بلاگ اور انتظامی امور'
+                    'Papers, Study Resources, Blogs, Grading & Inbox',
+                    'پرچے، اسٹڈی نوٹس، بلاگ، گریڈنگ اور ان باکس'
                   )}
                 </span>
               </div>
@@ -1227,12 +1201,27 @@ export const ManagePage: React.FC = () => {
           </h2>
           <p className="text-sm text-[var(--mut)] m-0">
             {t(
-              'Ask an administrator to assign your permitted sections in Profile & Language → Manage Users.',
-              'ایڈمنسٹریٹر سے پروفائل اور زبان ← صارفین کا انتظام میں اپنے سیکشنز مقرر کروائیں۔'
+              'Ask an administrator to assign your permitted sections in Manage Users.',
+              'ایڈمنسٹریٹر سے صارفین کے انتظام میں اپنے سیکشنز مقرر کروائیں۔'
             )}
           </p>
         </div>
       )}
+
+      {/* =====================================================================
+          SEPARATE ADMIN SECTION: MANAGE USERS (STUDENTS, TEACHERS, PARENTS)
+         ===================================================================== */}
+      {tab === 'users' && isAdmin && <AdminUserManagementSection />}
+
+      {/* =====================================================================
+          SEPARATE ADMIN SECTION: MANAGE FINANCE (FEES, PAYOUTS, EXPENSES)
+         ===================================================================== */}
+      {tab === 'finance' && isAdmin && <AdminFinanceSection />}
+
+      {/* =====================================================================
+          SEPARATE ADMIN SECTION: REPORTS (STUDENTS, SESSIONS, FEES, PAYOUTS, EXPENSES)
+         ===================================================================== */}
+      {tab === 'reports' && isAdmin && <AdminReportsSection />}
 
       {/* =====================================================================
           SEPARATE QUESTIONS WORKSPACE: MCQs Bank / Online Quiz Pool / CSS & NCCIA
@@ -1327,6 +1316,99 @@ export const ManagePage: React.FC = () => {
             </div>
           )}
 
+          {/* Quick All Classes & Subjects Selector for fast record browse/update/edit/delete */}
+          <div className="rounded-2xl border border-[var(--ln)] bg-[var(--surface)] p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-extrabold text-[var(--ink)]">
+                {t(
+                  'Quick Filter by Class & Subject (Click any Class or Subject to Add, Update, Edit or Delete)',
+                  'جماعت اور مضمون کے مطابق فوری فلٹر (سوال شامل کرنے، ترمیم یا حذف کرنے کے لیے منتخب کریں)'
+                )}
+              </div>
+              {(qFilterGrade || qFilterSubject || qFilterBoard || qFilterSearch) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQFilterGrade('');
+                    setQFilterSubject('');
+                    setQFilterBoard('');
+                    setQFilterSearch('');
+                    setQFilterSource('all');
+                  }}
+                  className="text-xs font-bold text-[var(--co)] bg-transparent border-0 p-0 cursor-pointer hover:underline"
+                >
+                  {t('Show All Classes & Subjects', 'تمام جماعتیں اور مضامین دکھائیں')}
+                </button>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-bold text-[var(--mut)] me-1">
+                  {t('Classes:', 'جماعتیں:')}
+                </span>
+                {(isAdmin ? ALL_GRADES : permittedGrades).map((grade) => {
+                  const count = questions.filter((q) => q.grade === grade).length;
+                  const active = qFilterGrade === grade;
+                  return (
+                    <button
+                      key={grade}
+                      type="button"
+                      onClick={() => {
+                        const next = active ? '' : grade;
+                        setQFilterGrade(next);
+                        if (next && !editingQuestionId && availableQGrades.includes(next)) {
+                          setQGrade(next);
+                        }
+                      }}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer transition-colors ${
+                        active
+                          ? 'border-[var(--co)] bg-[var(--co)] text-white'
+                          : 'border-[var(--ln)] bg-[var(--surface-alt)] text-[var(--ink)] hover:border-[var(--co)]'
+                      }`}
+                    >
+                      {trGrade(grade, isUrdu)} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-bold text-[var(--mut)] me-1">
+                  {t('Subjects:', 'مضامین:')}
+                </span>
+                {SUBJECTS.map((subj) => {
+                  const count = questions.filter(
+                    (q) =>
+                      q.subject === subj.name &&
+                      (!qFilterGrade || q.grade === qFilterGrade)
+                  ).length;
+                  const active = qFilterSubject === subj.name;
+                  return (
+                    <button
+                      key={subj.name}
+                      type="button"
+                      onClick={() => {
+                        const next = active ? '' : subj.name;
+                        setQFilterSubject(next);
+                        if (next && !editingQuestionId) {
+                          setQSubject(next);
+                        }
+                      }}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer transition-colors ${
+                        active
+                          ? 'border-[var(--te)] bg-[var(--te)] text-white'
+                          : 'border-[var(--ln)] bg-[var(--surface-alt)] text-[var(--ink)] hover:border-[var(--te)]'
+                      }`}
+                    >
+                      {trSubject(subj.name, isUrdu)} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left: Create / Edit Question Form */}
             <form
@@ -1382,8 +1464,8 @@ export const ManagePage: React.FC = () => {
               {!isAdmin && permittedGrades.length === 0 && (
                 <div className="p-3.5 rounded-2xl border border-rose-500/40 bg-rose-500/10 text-xs font-semibold text-rose-500">
                   {t(
-                    'Your teacher account does not have any Standard / Grade assigned yet. Ask the Admin to assign standards in Admin Console.',
-                    'آپ کے ٹیچر اکاؤنٹ کو ابھی کوئی جماعت تفویض نہیں ہوئی۔ ایڈمن سے ایڈمن کنسول میں جماعتیں مقرر کروائیں۔'
+                    'Your teacher account does not have any Standard / Grade assigned yet. Ask the Admin to assign standards in Profile & Language.',
+                    'آپ کے ٹیچر اکاؤنٹ کو ابھی کوئی جماعت تفویض نہیں ہوئی۔ ایڈمن سے پروفائل اور زبان سیکشن میں جماعتیں مقرر کروائیں۔'
                   )}
                 </div>
               )}
@@ -3059,348 +3141,8 @@ export const ManagePage: React.FC = () => {
               </button>
             </div>
           )}
-        </div>
-      )}
 
-      {/* =====================================================================
-          TAB: ADMIN — TEACHERS & STANDARDS
-         ===================================================================== */}
-      {tab === 'teachers' && isAdmin && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <form onSubmit={handleCreateTeacher} className="bb-panel a lg:col-span-6 space-y-4">
-              <div className="flex items-center gap-2">
-                <UserPlus className="w-5 h-5 text-[var(--co)]" />
-                <h2 className="text-xl font-extrabold m-0">
-                  {t(
-                    'Create Teacher Account & Assign Standards',
-                    'ٹیچر اکاؤنٹ بنائیں اور جماعتیں مقرر کریں'
-                  )}
-                </h2>
-              </div>
-              <p className="text-xs text-[var(--mut)] m-0">
-                {t(
-                  "Enter the teacher's Google email and tick which standards/grades and sections they are authorized to manage. When they sign in, their Teacher dashboard activates automatically.",
-                  'استاد کا گوگل ای میل درج کریں اور وہ جماعتیں و سیکشنز منتخب کریں جن کے لیے وہ سوالات شامل کر سکیں۔ سائن ان کرنے پر ان کا ٹیچر ڈیش بورڈ خودکار فعال ہو جائے گا۔'
-                )}
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold mb-1">
-                    {t('Teacher Full Name', 'استاد کا پورا نام')}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={tName}
-                    onChange={(e) => setTName(e.target.value)}
-                    placeholder={t('e.g. Prof. Ayesha Khan', 'مثلاً پروفیسر عائشہ خان')}
-                    className="bb-input text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold mb-1">
-                    {t('Teacher Google Email', 'استاد کا گوگل ای میل')}
-                  </label>
-                  <input
-                    type="email"
-                    dir="ltr"
-                    required
-                    value={tEmail}
-                    onChange={(e) => setTEmail(e.target.value)}
-                    placeholder="teacher@gmail.com"
-                    className="bb-input text-sm"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-bold">
-                    {t(
-                      `Assign Standards / Grades (${tStandards.length} selected)`,
-                      `جماعتیں تفویض کریں (${tStandards.length} منتخب)`
-                    )}
-                  </label>
-                  <div className="flex gap-2 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => setTStandards([...ALL_GRADES])}
-                      className="font-bold text-[var(--te)] bg-transparent border-0 cursor-pointer"
-                    >
-                      {t('Select All', 'سب منتخب کریں')}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setTStandards([])}
-                      className="font-bold text-[var(--mut)] bg-transparent border-0 cursor-pointer"
-                    >
-                      {t('Clear', 'صاف کریں')}
-                    </button>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] max-h-[210px] overflow-y-auto">
-                  {ALL_GRADES.map((std) => (
-                    <label
-                      key={std}
-                      className="flex items-center gap-2 text-xs font-semibold cursor-pointer"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={tStandards.includes(std)}
-                        onChange={() => toggleStandardSelection(std, tStandards, setTStandards)}
-                        className="w-4 h-4 accent-[var(--co)]"
-                      />
-                      <span>{trGrade(std, isUrdu)}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold mb-1.5">
-                  {t('Allowed Boards', 'مجاز تعلیمی بورڈز')}
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {BOARDS.map((b) => {
-                    const checked = tBoards.includes(b.name);
-                    return (
-                      <label
-                        key={b.name}
-                        className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] cursor-pointer"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleStandardSelection(b.name, tBoards, setTBoards)}
-                          className="w-3.5 h-3.5 accent-[var(--te)]"
-                        />
-                        <span>{isUrdu ? trBoard(b.name, true) : b.shortName}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold mb-1.5">
-                  {t(
-                    `Allowed Studio Sections (${tSections.length}/5)`,
-                    `مجاز اسٹوڈیو سیکشنز (${tSections.length}/5)`
-                  )}
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {TEACHER_SECTION_OPTIONS.map((sec) => {
-                    const checked = tSections.includes(sec.id);
-                    return (
-                      <label
-                        key={sec.id}
-                        className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] cursor-pointer"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() =>
-                            toggleStandardSelection(sec.id, tSections, (next) =>
-                              setTSections(next as TeacherSection[])
-                            )
-                          }
-                          className="w-3.5 h-3.5 accent-[var(--co)]"
-                        />
-                        <span>{isUrdu ? sec.urduLabel : sec.label}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {tError && <p className="text-xs font-bold text-rose-500 m-0">{tError}</p>}
-              {tMsg && <p className="text-xs font-bold text-emerald-500 m-0">{tMsg}</p>}
-
-              <button type="submit" disabled={tSaving} className="bb-btn sm">
-                <ShieldCheck className="w-4 h-4" />
-                <span>
-                  {tSaving
-                    ? t('Creating Account...', 'اکاؤنٹ بنایا جا رہا ہے...')
-                    : t('Create Teacher & Assign Standards', 'ٹیچر بنائیں اور جماعتیں مقرر کریں')}
-                </span>
-              </button>
-            </form>
-
-            {/* Existing Teacher Accounts List */}
-            <div className="bb-panel a lg:col-span-6 space-y-4">
-              <h2 className="text-xl font-extrabold m-0">
-                {t(
-                  `Teacher Accounts & Assigned Standards (${teacherAccounts.length})`,
-                  `ٹیچر اکاؤنٹس اور تفویض کردہ جماعتیں (${teacherAccounts.length})`
-                )}
-              </h2>
-              {teacherAccounts.length === 0 ? (
-                <p className="text-sm text-[var(--mut)] m-0">
-                  {t(
-                    'No teacher accounts created yet. Use the form to create a teacher account and assign their standards.',
-                    'ابھی کوئی ٹیچر اکاؤنٹ نہیں بنایا گیا۔ نیا اکاؤنٹ بنانے اور جماعتیں تفویض کرنے کے لیے فارم استعمال کریں۔'
-                  )}
-                </p>
-              ) : (
-                <div className="space-y-3 max-h-[460px] overflow-y-auto">
-                  {teacherAccounts.map((acc) => (
-                    <div
-                      key={acc.email}
-                      className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-2"
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div>
-                          <div className="font-extrabold text-sm">{acc.displayName}</div>
-                          <div className="text-xs text-[var(--mut)]" dir="ltr">
-                            {acc.email}
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingTeacher(acc);
-                              setEditStandards([...acc.allowedStandards]);
-                              setEditTeacherSections(
-                                acc.allowedSections?.length
-                                  ? [...acc.allowedSections]
-                                  : [...ALL_TEACHER_SECTIONS]
-                              );
-                            }}
-                            className="bb-btn gh sm text-xs py-1 px-3"
-                          >
-                            {t('Edit Rights', 'اختیارات میں ترمیم')}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => deleteTeacherAccount(acc.email)}
-                            aria-label={t('Delete teacher account', 'ٹیچر اکاؤنٹ حذف کریں')}
-                            className="p-2 rounded-xl bg-rose-500/15 text-rose-500 border-0 cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                      <div className="text-xs text-[var(--te)] font-semibold">
-                        {t('Standards:', 'جماعتیں:')}{' '}
-                        {acc.allowedStandards.map((g) => trGrade(g, isUrdu)).join('، ')}
-                        {acc.allowedSections?.length
-                          ? ` · ${t('Sections:', 'سیکشنز:')} ${acc.allowedSections
-                              .map((id) => sectionLabelMap.get(id) || id)
-                              .join('، ')}`
-                          : ''}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {editingTeacher && (
-                <div className="p-4 rounded-2xl border border-[var(--co)] bg-[var(--surface)] space-y-3">
-                  <div className="font-bold text-sm">
-                    {t(
-                      `Edit Rights & Standards for ${editingTeacher.displayName}`,
-                      `${editingTeacher.displayName} کے اختیارات اور جماعتیں تبدیل کریں`
-                    )}
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {TEACHER_SECTION_OPTIONS.map((sec) => (
-                      <label
-                        key={sec.id}
-                        className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={editTeacherSections.includes(sec.id)}
-                          onChange={() =>
-                            toggleStandardSelection(sec.id, editTeacherSections, (next) =>
-                              setEditTeacherSections(next as TeacherSection[])
-                            )
-                          }
-                          className="w-3.5 h-3.5 accent-[var(--te)]"
-                        />
-                        <span>{isUrdu ? sec.urduLabel : sec.label}</span>
-                      </label>
-                    ))}
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 max-h-[160px] overflow-y-auto">
-                    {ALL_GRADES.map((std) => (
-                      <label
-                        key={std}
-                        className="flex items-center gap-2 text-xs font-semibold cursor-pointer"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={editStandards.includes(std)}
-                          onChange={() =>
-                            toggleStandardSelection(std, editStandards, setEditStandards)
-                          }
-                          className="w-4 h-4 accent-[var(--co)]"
-                        />
-                        <span>{trGrade(std, isUrdu)}</span>
-                      </label>
-                    ))}
-                  </div>
-                  <div className="flex gap-2">
-                    <button type="button" onClick={handleSaveEditedTeacher} className="bb-btn sm">
-                      {t('Save Rights', 'اختیارات محفوظ کریں')}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEditingTeacher(null)}
-                      className="bb-btn gh sm"
-                    >
-                      {t('Cancel', 'منسوخ کریں')}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Registered Users & Audit Log */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bb-panel a space-y-3">
-              <div className="flex items-center gap-2">
-                <Users className="w-5 h-5 text-[var(--co)]" />
-                <h2 className="text-xl font-extrabold m-0">
-                  {t(`Signed-In Users (${allUsers.length})`, `رجسٹرڈ صارفین (${allUsers.length})`)}
-                </h2>
-              </div>
-              <div className="space-y-2.5 max-h-[360px] overflow-y-auto">
-                {allUsers.map((u) => (
-                  <div
-                    key={u.uid}
-                    className="p-3.5 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] flex flex-wrap items-center justify-between gap-3"
-                  >
-                    <div>
-                      <div className="font-bold text-sm">{u.displayName}</div>
-                      <div className="text-xs text-[var(--mut)]">
-                        <span dir="ltr">{u.email}</span> ·{' '}
-                        {u.allowedStandards?.length
-                          ? `${t('Standards:', 'جماعتیں:')} ${u.allowedStandards
-                              .map((g) => trGrade(g, isUrdu))
-                              .join('، ')}`
-                          : trBoard(u.board, isUrdu)}
-                      </div>
-                    </div>
-                    <select
-                      value={u.role}
-                      onChange={(e) => handleRoleChange(u.uid, e.target.value as UserRole)}
-                      className="bb-input text-xs w-auto py-1.5 px-3"
-                    >
-                      <option value="student">{t('Student', 'طالب علم')}</option>
-                      <option value="teacher">{t('Teacher', 'استاد / ٹیچر')}</option>
-                      <option value="parent">{t('Parent', 'والدین')}</option>
-                      <option value="admin">{t('Admin', 'ایڈمن')}</option>
-                    </select>
-                  </div>
-                ))}
-              </div>
-            </div>
-
+          {isAdmin && (
             <div className="bb-panel a space-y-3">
               <h2 className="text-xl font-extrabold m-0">
                 {t(
@@ -3441,7 +3183,7 @@ export const ManagePage: React.FC = () => {
                 </div>
               )}
             </div>
-          </div>
+          )}
         </div>
       )}
 

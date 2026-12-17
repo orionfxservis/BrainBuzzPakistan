@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Clock, Download, Layers, Mail, Play, RotateCcw, Zap } from 'lucide-react';
+import { StudentOnboardingForm, isStudentFormComplete } from '../components/StudentOnboardingForm';
 import { BOARDS, SUBJECTS, getGradesForBoard } from '../data/syllabusData';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
@@ -42,6 +43,9 @@ export const QuizPage: React.FC<QuizPageProps> = ({
   const { user, profile } = useAuth();
   const { questions, submitQuizAttempt, sendParentNotification } = useData();
   const { isUrdu, t } = useLanguage();
+  const needsStudentForm = Boolean(
+    user && profile && profile.role === 'student' && !isStudentFormComplete(profile)
+  );
 
   const [selectedMode, setSelectedMode] = useState<QuizMode>('practice');
   const [launcherBoard, setLauncherBoard] = useState('');
@@ -211,7 +215,7 @@ export const QuizPage: React.FC<QuizPageProps> = ({
   }, [done, sessionList, answers, isUrdu, user, profile, sessionTitle, activeConfig, elapsedSec, submitQuizAttempt, t]);
 
   useEffect(() => {
-    if (!activeConfig || done || sessionList.length === 0) return;
+    if (!activeConfig || done || sessionList.length === 0 || needsStudentForm) return;
     const timer = setInterval(() => {
       setElapsedSec((s) => s + 1);
       if (sessionMode === 'mock') {
@@ -228,7 +232,7 @@ export const QuizPage: React.FC<QuizPageProps> = ({
       }
     }, 1000);
     return () => clearInterval(timer);
-  }, [activeConfig, done, sessionList.length, sessionMode, finishQuiz]);
+  }, [activeConfig, done, sessionList.length, sessionMode, finishQuiz, needsStudentForm]);
 
   const toggleOption = (optIdx: number, isMulti: boolean) => {
     if (sessionMode === 'practice' && checkedMap[currentIdx]) return;
@@ -261,6 +265,36 @@ export const QuizPage: React.FC<QuizPageProps> = ({
     const res = await sendParentNotification({ attempt: savedAttempt });
     setNotifyStatus(res.message);
   };
+
+  // Pre-test gate: signed-in students must fill their Student & Payment Form before starting a test
+  if (needsStudentForm && !done) {
+    return (
+      <section className="w-full px-4 sm:px-6 lg:px-10 py-9">
+        <StudentOnboardingForm
+          title={
+            activeConfig
+              ? t(
+                  `Complete Student Form Before "${activeConfig.title}"`,
+                  `"${activeConfig.title}" شروع کرنے سے پہلے اسٹوڈنٹ فارم مکمل کریں`
+                )
+              : t(
+                  'Complete Student Registration & Payment Form Before Starting Test',
+                  'ٹیسٹ شروع کرنے سے پہلے اسٹوڈنٹ رجسٹریشن اور ادائیگی فارم مکمل کریں'
+                )
+          }
+          submitLabel={
+            activeConfig
+              ? t('Save & Start Test Now →', 'محفوظ کریں اور ابھی ٹیسٹ شروع کریں ←')
+              : t('Save & Continue to Tests →', 'محفوظ کریں اور ٹیسٹ شروع کریں ←')
+          }
+          onComplete={() => {
+            setElapsedSec(0);
+            setRemainingSec(sessionList.length * 60);
+          }}
+        />
+      </section>
+    );
+  }
 
   // Launcher screen: Practice Mode & Mock Test Mode + Subjects
   if (!activeConfig) {

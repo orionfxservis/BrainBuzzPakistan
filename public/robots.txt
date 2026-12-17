@@ -5,6 +5,7 @@ User-agent: *
 Allow: /
 
 # Keep private account and administrative areas out of crawling
+Disallow: /admin/
 Disallow: /manage/
 Disallow: /dashboard/
 Disallow: /profile/

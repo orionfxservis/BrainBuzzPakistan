@@ -8,7 +8,7 @@ import type { PageRoute } from '../types';
 
 interface FooterProps {
   onNavigate: (route: PageRoute) => void;
-  variant?: 'full' | 'compact';
+  variant?: 'full' | 'compact' | 'admin';
   pageName?: string;
 }
 
@@ -21,17 +21,39 @@ export const Footer: React.FC<FooterProps> = ({
   const [showFloatingTop, setShowFloatingTop] = useState(false);
 
   useEffect(() => {
+    if (variant === 'admin') {
+      setShowFloatingTop(false);
+      return;
+    }
     const onScroll = () => {
       setShowFloatingTop(window.scrollY > 280);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [variant]);
 
   const handleGoToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const goToTopButton = (
+    <button
+      type="button"
+      onClick={handleGoToTop}
+      aria-label={t('Go to top', 'اوپر جائیں')}
+      title={t('Go to top', 'اوپر جائیں')}
+      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--ln)] bg-[var(--surface-alt)] hover:border-[var(--co)] text-[var(--ink)] font-bold text-xs cursor-pointer transition-transform hover:-translate-y-0.5"
+    >
+      <img
+        src={assetUrl('assets/aistudio/image_325f4976.png')}
+        alt=""
+        aria-hidden="true"
+        className="w-6 h-6 rounded-full block shrink-0"
+      />
+      <span>{t('Go to Top', 'اوپر جائیں')}</span>
+    </button>
+  );
 
   const bottomActionLinks = (
     <div className="flex flex-wrap items-center gap-4 sm:gap-6">
@@ -87,21 +109,7 @@ export const Footer: React.FC<FooterProps> = ({
         {t('Contact & Support', 'رابطہ اور سپورٹ')}
       </a>
 
-      <button
-        type="button"
-        onClick={handleGoToTop}
-        aria-label={t('Go to top', 'اوپر جائیں')}
-        title={t('Go to top', 'اوپر جائیں')}
-        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--ln)] bg-[var(--surface-alt)] hover:border-[var(--co)] text-[var(--ink)] font-bold text-xs cursor-pointer transition-transform hover:-translate-y-0.5"
-      >
-        <img
-          src={assetUrl('assets/aistudio/image_325f4976.png')}
-          alt=""
-          aria-hidden="true"
-          className="w-6 h-6 rounded-full block shrink-0"
-        />
-        <span>{t('Go to Top', 'اوپر جائیں')}</span>
-      </button>
+      {goToTopButton}
     </div>
   );
 
@@ -120,6 +128,19 @@ export const Footer: React.FC<FooterProps> = ({
       />
     </button>
   ) : null;
+
+  if (variant === 'admin') {
+    return (
+      <footer className="border-t border-[var(--ln)] bg-[var(--surface)] mt-14">
+        <div className="w-full px-4 sm:px-6 lg:px-10 py-4 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm text-[var(--mut)] text-start">
+          <p className="m-0 font-semibold flex items-center min-h-[38px]">
+            {t('© 2026 BrainBuzz Pakistan. All rights reserved.', '© 2026 BrainBuzz Pakistan۔ تمام حقوق محفوظ ہیں۔')}
+          </p>
+          {goToTopButton}
+        </div>
+      </footer>
+    );
+  }
 
   if (variant === 'compact') {
     return (
