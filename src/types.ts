@@ -72,6 +72,11 @@ export type QuestionLanguage = 'English' | 'Urdu' | 'Bilingual';
 
 export type PaperType = 'Past Paper' | 'Model Paper' | 'Guess Paper' | 'Syllabus Guide';
 
+export type PaperCategory =
+  | 'Standard / Board Papers'
+  | 'Yearly Past Papers - Free'
+  | 'Yearly Compiled Past Papers';
+
 export type ResourceType = 'Notes' | 'Study Guide' | 'Formula Sheet' | 'Past Paper';
 
 export type BlogCategory = 'Study Guide' | 'Exam Alert' | 'Syllabus Update' | 'Success Tips';
@@ -193,6 +198,7 @@ export interface PaperSection {
 export interface ClassPaper {
   id: string;
   title: string;
+  paperCategory?: PaperCategory;
   board: string;
   grade: string;
   subject: string;
@@ -201,6 +207,8 @@ export interface ClassPaper {
   durationMinutes: number;
   totalMarks: number;
   sections: PaperSection[];
+  fileUrl?: string;
+  fileName?: string;
   authorId: string;
   isPublished: boolean;
   createdAt?: unknown;

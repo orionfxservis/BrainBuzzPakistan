@@ -1,32 +1,44 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, Download, Eye, X } from 'lucide-react';
-import { BOARDS, SUBJECTS, getGradesForBoard } from '../data/syllabusData';
+import { BookOpen, Download, ExternalLink, Eye, X } from 'lucide-react';
+import {
+  BOARDS,
+  PAPER_CATEGORY_OPTIONS,
+  SUBJECTS,
+  getGradesForPaperCategory,
+} from '../data/syllabusData';
 import { useData } from '../context/DataContext';
 import { useLanguage } from '../context/LanguageContext';
-import { trBoard, trGrade, trPaperType, trSubject } from '../lib/i18n';
+import { trBoard, trGrade, trPaperCategory, trPaperType, trSubject } from '../lib/i18n';
 import { exportClassPaperPdf } from '../lib/pdfExport';
-import type { ClassPaper } from '../types';
+import type { ClassPaper, PaperCategory } from '../types';
 
 export const ClassPapersPage: React.FC = () => {
   const { papers } = useData();
   const { isUrdu, t } = useLanguage();
+  const [paperCategory, setPaperCategory] = useState<PaperCategory | ''>('');
   const [board, setBoard] = useState('');
   const [grade, setGrade] = useState('');
   const [subject, setSubject] = useState('');
   const [paperType, setPaperType] = useState('');
   const [activePaper, setActivePaper] = useState<ClassPaper | null>(null);
 
-  const availableGrades = useMemo(() => getGradesForBoard(board), [board]);
+  const availableGrades = useMemo(
+    () => getGradesForPaperCategory(board, paperCategory),
+    [board, paperCategory]
+  );
 
   const filtered = useMemo(() => {
     return papers.filter((p) => {
+      if (paperCategory && (p.paperCategory || 'Standard / Board Papers') !== paperCategory) {
+        return false;
+      }
       if (board && p.board !== board) return false;
       if (grade && p.grade !== grade) return false;
       if (subject && p.subject !== subject) return false;
       if (paperType && p.paperType !== paperType) return false;
       return true;
     });
-  }, [papers, board, grade, subject, paperType]);
+  }, [papers, paperCategory, board, grade, subject, paperType]);
 
   return (
     <section className="w-full px-4 sm:px-6 lg:px-10 py-9 text-start">
@@ -44,13 +56,33 @@ export const ClassPapersPage: React.FC = () => {
 
       {/* Filters */}
       <div className="bb-panel a mb-7 p-5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <select
+            value={paperCategory}
+            onChange={(e) => {
+              const nextCat = e.target.value as PaperCategory | '';
+              setPaperCategory(nextCat);
+              const nextGrades = getGradesForPaperCategory(board, nextCat);
+              if (grade && !nextGrades.includes(grade)) {
+                setGrade('');
+              }
+            }}
+            className="bb-input text-sm"
+          >
+            <option value="">{t('All Paper Series', 'تمام پیپر سیریز')}</option>
+            {PAPER_CATEGORY_OPTIONS.map((c) => (
+              <option key={c.value} value={c.value}>
+                {trPaperCategory(c.label, isUrdu)}
+              </option>
+            ))}
+          </select>
+
           <select
             value={board}
             onChange={(e) => {
               const nextBoard = e.target.value;
               setBoard(nextBoard);
-              const nextGrades = getGradesForBoard(nextBoard);
+              const nextGrades = getGradesForPaperCategory(nextBoard, paperCategory);
               if (grade && !nextGrades.includes(grade)) {
                 setGrade('');
               }
@@ -102,6 +134,7 @@ export const ClassPapersPage: React.FC = () => {
           <button
             type="button"
             onClick={() => {
+              setPaperCategory('');
               setBoard('');
               setGrade('');
               setSubject('');
@@ -124,6 +157,9 @@ export const ClassPapersPage: React.FC = () => {
               >
                 <div>
                   <div className="text-xs font-bold mb-1.5" style={{ color }}>
+                    {paper.paperCategory && paper.paperCategory !== 'Standard / Board Papers'
+                      ? `${trPaperCategory(paper.paperCategory, isUrdu)} · `
+                      : ''}
                     {trBoard(paper.board, isUrdu)} · {trGrade(paper.grade, isUrdu)}
                   </div>
                   <h3 className="text-lg font-extrabold leading-snug mb-2" dir="auto">
@@ -150,6 +186,17 @@ export const ClassPapersPage: React.FC = () => {
                     <Eye className="w-4 h-4" />
                     <span>{t('View Online', 'آن لائن دیکھیں')}</span>
                   </button>
+                  {paper.fileUrl && (
+                    <a
+                      href={paper.fileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bb-btn sm flex-1 no-underline"
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                      <span>{t('Paper File', 'سوالنامہ فائل')}</span>
+                    </a>
+                  )}
                   <button
                     type="button"
                     onClick={() => exportClassPaperPdf(paper)}
@@ -172,6 +219,9 @@ export const ClassPapersPage: React.FC = () => {
             <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--ln)]">
               <div>
                 <div className="text-xs font-bold text-[var(--co)]">
+                  {activePaper.paperCategory && activePaper.paperCategory !== 'Standard / Board Papers'
+                    ? `${trPaperCategory(activePaper.paperCategory, isUrdu)} · `
+                    : ''}
                   {trBoard(activePaper.board, isUrdu)} · {trGrade(activePaper.grade, isUrdu)} ·{' '}
                   {trSubject(activePaper.subject, isUrdu)} ({activePaper.year})
                 </div>
@@ -224,6 +274,17 @@ export const ClassPapersPage: React.FC = () => {
               <button type="button" onClick={() => setActivePaper(null)} className="bb-btn gh sm">
                 {t('Close', 'بند کریں')}
               </button>
+              {activePaper.fileUrl && (
+                <a
+                  href={activePaper.fileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bb-btn te sm no-underline"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  <span>{activePaper.fileName || t('Open Uploaded Paper', 'اپ لوڈ شدہ سوالنامہ کھولیں')}</span>
+                </a>
+              )}
               <button type="button" onClick={() => exportClassPaperPdf(activePaper)} className="bb-btn sm">
                 <Download className="w-4 h-4" />
                 <span>{t('Download Paper PDF', 'پیپر PDF ڈاؤن لوڈ کریں')}</span>

@@ -40,6 +40,7 @@ import {
   type FinanceRecordType,
   type LeaderboardEntry,
   type McqOption,
+  type PaperCategory,
   type PaperSection,
   type PaperType,
   type ParentNotification,
@@ -76,6 +77,7 @@ interface CreateQuestionInput {
 
 interface CreatePaperInput {
   title: string;
+  paperCategory?: PaperCategory;
   board: string;
   grade: string;
   subject: string;
@@ -84,6 +86,8 @@ interface CreatePaperInput {
   durationMinutes: number;
   totalMarks: number;
   sections: PaperSection[];
+  fileUrl?: string;
+  fileName?: string;
   isPublished: boolean;
 }
 
@@ -175,6 +179,7 @@ interface DataContextValue {
   addClassPaper: (input: CreatePaperInput) => Promise<void>;
   updateClassPaper: (id: string, input: CreatePaperInput) => Promise<void>;
   deleteClassPaper: (id: string) => Promise<void>;
+  uploadClassPaperFile: (file: File) => Promise<{ fileUrl: string; fileName: string }>;
   addStudyResource: (input: CreateStudyResourceInput) => Promise<void>;
   updateStudyResource: (id: string, input: CreateStudyResourceInput) => Promise<void>;
   deleteStudyResource: (id: string) => Promise<void>;
@@ -271,6 +276,7 @@ const DataContext = createContext<DataContextValue>({
   addClassPaper: async () => {},
   updateClassPaper: async () => {},
   deleteClassPaper: async () => {},
+  uploadClassPaperFile: async () => ({ fileUrl: '', fileName: '' }),
   addStudyResource: async () => {},
   updateStudyResource: async () => {},
   deleteStudyResource: async () => {},
@@ -802,9 +808,26 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const uploadClassPaperFile = async (file: File): Promise<{ fileUrl: string; fileName: string }> => {
+    if (!user) throw new Error('Sign in required to upload question papers.');
+    if (file.size > 10 * 1024 * 1024) {
+      throw new Error('Question paper file must be 10 MB or smaller.');
+    }
+    const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 140) || 'question_paper';
+    const storagePath = `class_papers/${user.uid}/${Date.now()}_${cleanName}`;
+    const fileRef = ref(storage, storagePath);
+    await uploadBytes(fileRef, file);
+    const fileUrl = await getDownloadURL(fileRef);
+    return { fileUrl, fileName: cleanName };
+  };
+
   const addClassPaper = async (input: CreatePaperInput) => {
     if (!user) throw new Error('Sign in required.');
-    const payload = {
+    const safeFileUrl =
+      input.fileUrl?.trim() && /^https:\/\//i.test(input.fileUrl.trim())
+        ? input.fileUrl.trim().slice(0, 1000)
+        : '';
+    const payload: Record<string, unknown> = {
       title: input.title.trim().slice(0, 200),
       board: input.board.trim().slice(0, 80),
       grade: input.grade.trim().slice(0, 40),
@@ -823,6 +846,15 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
+    if (input.paperCategory) {
+      payload.paperCategory = input.paperCategory;
+    }
+    if (safeFileUrl) {
+      payload.fileUrl = safeFileUrl;
+    }
+    if (input.fileName?.trim()) {
+      payload.fileName = input.fileName.trim().slice(0, 200);
+    }
     try {
       await addDoc(collection(db, 'class_papers'), payload);
       await refreshData();
@@ -836,8 +868,13 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (id.startsWith('paper_')) {
       throw new Error('Sample papers are read-only. Clone as a new paper to save edits.');
     }
-    const payload = {
+    const safeFileUrl =
+      input.fileUrl?.trim() && /^https:\/\//i.test(input.fileUrl.trim())
+        ? input.fileUrl.trim().slice(0, 1000)
+        : '';
+    const payload: Record<string, unknown> = {
       title: input.title.trim().slice(0, 200),
+      paperCategory: input.paperCategory ? input.paperCategory : deleteField(),
       board: input.board.trim().slice(0, 80),
       grade: input.grade.trim().slice(0, 40),
       subject: input.subject.trim().slice(0, 80),
@@ -850,6 +887,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         instructions: s.instructions.trim().slice(0, 400),
         items: s.items.slice(0, 30).map((it) => it.trim().slice(0, 400)).filter(Boolean),
       })),
+      fileUrl: safeFileUrl ? safeFileUrl : deleteField(),
+      fileName: input.fileName?.trim() ? input.fileName.trim().slice(0, 200) : deleteField(),
       isPublished: Boolean(input.isPublished),
       updatedAt: serverTimestamp(),
     };
@@ -1780,6 +1819,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         addClassPaper,
         updateClassPaper,
         deleteClassPaper,
+        uploadClassPaperFile,
         addStudyResource,
         updateStudyResource,
         deleteStudyResource,

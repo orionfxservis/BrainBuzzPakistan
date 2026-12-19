@@ -1,4 +1,4 @@
-import type { BlogPost, BoardName, ClassPaper, Question, StudyResource } from '../types';
+import type { BlogPost, BoardName, ClassPaper, PaperCategory, Question, StudyResource } from '../types';
 
 export interface BoardMeta {
   name: BoardName;
@@ -68,13 +68,52 @@ export const ALL_GRADES = [
   'O-Level',
   'AS-Level',
   'A2-Level',
+  'AS & A Level',
+  'IGCSE',
+  'O Level',
+  'Pre U',
   'General',
+];
+
+export const PAPER_CATEGORY_OPTIONS: Array<{
+  value: PaperCategory;
+  label: string;
+  grades: string[] | null;
+}> = [
+  {
+    value: 'Standard / Board Papers',
+    label: 'Standard / Board Papers',
+    grades: null,
+  },
+  {
+    value: 'Yearly Past Papers - Free',
+    label: 'Yearly Past Papers - Free',
+    grades: ['AS & A Level', 'IGCSE', 'O Level', 'Pre U'],
+  },
+  {
+    value: 'Yearly Compiled Past Papers',
+    label: 'Yearly Compiled Past Papers',
+    grades: ['AS & A Level', 'IGCSE', 'O Level'],
+  },
 ];
 
 export function getGradesForBoard(boardName: string): string[] {
   if (!boardName) return ALL_GRADES;
   const found = BOARDS.find((b) => b.name === boardName);
   return found ? found.grades : ALL_GRADES;
+}
+
+export function getGradesForPaperCategory(
+  boardName: string,
+  paperCategory?: PaperCategory | ''
+): string[] {
+  if (paperCategory) {
+    const foundCategory = PAPER_CATEGORY_OPTIONS.find((c) => c.value === paperCategory);
+    if (foundCategory?.grades) {
+      return foundCategory.grades;
+    }
+  }
+  return getGradesForBoard(boardName);
 }
 
 export interface SubjectMeta {

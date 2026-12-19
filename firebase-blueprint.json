@@ -307,6 +307,15 @@
           "minLength": 3,
           "maxLength": 200
         },
+        "paperCategory": {
+          "type": "string",
+          "enum": [
+            "Standard / Board Papers",
+            "Yearly Past Papers - Free",
+            "Yearly Compiled Past Papers"
+          ],
+          "maxLength": 50
+        },
         "board": {
           "type": "string",
           "minLength": 2,
@@ -341,6 +350,14 @@
         "sections": {
           "type": "array",
           "description": "Bounded array of paper sections and sample prompts."
+        },
+        "fileUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "fileName": {
+          "type": "string",
+          "maxLength": 200
         },
         "authorId": {
           "type": "string",

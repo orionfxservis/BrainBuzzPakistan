@@ -406,8 +406,22 @@ body {
   border-color: var(--co);
 }
 
+.bb-input.bb-input-sm {
+  padding: 6px 11px;
+  border-width: 1.5px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.bb-no-slide .a,
+.bb-no-slide .sl {
+  animation: none !important;
+  transform: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

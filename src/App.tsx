@@ -101,6 +101,8 @@ function BrainBuzzShell() {
     route === 'quiz' ||
     route === 'papers' ||
     route === 'about';
+  const isAdminSectionRoute =
+    isAdmin && (route === 'dashboard' || route === 'manage' || route === 'profile');
   const isAdminFooter =
     route === 'manage' ||
     route === 'admin-login' ||
@@ -208,9 +210,20 @@ function BrainBuzzShell() {
   const navigateToPath = useCallback(
     (targetPath: string, preserveQuiz = false) => {
       const norm = normalizeRoutePath(targetPath);
+      const isTargetAdminSection =
+        isAdmin && (norm === '/dashboard/' || norm === '/manage/' || norm === '/profile/');
       if (norm === '/contact/') {
         pushAppPath('/contact/');
         if (!document.getElementById('bb-contact-section')) {
+          if (isAdminSectionRoute) {
+            setCurtainActive(false);
+            setCurrentPath('/');
+            setTimeout(() => {
+              syncDocumentSeo('/contact/');
+              scrollToContact();
+            }, 60);
+            return;
+          }
           setCurtainKey((k) => k + 1);
           setCurtainActive(true);
           setTimeout(() => {
@@ -232,6 +245,13 @@ function BrainBuzzShell() {
       if (!preserveQuiz && norm !== '/quiz/') {
         setActiveQuiz(null);
       }
+      if (isAdminSectionRoute || isTargetAdminSection) {
+        setCurtainActive(false);
+        pushAppPath(norm);
+        setCurrentPath(norm);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
       setCurtainKey((k) => k + 1);
       setCurtainActive(true);
       pushAppPath(norm);
@@ -243,7 +263,7 @@ function BrainBuzzShell() {
         setCurtainActive(false);
       }, 800);
     },
-    [scrollToContact]
+    [isAdmin, isAdminSectionRoute, scrollToContact]
   );
 
   const navigateWithCurtain = useCallback(
@@ -280,11 +300,12 @@ function BrainBuzzShell() {
   }, [scrollToContact]);
 
   useEffect(() => {
+    if (isAdminSectionRoute) return;
     const nodes = document.querySelectorAll('#bb-main .a');
     nodes.forEach((el, idx) => {
       (el as HTMLElement).style.animationDelay = `${Math.min(idx, 12) * 65}ms`;
     });
-  }, [currentPath]);
+  }, [currentPath, isAdminSectionRoute]);
 
   const handleStartQuiz = (config: ActiveQuizConfig) => {
     setActiveQuiz(config);
@@ -315,7 +336,7 @@ function BrainBuzzShell() {
       setAdminManageSection(section);
       setAdminSectionTriggerKey((k) => k + 1);
       if (route === 'manage') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'auto' });
       } else {
         navigateWithCurtain('manage');
       }
@@ -342,7 +363,11 @@ function BrainBuzzShell() {
         }}
       />
 
-      <main id="bb-main" key={currentPath} className="flex-1">
+      <main
+        id="bb-main"
+        key={isAdminSectionRoute ? 'admin-workspace' : currentPath}
+        className={`flex-1 ${isAdminSectionRoute ? 'bb-no-slide' : ''}`}
+      >
         {paymentBanner && (
           <div className="w-full px-4 sm:px-6 lg:px-10 pt-5">
             <div

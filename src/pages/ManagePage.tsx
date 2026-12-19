@@ -5,6 +5,7 @@ import {
   ClipboardList,
   Copy,
   Download,
+  ExternalLink,
   FileText,
   FileUp,
   Inbox,
@@ -28,8 +29,10 @@ import {
   ALL_GRADES,
   BOARDS,
   CHAPTERS_BY_SUBJECT,
+  PAPER_CATEGORY_OPTIONS,
   SUBJECTS,
   getGradesForBoard,
+  getGradesForPaperCategory,
 } from '../data/syllabusData';
 import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
@@ -39,6 +42,7 @@ import {
   trBoard,
   trDifficulty,
   trGrade,
+  trPaperCategory,
   trPaperType,
   trQuestionLang,
   trResourceType,
@@ -52,6 +56,7 @@ import {
   type BlogPost,
   type ClassPaper,
   type Difficulty,
+  type PaperCategory,
   type PaperSection,
   type PaperType,
   type Question,
@@ -171,6 +176,7 @@ export const ManagePage: React.FC<ManagePageProps> = ({
     addClassPaper,
     updateClassPaper,
     deleteClassPaper,
+    uploadClassPaperFile,
     addStudyResource,
     updateStudyResource,
     deleteStudyResource,
@@ -196,7 +202,9 @@ export const ManagePage: React.FC<ManagePageProps> = ({
     onSectionChange?.(tab);
   }, [tab, onSectionChange]);
   const paperFormRef = useRef<HTMLFormElement | null>(null);
+  const paperFileInputRef = useRef<HTMLInputElement | null>(null);
   const resourceFormRef = useRef<HTMLFormElement | null>(null);
+  const resourceFileInputRef = useRef<HTMLInputElement | null>(null);
   const blogFormRef = useRef<HTMLFormElement | null>(null);
 
   // Available standards, boards, and studio sections for the current user
@@ -339,6 +347,14 @@ export const ManagePage: React.FC<ManagePageProps> = ({
 
   const isQuestionTab =
     tab === 'questions-mcqs' || tab === 'questions-quiz' || tab === 'questions-exams';
+  const isAdminOperationsTab =
+    tab === 'users' || tab === 'finance' || tab === 'reports';
+  const isMainContentTab =
+    tab === 'papers' ||
+    tab === 'resources' ||
+    tab === 'blog' ||
+    tab === 'grading' ||
+    tab === 'inbox';
 
   // Question form state (Create + Edit/Update)
   const [editingQuestionId, setEditingQuestionId] = useState<string | null>(null);
@@ -448,6 +464,7 @@ export const ManagePage: React.FC<ManagePageProps> = ({
   // Class & Past Papers form state (Create + Edit/Update + Multi-section)
   const [editingPaperId, setEditingPaperId] = useState<string | null>(null);
   const [pTitle, setPTitle] = useState('');
+  const [pCategory, setPCategory] = useState<PaperCategory>('Standard / Board Papers');
   const [pBoard, setPBoard] = useState('Sindh Board');
   const [pGrade, setPGrade] = useState('Grade 10');
   const [pSubject, setPSubject] = useState('Physics');
@@ -457,26 +474,41 @@ export const ManagePage: React.FC<ManagePageProps> = ({
   const [pTotalMarks, setPTotalMarks] = useState(85);
   const [pPublished, setPPublished] = useState(true);
   const [pSections, setPSections] = useState<EditablePaperSection[]>([INITIAL_PAPER_SECTION]);
+  const [pFileUrl, setPFileUrl] = useState('');
+  const [pFileName, setPFileName] = useState('');
+  const [pUploading, setPUploading] = useState(false);
   const [pMsg, setPMsg] = useState('');
   const [pError, setPError] = useState('');
   const [pSaving, setPSaving] = useState(false);
   const [pFilterSearch, setPFilterSearch] = useState('');
+  const [pFilterCategory, setPFilterCategory] = useState<PaperCategory | ''>('');
   const [pFilterType, setPFilterType] = useState('');
   const [pFilterBoard, setPFilterBoard] = useState('');
 
-  const availablePGrades = useMemo(() => getGradesForBoard(pBoard), [pBoard]);
+  const availablePGrades = useMemo(
+    () => getGradesForPaperCategory(pBoard, pCategory),
+    [pBoard, pCategory]
+  );
 
   const filteredPapers = useMemo(() => {
     const s = pFilterSearch.trim().toLowerCase();
     return papers.filter((p) => {
+      if (pFilterCategory && (p.paperCategory || 'Standard / Board Papers') !== pFilterCategory) {
+        return false;
+      }
       if (pFilterType && p.paperType !== pFilterType) return false;
       if (pFilterBoard && p.board !== pFilterBoard) return false;
-      if (s && !`${p.title} ${p.subject} ${p.board} ${p.year}`.toLowerCase().includes(s)) {
+      if (
+        s &&
+        !`${p.title} ${p.paperCategory || ''} ${p.subject} ${p.board} ${p.grade} ${p.year}`
+          .toLowerCase()
+          .includes(s)
+      ) {
         return false;
       }
       return true;
     });
-  }, [papers, pFilterSearch, pFilterType, pFilterBoard]);
+  }, [papers, pFilterSearch, pFilterCategory, pFilterType, pFilterBoard]);
 
   // Study Resources form state (Create + Edit/Update)
   const [editingResourceId, setEditingResourceId] = useState<string | null>(null);
@@ -730,12 +762,47 @@ export const ManagePage: React.FC<ManagePageProps> = ({
   };
 
   // Papers handlers
+  const handlePaperFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPMsg('');
+    setPError('');
+    setPUploading(true);
+    try {
+      const uploaded = await uploadClassPaperFile(file);
+      setPFileUrl(uploaded.fileUrl);
+      setPFileName(uploaded.fileName);
+      setPMsg(
+        t(
+          `✓ Uploaded question paper file: ${uploaded.fileName}`,
+          `✓ سوالنامہ فائل کامیابی سے اپ لوڈ ہو گئی: ${uploaded.fileName}`
+        )
+      );
+    } catch (err) {
+      setPError(
+        err instanceof Error
+          ? err.message
+          : t('Question paper upload failed.', 'سوالنامہ فائل اپ لوڈ ناکام رہی۔')
+      );
+    } finally {
+      setPUploading(false);
+      if (paperFileInputRef.current) {
+        paperFileInputRef.current.value = '';
+      }
+    }
+  };
+
   const resetPaperEditor = () => {
     setEditingPaperId(null);
     setPTitle('');
     setPSections([{ ...INITIAL_PAPER_SECTION }]);
+    setPFileUrl('');
+    setPFileName('');
     setPPublished(true);
     setPError('');
+    if (paperFileInputRef.current) {
+      paperFileInputRef.current.value = '';
+    }
   };
 
   const loadPaperIntoForm = (paper: ClassPaper, asClone: boolean) => {
@@ -743,6 +810,7 @@ export const ManagePage: React.FC<ManagePageProps> = ({
     setPError('');
     setEditingPaperId(asClone ? null : paper.id);
     setPTitle(asClone ? `${paper.title} (Copy)` : paper.title);
+    setPCategory(paper.paperCategory || 'Standard / Board Papers');
     setPBoard(paper.board);
     setPGrade(paper.grade);
     setPSubject(paper.subject);
@@ -751,6 +819,8 @@ export const ManagePage: React.FC<ManagePageProps> = ({
     setPDuration(paper.durationMinutes);
     setPTotalMarks(paper.totalMarks);
     setPPublished(paper.isPublished);
+    setPFileUrl(paper.fileUrl || '');
+    setPFileName(paper.fileName || '');
     setPSections(
       paper.sections.length > 0
         ? paper.sections.map((s) => ({
@@ -765,6 +835,7 @@ export const ManagePage: React.FC<ManagePageProps> = ({
 
   const applyPaperPreset = (type: PaperType, isCompetitive = false) => {
     setEditingPaperId(null);
+    setPCategory('Standard / Board Papers');
     setPType(type);
     if (isCompetitive) {
       setPBoard('Competitive Exams');
@@ -790,18 +861,33 @@ export const ManagePage: React.FC<ManagePageProps> = ({
       }))
       .filter((s) => s.items.length > 0);
 
-    if (pTitle.trim().length < 3 || parsedSections.length === 0) {
+    if (pTitle.trim().length < 3 || (parsedSections.length === 0 && !pFileUrl)) {
       setPError(
         t(
-          'Enter a paper title (3+ chars) and at least one question/line inside a section.',
-          'پرچے کا عنوان (کم از کم 3 حروف) اور کم از کم ایک سوال یا سطر درج کریں۔'
+          'Enter a paper title (3+ chars) and either upload a Question Paper file or add at least one question/line inside a section.',
+          'پرچے کا عنوان (کم از کم 3 حروف) درج کریں اور سوالنامہ فائل اپ لوڈ کریں یا سیکشن میں کم از کم ایک سوال لکھیں۔'
         )
       );
       return;
     }
 
+    const finalSections: PaperSection[] =
+      parsedSections.length > 0
+        ? parsedSections
+        : [
+            {
+              heading: t('Uploaded Question Paper', 'اپ لوڈ کردہ سوالنامہ'),
+              instructions: t(
+                'Open or download the attached question paper file.',
+                'منسلک سوالنامہ فائل کھولیں یا ڈاؤن لوڈ کریں۔'
+              ),
+              items: [],
+            },
+          ];
+
     const payload = {
       title: pTitle,
+      paperCategory: pCategory,
       board: pBoard,
       grade: pGrade,
       subject: pSubject,
@@ -809,7 +895,9 @@ export const ManagePage: React.FC<ManagePageProps> = ({
       paperType: pType,
       durationMinutes: pDuration,
       totalMarks: pTotalMarks,
-      sections: parsedSections,
+      sections: finalSections,
+      fileUrl: pFileUrl || undefined,
+      fileName: pFileName || undefined,
       isPublished: pPublished,
     };
 
@@ -852,6 +940,9 @@ export const ManagePage: React.FC<ManagePageProps> = ({
       setRMsg(err instanceof Error ? err.message : t('File upload failed.', 'فائل اپ لوڈ ناکام رہی۔'));
     } finally {
       setRUploading(false);
+      if (resourceFileInputRef.current) {
+        resourceFileInputRef.current.value = '';
+      }
     }
   };
 
@@ -863,6 +954,9 @@ export const ManagePage: React.FC<ManagePageProps> = ({
     setRFileUrl('');
     setRFileName('');
     setRPublished(true);
+    if (resourceFileInputRef.current) {
+      resourceFileInputRef.current.value = '';
+    }
   };
 
   const loadResourceIntoForm = (res: StudyResource, asClone: boolean) => {
@@ -1048,15 +1142,29 @@ export const ManagePage: React.FC<ManagePageProps> = ({
         <div>
           <h1 className="a text-3xl sm:text-4xl font-extrabold tracking-tight m-0">
             {isAdmin
-              ? t('Admin Console', 'ایڈمن کنسول')
+              ? isQuestionTab
+                ? t('Questions Bank', 'سوالات کا بینک')
+                : isAdminOperationsTab
+                ? t('Users, Finance & Reports', 'صارفین، مالیات اور رپورٹس')
+                : t('Papers & Content', 'پرچے اور مواد')
               : t('Teacher Studio', 'ٹیچر اسٹوڈیو')}
           </h1>
           <p className="a text-sm text-[var(--mut)] mt-1 m-0">
             {isAdmin
-              ? t(
-                  'Organized by website sections: manage MCQs, Online Quiz pools, CSS/NCCIA Prep, Past Papers, Study Resources, Blogs, and Student Grading.',
-                  'ویب سائٹ کے مرکزی سیکشنز کے مطابق ترتیب دیا گیا: MCQs، آن لائن کوئز، CSS/NCCIA تیاری، پرانے پرچے، اسٹڈی نوٹس، بلاگ اور گریڈنگ منظم کریں۔'
-                )
+              ? isQuestionTab
+                ? t(
+                    'Manage MCQs across all boards, classes, and subjects — add, update, edit, clone, or delete questions.',
+                    'تمام بورڈز، جماعتوں اور مضامین کے MCQs منظم کریں — سوالات شامل، اپڈیٹ، ترمیم یا حذف کریں۔'
+                  )
+                : isAdminOperationsTab
+                ? t(
+                    'Manage Students, Teachers & Parents, monitor automatic fee sync, payouts & expenses, and generate financial/enrollment reports.',
+                    'طلباء، اساتذہ اور والدین کا انتظام کریں، فیس وصولی و اخراجات دیکھیں اور تفصیلی رپورٹس بنائیں۔'
+                  )
+                : t(
+                    'Manage Past & Class Papers, Study Resources, Blog & What\'s New, Student Grading, and Contact Inbox.',
+                    'پرانے اور کلاس پرچے، اسٹڈی نوٹس، بلاگ و اعلانات، جوابات کی جانچ اور رابطہ ان باکس منظم کریں۔'
+                  )
               : `${t('Assigned Standards:', 'تفویض کردہ جماعتیں:')} ${
                   permittedGrades.length
                     ? permittedGrades.map((g) => trGrade(g, isUrdu)).join('، ')
@@ -1066,32 +1174,51 @@ export const ManagePage: React.FC<ManagePageProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-5 text-xs font-bold text-[var(--mut)] tabular-nums">
-          <span>
-            <strong className="text-[var(--ink)]">{questions.length}</strong>{' '}
-            {t('Questions', 'سوالات')} ({liveQuestionCount} {t('live', 'لائیو')})
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            <strong className="text-[var(--ink)]">{papers.length}</strong>{' '}
-            {t('Papers', 'پرچے')}
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            <strong className="text-[var(--ink)]">{studyResources.length}</strong>{' '}
-            {t('Resources', 'نوٹس')}
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            <strong className="text-[var(--ink)]">{attempts.length}</strong>{' '}
-            {t('Submissions', 'ٹیسٹ')}
-          </span>
+          {(!isAdmin || isQuestionTab) && (
+            <span>
+              <strong className="text-[var(--ink)]">{questions.length}</strong>{' '}
+              {t('Questions', 'سوالات')} ({liveQuestionCount} {t('live', 'لائیو')})
+            </span>
+          )}
+          {isAdmin && isAdminOperationsTab && (
+            <>
+              <span>
+                <strong className="text-[var(--ink)]">{allUsers.length}</strong>{' '}
+                {t('Users', 'صارفین')}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                <strong className="text-[var(--ink)]">{financeRecords.length}</strong>{' '}
+                {t('Finance Records', 'مالیاتی ریکارڈ')}
+              </span>
+            </>
+          )}
+          {(!isAdmin || isMainContentTab) && (
+            <>
+              {!isAdmin && <span aria-hidden="true">·</span>}
+              <span>
+                <strong className="text-[var(--ink)]">{papers.length}</strong>{' '}
+                {t('Papers', 'پرچے')}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                <strong className="text-[var(--ink)]">{studyResources.length}</strong>{' '}
+                {t('Resources', 'نوٹس')}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                <strong className="text-[var(--ink)]">{attempts.length}</strong>{' '}
+                {t('Submissions', 'ٹیسٹ')}
+              </span>
+            </>
+          )}
         </div>
       </div>
 
       {/* Separated Workspace Switchers */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-        {questionTabs.length > 0 && (
-          <div className={`${isAdmin ? 'xl:col-span-4' : 'xl:col-span-5'} rounded-2xl border border-[var(--ln)] bg-[var(--surface)] p-3.5 space-y-2.5`}>
+        {questionTabs.length > 0 && (!isAdmin || isQuestionTab) && (
+          <div className={`${isAdmin ? 'xl:col-span-12' : 'xl:col-span-5'} rounded-2xl border border-[var(--ln)] bg-[var(--surface)] p-3.5 space-y-2.5`}>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-extrabold text-[var(--co)]">
                 <ClipboardList className="w-4 h-4 shrink-0" />
@@ -1120,8 +1247,8 @@ export const ManagePage: React.FC<ManagePageProps> = ({
           </div>
         )}
 
-        {isAdmin && adminOperationsTabs.length > 0 && (
-          <div className="xl:col-span-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface)] p-3.5 space-y-2.5">
+        {isAdmin && adminOperationsTabs.length > 0 && isAdminOperationsTab && (
+          <div className="xl:col-span-12 rounded-2xl border border-[var(--ln)] bg-[var(--surface)] p-3.5 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-extrabold text-[var(--su)]">
                 <Users className="w-4 h-4 shrink-0 text-[var(--co)]" />
@@ -1153,11 +1280,11 @@ export const ManagePage: React.FC<ManagePageProps> = ({
           </div>
         )}
 
-        {mainSectionTabs.length > 0 && (
+        {mainSectionTabs.length > 0 && (!isAdmin || isMainContentTab) && (
           <div
             className={`${
               isAdmin
-                ? 'xl:col-span-4'
+                ? 'xl:col-span-12'
                 : questionTabs.length > 0
                 ? 'xl:col-span-7'
                 : 'xl:col-span-12'
@@ -2074,12 +2201,12 @@ export const ManagePage: React.FC<ManagePageProps> = ({
             <form
               ref={paperFormRef}
               onSubmit={handleSavePaper}
-              className={`bb-panel a lg:col-span-6 space-y-3.5 ${
+              className={`bb-panel a lg:col-span-6 p-4 sm:p-5 space-y-2.5 ${
                 editingPaperId ? 'ring-2 ring-[var(--co)]' : ''
               }`}
             >
               <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--ln)]">
-                <h2 className="text-xl font-extrabold m-0">
+                <h2 className="text-lg font-extrabold m-0">
                   {editingPaperId
                     ? t('Update Class / Past Paper', 'پرچہ اپڈیٹ کریں')
                     : t('Publish New Past / Class Paper', 'نیا پرانا یا کلاس پیپر شائع کریں')}
@@ -2093,7 +2220,7 @@ export const ManagePage: React.FC<ManagePageProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-bold mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                   {t('Paper Title', 'پرچے کا عنوان')}
                 </label>
                 <input
@@ -2104,24 +2231,56 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                     'e.g. BSEK Grade 10 Physics Past Paper (2025) or CSS MPT Past Paper',
                     'مثلاً سندھ بورڈ جماعت دہم فزکس پرانا پرچہ 2025'
                   )}
-                  className="bb-input text-sm"
+                  className="bb-input bb-input-sm h-9"
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-bold mb-1">{t('Board', 'بورڈ')}</label>
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
+                    {t('Paper Series', 'پیپر سیریز')}
+                  </label>
+                  <select
+                    value={pCategory}
+                    onChange={(e) => {
+                      const nextCat = e.target.value as PaperCategory;
+                      setPCategory(nextCat);
+                      const nextBoard =
+                        nextCat !== 'Standard / Board Papers' && pBoard === 'Sindh Board'
+                          ? 'O & A Level'
+                          : pBoard;
+                      if (nextBoard !== pBoard) {
+                        setPBoard(nextBoard);
+                      }
+                      const nextGrades = getGradesForPaperCategory(nextBoard, nextCat);
+                      if (!nextGrades.includes(pGrade)) {
+                        setPGrade(nextGrades[0] || 'AS & A Level');
+                      }
+                    }}
+                    className="bb-input bb-input-sm h-9"
+                  >
+                    {PAPER_CATEGORY_OPTIONS.map((c) => (
+                      <option key={c.value} value={c.value}>
+                        {trPaperCategory(c.label, isUrdu)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
+                    {t('Board', 'بورڈ')}
+                  </label>
                   <select
                     value={pBoard}
                     onChange={(e) => {
                       const nextBoard = e.target.value;
                       setPBoard(nextBoard);
-                      const nextGrades = getGradesForBoard(nextBoard);
+                      const nextGrades = getGradesForPaperCategory(nextBoard, pCategory);
                       if (!nextGrades.includes(pGrade)) {
                         setPGrade(nextGrades[0] || 'General');
                       }
                     }}
-                    className="bb-input text-sm"
+                    className="bb-input bb-input-sm h-9"
                   >
                     {BOARDS.map((b) => (
                       <option key={b.name} value={b.name}>
@@ -2130,12 +2289,17 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                     ))}
                   </select>
                 </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-bold mb-1">{t('Grade', 'جماعت')}</label>
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
+                    {t('Grade', 'جماعت')}
+                  </label>
                   <select
                     value={pGrade}
                     onChange={(e) => setPGrade(e.target.value)}
-                    className="bb-input text-sm"
+                    className="bb-input bb-input-sm h-9"
                   >
                     {availablePGrades.map((g) => (
                       <option key={g} value={g}>
@@ -2145,11 +2309,13 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">{t('Subject', 'مضمون')}</label>
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
+                    {t('Subject', 'مضمون')}
+                  </label>
                   <select
                     value={pSubject}
                     onChange={(e) => setPSubject(e.target.value)}
-                    className="bb-input text-sm"
+                    className="bb-input bb-input-sm h-9"
                   >
                     {SUBJECTS.map((s) => (
                       <option key={s.name} value={s.name}>
@@ -2160,22 +2326,26 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <div>
-                  <label className="block text-xs font-bold mb-1">{t('Year', 'سال')}</label>
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
+                    {t('Year', 'سال')}
+                  </label>
                   <input
                     type="text"
                     value={pYear}
                     onChange={(e) => setPYear(e.target.value)}
-                    className="bb-input text-sm"
+                    className="bb-input bb-input-sm h-9"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">{t('Paper Type', 'قسم')}</label>
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
+                    {t('Paper Type', 'قسم')}
+                  </label>
                   <select
                     value={pType}
                     onChange={(e) => setPType(e.target.value as PaperType)}
-                    className="bb-input text-sm"
+                    className="bb-input bb-input-sm h-9"
                   >
                     <option value="Past Paper">{trPaperType('Past Paper', isUrdu)}</option>
                     <option value="Model Paper">{trPaperType('Model Paper', isUrdu)}</option>
@@ -2184,33 +2354,37 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">{t('Mins', 'منٹ')}</label>
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
+                    {t('Mins', 'منٹ')}
+                  </label>
                   <input
                     type="number"
                     min={5}
                     max={360}
                     value={pDuration}
                     onChange={(e) => setPDuration(Number(e.target.value))}
-                    className="bb-input text-sm"
+                    className="bb-input bb-input-sm h-9"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">{t('Marks', 'نمبر')}</label>
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
+                    {t('Marks', 'نمبر')}
+                  </label>
                   <input
                     type="number"
                     min={5}
                     max={500}
                     value={pTotalMarks}
                     onChange={(e) => setPTotalMarks(Number(e.target.value))}
-                    className="bb-input text-sm"
+                    className="bb-input bb-input-sm h-9"
                   />
                 </div>
               </div>
 
               {/* Multi-section paper builder */}
-              <div className="space-y-3">
+              <div className="space-y-2 pt-0.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold">
+                  <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--mut)]">
                     {t(`Paper Sections (${pSections.length})`, `پرچے کے حصے (${pSections.length})`)}
                   </span>
                   {pSections.length < 10 && (
@@ -2226,7 +2400,7 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                           },
                         ])
                       }
-                      className="text-xs font-bold text-[var(--te)] bg-transparent border-0 cursor-pointer"
+                      className="text-xs font-bold text-[var(--te)] bg-transparent border-0 cursor-pointer p-0"
                     >
                       + {t('Add Section', 'نیا سیکشن شامل کریں')}
                     </button>
@@ -2236,10 +2410,10 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                 {pSections.map((sec, idx) => (
                   <div
                     key={idx}
-                    className="p-3.5 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-2.5"
+                    className="p-2.5 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-extrabold text-[var(--co)]">
+                      <span className="text-[11px] font-extrabold text-[var(--co)]">
                         {t(`Section ${idx + 1}`, `سیکشن ${idx + 1}`)}
                       </span>
                       {pSections.length > 1 && (
@@ -2248,38 +2422,40 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                           onClick={() =>
                             setPSections((prev) => prev.filter((_, sIdx) => sIdx !== idx))
                           }
-                          className="text-xs font-bold text-rose-500 bg-transparent border-0 cursor-pointer"
+                          className="text-[11px] font-bold text-rose-500 bg-transparent border-0 cursor-pointer p-0"
                         >
                           {t('Remove', 'ہٹائیں')}
                         </button>
                       )}
                     </div>
-                    <input
-                      type="text"
-                      value={sec.heading}
-                      onChange={(e) =>
-                        setPSections((prev) =>
-                          prev.map((s, i) => (i === idx ? { ...s, heading: e.target.value } : s))
-                        )
-                      }
-                      placeholder={t('Section Heading', 'سیکشن کا عنوان')}
-                      className="bb-input text-xs"
-                    />
-                    <input
-                      type="text"
-                      value={sec.instructions}
-                      onChange={(e) =>
-                        setPSections((prev) =>
-                          prev.map((s, i) =>
-                            i === idx ? { ...s, instructions: e.target.value } : s
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        value={sec.heading}
+                        onChange={(e) =>
+                          setPSections((prev) =>
+                            prev.map((s, i) => (i === idx ? { ...s, heading: e.target.value } : s))
                           )
-                        )
-                      }
-                      placeholder={t('Instructions', 'ہدایات')}
-                      className="bb-input text-xs"
-                    />
+                        }
+                        placeholder={t('Section Heading', 'سیکشن کا عنوان')}
+                        className="bb-input bb-input-sm h-8 text-xs"
+                      />
+                      <input
+                        type="text"
+                        value={sec.instructions}
+                        onChange={(e) =>
+                          setPSections((prev) =>
+                            prev.map((s, i) =>
+                              i === idx ? { ...s, instructions: e.target.value } : s
+                            )
+                          )
+                        }
+                        placeholder={t('Instructions', 'ہدایات')}
+                        className="bb-input bb-input-sm h-8 text-xs"
+                      />
+                    </div>
                     <textarea
-                      rows={3}
+                      rows={2}
                       value={sec.itemsRaw}
                       onChange={(e) =>
                         setPSections((prev) =>
@@ -2290,72 +2466,143 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                         'Questions / Topics (one per line)...',
                         'سوالات / موضوعات (فی سطر ایک)...'
                       )}
-                      className="bb-input text-xs"
+                      className="bb-input bb-input-sm text-xs resize-y"
                     />
                   </div>
                 ))}
               </div>
 
-              <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
+              {/* Upload Question Paper File */}
+              <div className="p-2.5 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 text-xs font-bold">
+                    <FileUp className="w-3.5 h-3.5 text-[var(--co)] shrink-0" />
+                    <span>
+                      {t(
+                        'Question Paper File (PDF, Word, Image — max 10 MB)',
+                        'سوالنامہ فائل (PDF، Word یا تصویر — زیادہ سے زیادہ 10 MB)'
+                      )}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => paperFileInputRef.current?.click()}
+                    disabled={pUploading || pSaving}
+                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-bold bg-[var(--te)] text-white border-0 cursor-pointer hover:opacity-90 disabled:opacity-60"
+                  >
+                    <FileUp className="w-3.5 h-3.5" />
+                    <span>
+                      {pUploading
+                        ? t('Uploading...', 'اپ لوڈ ہو رہا ہے...')
+                        : pFileName
+                        ? t('Change File', 'فائل تبدیل کریں')
+                        : t('Upload File', 'فائل اپ لوڈ کریں')}
+                    </span>
+                  </button>
+                </div>
+
                 <input
-                  type="checkbox"
-                  checked={pPublished}
-                  onChange={(e) => setPPublished(e.target.checked)}
-                  className="w-4 h-4 accent-[var(--te)]"
+                  ref={paperFileInputRef}
+                  type="file"
+                  accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,.webp"
+                  onChange={handlePaperFileUpload}
+                  disabled={pUploading}
+                  className="hidden"
                 />
-                <span>{t('Published on website', 'ویب سائٹ پر شائع کریں')}</span>
-              </label>
+
+                {pFileName && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--ln)] text-xs font-bold">
+                    <a
+                      href={pFileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-emerald-500 no-underline hover:underline"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate max-w-[260px]">{pFileName}</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPFileUrl('');
+                        setPFileName('');
+                        if (paperFileInputRef.current) {
+                          paperFileInputRef.current.value = '';
+                        }
+                      }}
+                      className="text-rose-500 bg-transparent border-0 cursor-pointer text-xs font-bold p-0"
+                    >
+                      {t('Remove file', 'فائل ہٹائیں')}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={pPublished}
+                    onChange={(e) => setPPublished(e.target.checked)}
+                    className="w-4 h-4 accent-[var(--te)]"
+                  />
+                  <span>{t('Published on website', 'ویب سائٹ پر شائع کریں')}</span>
+                </label>
+
+                <button type="submit" disabled={pSaving || pUploading} className="bb-btn sm">
+                  {editingPaperId ? (
+                    <CheckCircle2 className="w-4 h-4" />
+                  ) : (
+                    <Plus className="w-4 h-4" />
+                  )}
+                  <span>
+                    {pSaving
+                      ? t('Saving...', 'محفوظ ہو رہا ہے...')
+                      : editingPaperId
+                      ? t('Update Paper', 'پرچہ اپڈیٹ کریں')
+                      : t('Publish Paper', 'پرچہ شائع کریں')}
+                  </span>
+                </button>
+              </div>
 
               {pError && <p className="text-xs font-bold text-rose-500 m-0">{pError}</p>}
               {pMsg && <p className="text-xs font-bold text-emerald-500 m-0">{pMsg}</p>}
-
-              <button type="submit" disabled={pSaving} className="bb-btn sm">
-                {editingPaperId ? (
-                  <CheckCircle2 className="w-4 h-4" />
-                ) : (
-                  <Plus className="w-4 h-4" />
-                )}
-                <span>
-                  {pSaving
-                    ? t('Saving...', 'محفوظ ہو رہا ہے...')
-                    : editingPaperId
-                    ? t('Update Paper', 'پرچہ اپڈیٹ کریں')
-                    : t('Publish Paper', 'پرچہ شائع کریں')}
-                </span>
-              </button>
             </form>
 
             {/* Right: Filter & Update Published Papers */}
-            <div className="bb-panel a lg:col-span-6 space-y-3">
-              <h2 className="text-xl font-extrabold m-0">
-                {t(
-                  `Past & Class Papers (${filteredPapers.length})`,
-                  `شائع شدہ پرچے (${filteredPapers.length})`
-                )}
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pb-2 border-b border-[var(--ln)]">
+            <div className="bb-panel a lg:col-span-6 p-4 sm:p-5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--ln)]">
+                <h2 className="text-lg font-extrabold m-0">
+                  {t(
+                    `Past & Class Papers (${filteredPapers.length})`,
+                    `شائع شدہ پرچے (${filteredPapers.length})`
+                  )}
+                </h2>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                 <input
                   type="text"
                   value={pFilterSearch}
                   onChange={(e) => setPFilterSearch(e.target.value)}
                   placeholder={t('Search paper title...', 'پرچے کا عنوان تلاش کریں...')}
-                  className="bb-input text-xs py-1.5"
+                  className="bb-input bb-input-sm h-8 text-xs"
                 />
                 <select
-                  value={pFilterType}
-                  onChange={(e) => setPFilterType(e.target.value)}
-                  className="bb-input text-xs py-1.5"
+                  value={pFilterCategory}
+                  onChange={(e) => setPFilterCategory(e.target.value as PaperCategory | '')}
+                  className="bb-input bb-input-sm h-8 text-xs"
                 >
-                  <option value="">{t('All Paper Types', 'تمام اقسام')}</option>
-                  <option value="Past Paper">{trPaperType('Past Paper', isUrdu)}</option>
-                  <option value="Model Paper">{trPaperType('Model Paper', isUrdu)}</option>
-                  <option value="Guess Paper">{trPaperType('Guess Paper', isUrdu)}</option>
-                  <option value="Syllabus Guide">{trPaperType('Syllabus Guide', isUrdu)}</option>
+                  <option value="">{t('All Paper Series', 'تمام پیپر سیریز')}</option>
+                  {PAPER_CATEGORY_OPTIONS.map((c) => (
+                    <option key={c.value} value={c.value}>
+                      {trPaperCategory(c.label, isUrdu)}
+                    </option>
+                  ))}
                 </select>
                 <select
                   value={pFilterBoard}
                   onChange={(e) => setPFilterBoard(e.target.value)}
-                  className="bb-input text-xs py-1.5"
+                  className="bb-input bb-input-sm h-8 text-xs"
                 >
                   <option value="">{t('All Boards', 'تمام بورڈز')}</option>
                   {BOARDS.map((b) => (
@@ -2364,20 +2611,39 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                     </option>
                   ))}
                 </select>
+                <select
+                  value={pFilterType}
+                  onChange={(e) => setPFilterType(e.target.value)}
+                  className="bb-input bb-input-sm h-8 text-xs"
+                >
+                  <option value="">{t('All Paper Types', 'تمام اقسام')}</option>
+                  <option value="Past Paper">{trPaperType('Past Paper', isUrdu)}</option>
+                  <option value="Model Paper">{trPaperType('Model Paper', isUrdu)}</option>
+                  <option value="Guess Paper">{trPaperType('Guess Paper', isUrdu)}</option>
+                  <option value="Syllabus Guide">{trPaperType('Syllabus Guide', isUrdu)}</option>
+                </select>
               </div>
 
-              <div className="space-y-2.5 max-h-[680px] overflow-y-auto pe-1">
+              <div className="space-y-2 max-h-[620px] overflow-y-auto pe-1">
                 {filteredPapers.map((p) => {
                   const isSeed = p.id.startsWith('paper_');
                   return (
                     <div
                       key={p.id}
-                      className={`p-3.5 rounded-2xl border bg-[var(--surface-alt)] space-y-2 ${
+                      className={`p-2.5 rounded-xl border bg-[var(--surface-alt)] space-y-1.5 ${
                         editingPaperId === p.id ? 'border-[var(--co)]' : 'border-[var(--ln)]'
                       }`}
                     >
                       <div>
                         <div className="text-[11px] font-semibold text-[var(--mut)]">
+                          {p.paperCategory && p.paperCategory !== 'Standard / Board Papers' && (
+                            <>
+                              <span className="text-[var(--te)] font-bold">
+                                {trPaperCategory(p.paperCategory, isUrdu)}
+                              </span>{' '}
+                              ·{' '}
+                            </>
+                          )}
                           <span className="text-[var(--co)] font-bold">
                             {trBoard(p.board, isUrdu)}
                           </span>{' '}
@@ -2389,17 +2655,30 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                             ? t('Published', 'شائع شدہ')
                             : t('Draft', 'ڈرافٹ')}
                         </div>
-                        <div className="font-bold text-sm mt-0.5" dir="auto">
+                        <div className="font-bold text-sm mt-0.5 leading-snug" dir="auto">
                           {p.title}
                         </div>
+                        {p.fileUrl && (
+                          <div className="mt-1">
+                            <a
+                              href={p.fileUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--te)] no-underline hover:underline"
+                            >
+                              <ExternalLink className="w-3 h-3 shrink-0" />
+                              <span>{p.fileName || t('Attached Question Paper', 'منسلک سوالنامہ')}</span>
+                            </a>
+                          </div>
+                        )}
                       </div>
-                      <div className="flex flex-wrap gap-1.5 pt-1 border-t border-[var(--ln)]">
+                      <div className="flex flex-wrap gap-1.5 pt-1.5 border-t border-[var(--ln)]">
                         {!isSeed ? (
                           <>
                             <button
                               type="button"
                               onClick={() => loadPaperIntoForm(p, false)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--co)] cursor-pointer"
+                              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--co)] cursor-pointer"
                             >
                               <Pencil className="w-3 h-3 text-[var(--co)]" />
                               <span>{t('Edit', 'ترمیم')}</span>
@@ -2407,7 +2686,7 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                             <button
                               type="button"
                               onClick={() => loadPaperIntoForm(p, true)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--mut)] cursor-pointer"
+                              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--mut)] cursor-pointer"
                             >
                               <Copy className="w-3 h-3" />
                               <span>{t('Clone', 'نقل')}</span>
@@ -2419,7 +2698,7 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                                 deleteClassPaper(p.id);
                               }}
                               aria-label={t('Delete paper', 'پیپر حذف کریں')}
-                              className="ms-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-500 border-0 cursor-pointer"
+                              className="ms-auto inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-500 border-0 cursor-pointer"
                             >
                               <Trash2 className="w-3 h-3" />
                               <span>{t('Delete', 'حذف')}</span>
@@ -2429,7 +2708,7 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                           <button
                             type="button"
                             onClick={() => loadPaperIntoForm(p, true)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--te)] cursor-pointer"
+                            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--te)] cursor-pointer"
                           >
                             <Copy className="w-3 h-3" />
                             <span>{t('Customize Copy', 'کاپی بنا کر ترمیم کریں')}</span>
@@ -2449,16 +2728,16 @@ export const ManagePage: React.FC<ManagePageProps> = ({
           TAB: STUDY RESOURCES + FIREBASE STORAGE UPLOAD + EDIT
          ===================================================================== */}
       {tab === 'resources' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <form
             ref={resourceFormRef}
             onSubmit={handleSaveStudyResource}
-            className={`bb-panel a lg:col-span-6 space-y-3.5 ${
+            className={`bb-panel a lg:col-span-6 p-4 sm:p-5 space-y-2.5 ${
               editingResourceId ? 'ring-2 ring-[var(--co)]' : ''
             }`}
           >
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--ln)]">
-              <h2 className="text-xl font-extrabold m-0">
+              <h2 className="text-lg font-extrabold m-0">
                 {editingResourceId
                   ? t('Update Study Resource / Notes', 'اسٹڈی نوٹس اپڈیٹ کریں')
                   : t('Publish Study Resource / Notes', 'اسٹڈی نوٹس / مواد شائع کریں')}
@@ -2472,7 +2751,7 @@ export const ManagePage: React.FC<ManagePageProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1">
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                 {t('Resource Title', 'مواد کا عنوان')}
               </label>
               <input
@@ -2483,17 +2762,19 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                   'e.g. FSc Part I Physics Thermodynamics Formula Sheet',
                   'مثلاً ایف ایس سی حصہ اول فزکس فارمولا شیٹ'
                 )}
-                className="bb-input text-sm"
+                className="bb-input bb-input-sm h-9"
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label className="block text-xs font-bold mb-1">{t('Board', 'بورڈ')}</label>
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
+                  {t('Board', 'بورڈ')}
+                </label>
                 <select
                   value={rBoard}
                   onChange={(e) => setRBoard(e.target.value)}
-                  className="bb-input text-sm"
+                  className="bb-input bb-input-sm h-9"
                 >
                   {BOARDS.map((b) => (
                     <option key={b.name} value={b.name}>
@@ -2503,11 +2784,13 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">{t('Grade', 'جماعت')}</label>
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
+                  {t('Grade', 'جماعت')}
+                </label>
                 <select
                   value={rGrade}
                   onChange={(e) => setRGrade(e.target.value)}
-                  className="bb-input text-sm"
+                  className="bb-input bb-input-sm h-9"
                 >
                   {getGradesForBoard(rBoard).map((g) => (
                     <option key={g} value={g}>
@@ -2517,11 +2800,13 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">{t('Subject', 'مضمون')}</label>
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
+                  {t('Subject', 'مضمون')}
+                </label>
                 <select
                   value={rSubject}
                   onChange={(e) => setRSubject(e.target.value)}
-                  className="bb-input text-sm"
+                  className="bb-input bb-input-sm h-9"
                 >
                   {SUBJECTS.map((s) => (
                     <option key={s.name} value={s.name}>
@@ -2532,13 +2817,15 @@ export const ManagePage: React.FC<ManagePageProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label className="block text-xs font-bold mb-1">{t('Type', 'قسم')}</label>
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
+                  {t('Type', 'قسم')}
+                </label>
                 <select
                   value={rType}
                   onChange={(e) => setRType(e.target.value as ResourceType)}
-                  className="bb-input text-sm"
+                  className="bb-input bb-input-sm h-9"
                 >
                   <option value="Notes">{trResourceType('Notes', isUrdu)}</option>
                   <option value="Study Guide">{trResourceType('Study Guide', isUrdu)}</option>
@@ -2547,11 +2834,13 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">{t('Language', 'زبان')}</label>
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
+                  {t('Language', 'زبان')}
+                </label>
                 <select
                   value={rLanguage}
                   onChange={(e) => setRLanguage(e.target.value as QuestionLanguage)}
-                  className="bb-input text-sm"
+                  className="bb-input bb-input-sm h-9"
                 >
                   <option value="English">{t('English', 'انگریزی')}</option>
                   <option value="Urdu">{t('Urdu', 'اردو')}</option>
@@ -2559,7 +2848,7 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                   {t('Chapter (optional)', 'باب (اختیاری)')}
                 </label>
                 <input
@@ -2567,56 +2856,89 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                   value={rChapter}
                   onChange={(e) => setRChapter(e.target.value)}
                   placeholder={t('Chapter name', 'باب کا نام')}
-                  className="bb-input text-sm"
+                  className="bb-input bb-input-sm h-9"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1">
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                 {t('Notes / Study Content', 'نوٹس / تعلیمی مواد')}
               </label>
               <textarea
-                rows={5}
+                rows={3}
                 value={rContent}
                 onChange={(e) => setRContent(e.target.value)}
                 placeholder={t(
                   'Write concise notes, definitions, formulas, or exam tips...',
                   'مختصر نوٹس، تعریفیں، فارمولے یا امتحانی نکات لکھیں...'
                 )}
-                className="bb-input text-sm"
+                className="bb-input bb-input-sm text-xs resize-y"
               />
             </div>
 
-            <div className="p-3.5 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-2">
-              <label className="flex items-center gap-2 text-xs font-bold">
-                <FileUp className="w-4 h-4 text-[var(--te)]" />
-                <span>
-                  {t(
-                    'Optional PDF / Document Attachment (Firebase Storage, max 10 MB)',
-                    'اختیاری PDF / دستاویز منسلک کریں (زیادہ سے زیادہ 10 MB)'
-                  )}
-                </span>
-              </label>
+            <div className="p-2.5 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-xs font-bold">
+                  <FileUp className="w-3.5 h-3.5 text-[var(--co)] shrink-0" />
+                  <span>
+                    {t(
+                      'Optional PDF / Document Attachment (max 10 MB)',
+                      'اختیاری PDF / دستاویز منسلک کریں (زیادہ سے زیادہ 10 MB)'
+                    )}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => resourceFileInputRef.current?.click()}
+                  disabled={rUploading || rSaving}
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-bold bg-[var(--te)] text-white border-0 cursor-pointer hover:opacity-90 disabled:opacity-60"
+                >
+                  <FileUp className="w-3.5 h-3.5" />
+                  <span>
+                    {rUploading
+                      ? t('Uploading...', 'اپ لوڈ ہو رہا ہے...')
+                      : rFileName
+                      ? t('Change File', 'فائل تبدیل کریں')
+                      : t('Upload File', 'فائل اپ لوڈ کریں')}
+                  </span>
+                </button>
+              </div>
+
               <input
+                ref={resourceFileInputRef}
                 type="file"
                 accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"
                 onChange={handleResourceUpload}
                 disabled={rUploading}
-                className="text-xs block w-full"
+                className="hidden"
               />
+
               {rFileName && (
-                <div className="flex items-center justify-between text-xs font-bold text-emerald-500">
-                  <span>
-                    {t('Attached:', 'منسلک:')} {rFileName}
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--ln)] text-xs font-bold">
+                  {rFileUrl ? (
+                    <a
+                      href={rFileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-emerald-500 no-underline hover:underline"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate max-w-[260px]">{rFileName}</span>
+                    </a>
+                  ) : (
+                    <span className="text-emerald-500 truncate max-w-[260px]">{rFileName}</span>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
                       setRFileUrl('');
                       setRFileName('');
+                      if (resourceFileInputRef.current) {
+                        resourceFileInputRef.current.value = '';
+                      }
                     }}
-                    className="text-rose-500 bg-transparent border-0 cursor-pointer text-xs font-bold"
+                    className="text-rose-500 bg-transparent border-0 cursor-pointer text-xs font-bold p-0"
                   >
                     {t('Remove file', 'فائل ہٹائیں')}
                   </button>
@@ -2624,52 +2946,56 @@ export const ManagePage: React.FC<ManagePageProps> = ({
               )}
             </div>
 
-            <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
-              <input
-                type="checkbox"
-                checked={rPublished}
-                onChange={(e) => setRPublished(e.target.checked)}
-                className="w-4 h-4 accent-[var(--te)]"
-              />
-              <span>{t('Published on website', 'ویب سائٹ پر شائع کریں')}</span>
-            </label>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={rPublished}
+                  onChange={(e) => setRPublished(e.target.checked)}
+                  className="w-4 h-4 accent-[var(--te)]"
+                />
+                <span>{t('Published on website', 'ویب سائٹ پر شائع کریں')}</span>
+              </label>
+
+              <button type="submit" disabled={rSaving || rUploading} className="bb-btn sm">
+                {editingResourceId ? (
+                  <CheckCircle2 className="w-4 h-4" />
+                ) : (
+                  <Plus className="w-4 h-4" />
+                )}
+                <span>
+                  {rSaving
+                    ? t('Saving...', 'محفوظ ہو رہا ہے...')
+                    : editingResourceId
+                    ? t('Update Study Resource', 'اسٹڈی نوٹس اپڈیٹ کریں')
+                    : t('Publish Study Resource', 'اسٹڈی نوٹس شائع کریں')}
+                </span>
+              </button>
+            </div>
 
             {rMsg && <p className="text-xs font-bold text-[var(--te)] m-0">{rMsg}</p>}
-
-            <button type="submit" disabled={rSaving || rUploading} className="bb-btn sm">
-              {editingResourceId ? (
-                <CheckCircle2 className="w-4 h-4" />
-              ) : (
-                <Plus className="w-4 h-4" />
-              )}
-              <span>
-                {rSaving
-                  ? t('Saving...', 'محفوظ ہو رہا ہے...')
-                  : editingResourceId
-                  ? t('Update Study Resource', 'اسٹڈی نوٹس اپڈیٹ کریں')
-                  : t('Publish Study Resource', 'اسٹڈی نوٹس شائع کریں')}
-              </span>
-            </button>
           </form>
 
-          <div className="bb-panel a lg:col-span-6 space-y-3">
-            <h2 className="text-xl font-extrabold m-0">
-              {t(`Study Resources (${filteredResources.length})`, `اسٹڈی نوٹس (${filteredResources.length})`)}
-            </h2>
+          <div className="bb-panel a lg:col-span-6 p-4 sm:p-5 space-y-2.5">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--ln)]">
+              <h2 className="text-lg font-extrabold m-0">
+                {t(`Study Resources (${filteredResources.length})`, `اسٹڈی نوٹس (${filteredResources.length})`)}
+              </h2>
+            </div>
             <input
               type="text"
               value={rFilterSearch}
               onChange={(e) => setRFilterSearch(e.target.value)}
               placeholder={t('Search study resources...', 'اسٹڈی نوٹس تلاش کریں...')}
-              className="bb-input text-xs py-1.5"
+              className="bb-input bb-input-sm h-8 text-xs"
             />
-            <div className="space-y-2.5 max-h-[680px] overflow-y-auto pe-1">
+            <div className="space-y-2 max-h-[620px] overflow-y-auto pe-1">
               {filteredResources.map((r) => {
                 const isSeed = r.id.startsWith('res_');
                 return (
                   <div
                     key={r.id}
-                    className={`p-3.5 rounded-2xl border bg-[var(--surface-alt)] space-y-2 ${
+                    className={`p-2.5 rounded-xl border bg-[var(--surface-alt)] space-y-1.5 ${
                       editingResourceId === r.id ? 'border-[var(--co)]' : 'border-[var(--ln)]'
                     }`}
                   >
@@ -2681,17 +3007,30 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                         · {trBoard(r.board, isUrdu)} · {trGrade(r.grade, isUrdu)} ·{' '}
                         {trSubject(r.subject, isUrdu)}
                       </div>
-                      <div className="font-bold text-sm mt-0.5" dir="auto">
+                      <div className="font-bold text-sm mt-0.5 leading-snug" dir="auto">
                         {r.title}
                       </div>
+                      {r.fileUrl && (
+                        <div className="mt-1">
+                          <a
+                            href={r.fileUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--te)] no-underline hover:underline"
+                          >
+                            <ExternalLink className="w-3 h-3 shrink-0" />
+                            <span>{r.fileName || t('Attached Resource File', 'منسلک دستاویز')}</span>
+                          </a>
+                        </div>
+                      )}
                     </div>
-                    <div className="flex flex-wrap gap-1.5 pt-1 border-t border-[var(--ln)]">
+                    <div className="flex flex-wrap gap-1.5 pt-1.5 border-t border-[var(--ln)]">
                       {!isSeed ? (
                         <>
                           <button
                             type="button"
                             onClick={() => loadResourceIntoForm(r, false)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--ink)] cursor-pointer"
+                            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--co)] cursor-pointer"
                           >
                             <Pencil className="w-3 h-3 text-[var(--co)]" />
                             <span>{t('Edit', 'ترمیم')}</span>
@@ -2699,7 +3038,7 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                           <button
                             type="button"
                             onClick={() => loadResourceIntoForm(r, true)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--mut)] cursor-pointer"
+                            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--mut)] cursor-pointer"
                           >
                             <Copy className="w-3 h-3" />
                             <span>{t('Clone', 'نقل')}</span>
@@ -2711,7 +3050,7 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                               deleteStudyResource(r.id);
                             }}
                             aria-label={t('Delete study resource', 'اسٹڈی نوٹس حذف کریں')}
-                            className="ms-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-500 border-0 cursor-pointer"
+                            className="ms-auto inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-500 border-0 cursor-pointer"
                           >
                             <Trash2 className="w-3 h-3" />
                             <span>{t('Delete', 'حذف')}</span>
@@ -2721,7 +3060,7 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                         <button
                           type="button"
                           onClick={() => loadResourceIntoForm(r, true)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--te)] cursor-pointer"
+                          className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--te)] cursor-pointer"
                         >
                           <Copy className="w-3 h-3" />
                           <span>{t('Customize Copy', 'کاپی بنا کر ترمیم کریں')}</span>
@@ -2740,18 +3079,18 @@ export const ManagePage: React.FC<ManagePageProps> = ({
           TAB: BLOG & WHAT'S NEW (CREATE & UPDATE)
          ===================================================================== */}
       {tab === 'blog' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <form
             ref={blogFormRef}
             onSubmit={handleSaveBlogPost}
-            className={`bb-panel a lg:col-span-6 space-y-3.5 ${
+            className={`bb-panel a lg:col-span-6 p-4 sm:p-5 space-y-2.5 ${
               editingBlogId ? 'ring-2 ring-[var(--co)]' : ''
             }`}
           >
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--ln)]">
               <div className="flex items-center gap-2">
-                <Newspaper className="w-5 h-5 text-[var(--co)]" />
-                <h2 className="text-xl font-extrabold m-0">
+                <Newspaper className="w-4 h-4 text-[var(--co)] shrink-0" />
+                <h2 className="text-lg font-extrabold m-0">
                   {editingBlogId
                     ? t('Update Educational Article', 'تعلیمی مضمون اپڈیٹ کریں')
                     : t('Publish Educational Article', 'تعلیمی مضمون شائع کریں')}
@@ -2766,7 +3105,7 @@ export const ManagePage: React.FC<ManagePageProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1">
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                 {t('Article Title', 'مضمون کا عنوان')}
               </label>
               <input
@@ -2777,17 +3116,19 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                   'e.g. Federal Board 2026 Mathematics Paper Pattern Tips',
                   'مثلاً فیڈرل بورڈ 2026 ریاضی پیپر پیٹرن گائیڈ'
                 )}
-                className="bb-input text-sm"
+                className="bb-input bb-input-sm h-9"
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-xs font-bold mb-1">{t('Category', 'زمرہ')}</label>
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
+                  {t('Category', 'زمرہ')}
+                </label>
                 <select
                   value={bCategory}
                   onChange={(e) => setBCategory(e.target.value as BlogCategory)}
-                  className="bb-input text-sm"
+                  className="bb-input bb-input-sm h-9"
                 >
                   <option value="Study Guide">{trBlogCategory('Study Guide', isUrdu)}</option>
                   <option value="Exam Alert">{trBlogCategory('Exam Alert', isUrdu)}</option>
@@ -2796,11 +3137,13 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">{t('Language', 'زبان')}</label>
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
+                  {t('Language', 'زبان')}
+                </label>
                 <select
                   value={bLanguage}
                   onChange={(e) => setBLanguage(e.target.value as QuestionLanguage)}
-                  className="bb-input text-sm"
+                  className="bb-input bb-input-sm h-9"
                 >
                   <option value="English">{t('English', 'انگریزی')}</option>
                   <option value="Urdu">{t('Urdu', 'اردو')}</option>
@@ -2810,78 +3153,84 @@ export const ManagePage: React.FC<ManagePageProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1">{t('Summary', 'خلاصہ')}</label>
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
+                {t('Summary', 'خلاصہ')}
+              </label>
               <input
                 type="text"
                 value={bSummary}
                 onChange={(e) => setBSummary(e.target.value)}
                 placeholder={t('Short 1–2 sentence preview...', '1 سے 2 جملوں کا مختصر تعارف...')}
-                className="bb-input text-sm"
+                className="bb-input bb-input-sm h-9"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1">
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                 {t('Full Article Body', 'مکمل مضمون')}
               </label>
               <textarea
-                rows={6}
+                rows={4}
                 value={bContent}
                 onChange={(e) => setBContent(e.target.value)}
                 placeholder={t(
                   'Write the full educational article or announcement...',
                   'مکمل تعلیمی مضمون یا اعلان یہاں تحریر کریں...'
                 )}
-                className="bb-input text-sm"
+                className="bb-input bb-input-sm text-xs resize-y"
               />
             </div>
 
-            <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
-              <input
-                type="checkbox"
-                checked={bPublished}
-                onChange={(e) => setBPublished(e.target.checked)}
-                className="w-4 h-4 accent-[var(--te)]"
-              />
-              <span>{t('Published on website', 'ویب سائٹ پر شائع کریں')}</span>
-            </label>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={bPublished}
+                  onChange={(e) => setBPublished(e.target.checked)}
+                  className="w-4 h-4 accent-[var(--te)]"
+                />
+                <span>{t('Published on website', 'ویب سائٹ پر شائع کریں')}</span>
+              </label>
+
+              <button type="submit" disabled={bSaving} className="bb-btn sm">
+                {editingBlogId ? (
+                  <CheckCircle2 className="w-4 h-4" />
+                ) : (
+                  <Plus className="w-4 h-4" />
+                )}
+                <span>
+                  {bSaving
+                    ? t('Saving...', 'محفوظ ہو رہا ہے...')
+                    : editingBlogId
+                    ? t('Update Article', 'مضمون اپڈیٹ کریں')
+                    : t('Publish Article', 'مضمون شائع کریں')}
+                </span>
+              </button>
+            </div>
 
             {bMsg && <p className="text-xs font-bold text-[var(--te)] m-0">{bMsg}</p>}
-
-            <button type="submit" disabled={bSaving} className="bb-btn sm">
-              {editingBlogId ? (
-                <CheckCircle2 className="w-4 h-4" />
-              ) : (
-                <Plus className="w-4 h-4" />
-              )}
-              <span>
-                {bSaving
-                  ? t('Saving...', 'محفوظ ہو رہا ہے...')
-                  : editingBlogId
-                  ? t('Update Article', 'مضمون اپڈیٹ کریں')
-                  : t('Publish Article', 'مضمون شائع کریں')}
-              </span>
-            </button>
           </form>
 
-          <div className="bb-panel a lg:col-span-6 space-y-3">
-            <h2 className="text-xl font-extrabold m-0">
-              {t(`Blog Articles (${filteredBlogPosts.length})`, `بلاگ مضامین (${filteredBlogPosts.length})`)}
-            </h2>
+          <div className="bb-panel a lg:col-span-6 p-4 sm:p-5 space-y-2.5">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--ln)]">
+              <h2 className="text-lg font-extrabold m-0">
+                {t(`Blog Articles (${filteredBlogPosts.length})`, `بلاگ مضامین (${filteredBlogPosts.length})`)}
+              </h2>
+            </div>
             <input
               type="text"
               value={bFilterSearch}
               onChange={(e) => setBFilterSearch(e.target.value)}
               placeholder={t('Search blog articles...', 'مضامین تلاش کریں...')}
-              className="bb-input text-xs py-1.5"
+              className="bb-input bb-input-sm h-8 text-xs"
             />
-            <div className="space-y-2.5 max-h-[680px] overflow-y-auto pe-1">
+            <div className="space-y-2 max-h-[620px] overflow-y-auto pe-1">
               {filteredBlogPosts.map((post) => {
                 const isSeed = post.id.startsWith('blog_');
                 return (
                   <div
                     key={post.id}
-                    className={`p-3.5 rounded-2xl border bg-[var(--surface-alt)] space-y-2 ${
+                    className={`p-2.5 rounded-xl border bg-[var(--surface-alt)] space-y-1.5 ${
                       editingBlogId === post.id ? 'border-[var(--co)]' : 'border-[var(--ln)]'
                     }`}
                   >
@@ -2892,17 +3241,17 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                         </span>{' '}
                         · {trQuestionLang(post.language, isUrdu)} · {post.authorName}
                       </div>
-                      <div className="font-bold text-sm mt-0.5" dir="auto">
+                      <div className="font-bold text-sm mt-0.5 leading-snug" dir="auto">
                         {post.title}
                       </div>
                     </div>
-                    <div className="flex flex-wrap gap-1.5 pt-1 border-t border-[var(--ln)]">
+                    <div className="flex flex-wrap gap-1.5 pt-1.5 border-t border-[var(--ln)]">
                       {!isSeed ? (
                         <>
                           <button
                             type="button"
                             onClick={() => loadBlogIntoForm(post, false)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--ink)] cursor-pointer"
+                            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--co)] cursor-pointer"
                           >
                             <Pencil className="w-3 h-3 text-[var(--co)]" />
                             <span>{t('Edit', 'ترمیم')}</span>
@@ -2910,7 +3259,7 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                           <button
                             type="button"
                             onClick={() => loadBlogIntoForm(post, true)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--mut)] cursor-pointer"
+                            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--mut)] cursor-pointer"
                           >
                             <Copy className="w-3 h-3" />
                             <span>{t('Clone', 'نقل')}</span>
@@ -2922,7 +3271,7 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                               deleteBlogPost(post.id);
                             }}
                             aria-label={t('Delete blog post', 'بلاگ پوسٹ حذف کریں')}
-                            className="ms-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-500 border-0 cursor-pointer"
+                            className="ms-auto inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-500 border-0 cursor-pointer"
                           >
                             <Trash2 className="w-3 h-3" />
                             <span>{t('Delete', 'حذف')}</span>
@@ -2932,7 +3281,7 @@ export const ManagePage: React.FC<ManagePageProps> = ({
                         <button
                           type="button"
                           onClick={() => loadBlogIntoForm(post, true)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--te)] cursor-pointer"
+                          className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--te)] cursor-pointer"
                         >
                           <Copy className="w-3 h-3" />
                           <span>{t('Customize Copy', 'کاپی بنا کر ترمیم کریں')}</span>

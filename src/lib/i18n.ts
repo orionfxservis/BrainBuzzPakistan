@@ -44,6 +44,10 @@ const GRADE_URDU: Record<string, string> = {
   'O-Level': 'او لیول',
   'AS-Level': 'AS لیول',
   'A2-Level': 'A2 لیول',
+  'AS & A Level': 'AS اور A لیول',
+  IGCSE: 'IGCSE',
+  'O Level': 'او لیول (O Level)',
+  'Pre U': 'پری یو (Pre U)',
   General: 'عمومی / مسابقتی',
 };
 
@@ -77,6 +81,12 @@ const PAPER_TYPE_URDU: Record<string, string> = {
   'Model Paper': 'ماڈل پیپر',
   'Guess Paper': 'گیس پیپر',
   'Syllabus Guide': 'نصاب گائیڈ',
+};
+
+const PAPER_CATEGORY_URDU: Record<string, string> = {
+  'Standard / Board Papers': 'معیاری / بورڈ پیپرز',
+  'Yearly Past Papers - Free': 'سالانہ پرانے پرچے - مفت',
+  'Yearly Compiled Past Papers': 'سالانہ مرتب شدہ پرانے پرچے',
 };
 
 const RESOURCE_TYPE_URDU: Record<string, string> = {
@@ -127,6 +137,10 @@ export function trQuestionLang(language: string, isUrdu: boolean): string {
 
 export function trPaperType(paperType: string, isUrdu: boolean): string {
   return isUrdu ? PAPER_TYPE_URDU[paperType] || paperType : paperType;
+}
+
+export function trPaperCategory(paperCategory: string, isUrdu: boolean): string {
+  return isUrdu ? PAPER_CATEGORY_URDU[paperCategory] || paperCategory : paperCategory;
 }
 
 export function trResourceType(resourceType: string, isUrdu: boolean): string {
