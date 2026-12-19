@@ -330,13 +330,13 @@ export const AdminReportsSection: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Top Controls: Session Selector + Export Actions */}
-      <div className="bb-panel a flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <FileBarChart2 className="w-6 h-6 text-[var(--co)] shrink-0" />
+      <div className="bb-panel a p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <FileBarChart2 className="w-5 h-5 text-[var(--co)] shrink-0" />
           <div>
-            <h2 className="text-xl font-extrabold m-0">
+            <h2 className="text-lg font-extrabold m-0">
               {t('Admin Reports Center', 'ایڈمن رپورٹس سینٹر')}
             </h2>
             <p className="text-xs text-[var(--mut)] m-0">
@@ -348,15 +348,15 @@ export const AdminReportsSection: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-2">
-            <label className="text-xs font-extrabold text-[var(--mut)]">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            <label className="text-[11px] font-bold uppercase tracking-wide text-[var(--mut)]">
               {t('Session:', 'سیشن:')}
             </label>
             <select
               value={selectedSession}
               onChange={(e) => setSelectedSession(e.target.value)}
-              className="bb-input text-xs font-bold py-2 w-auto"
+              className="bb-input bb-input-sm h-8 text-xs font-bold w-auto"
             >
               <option value="all">{t('All Sessions', 'تمام سیشنز')}</option>
               {availableSessions.map((sy) => (
@@ -370,25 +370,25 @@ export const AdminReportsSection: React.FC = () => {
           <button
             type="button"
             onClick={() => exportAdminReportPdf(activeReport)}
-            className="bb-btn sm"
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-bold bg-[var(--co)] text-white border-0 cursor-pointer hover:opacity-90"
           >
-            <Download className="w-4 h-4" />
+            <Download className="w-3.5 h-3.5" />
             <span>{t('Download PDF', 'PDF ڈاؤن لوڈ')}</span>
           </button>
 
           <button
             type="button"
             onClick={() => exportAdminReportCsv(activeReport)}
-            className="bb-btn te sm"
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-bold bg-[var(--te)] text-white border-0 cursor-pointer hover:opacity-90"
           >
-            <FileSpreadsheet className="w-4 h-4" />
+            <FileSpreadsheet className="w-3.5 h-3.5" />
             <span>{t('Export CSV', 'CSV ڈاؤن لوڈ')}</span>
           </button>
         </div>
       </div>
 
       {/* 6 Report Selector Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
         {reportTabs.map((item) => {
           const active = reportKind === item.id;
           return (
@@ -396,7 +396,7 @@ export const AdminReportsSection: React.FC = () => {
               key={item.id}
               type="button"
               onClick={() => setReportKind(item.id)}
-              className={`p-3.5 rounded-2xl border text-start cursor-pointer transition-all space-y-1.5 ${
+              className={`p-2.5 rounded-xl border text-start cursor-pointer transition-all space-y-1 ${
                 active
                   ? 'border-[var(--co)] bg-[var(--surface)] ring-2 ring-[var(--co)]/25'
                   : 'border-[var(--ln)] bg-[var(--surface-alt)] hover:border-[var(--co)]'
@@ -418,18 +418,18 @@ export const AdminReportsSection: React.FC = () => {
 
       {/* Quick Session Breakdown Strip */}
       {reportKind === 'session_enrollment' && enrollmentByGrade.length > 0 && (
-        <div className="bb-panel a p-4 space-y-2.5">
-          <div className="text-xs font-extrabold text-[var(--te)]">
+        <div className="bb-panel a p-3.5 space-y-2">
+          <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--te)]">
             {t(
               `Class-wise Enrollment (${selectedSession === 'all' ? 'All Sessions' : selectedSession})`,
               `جماعت کے لحاظ سے داخلے (${selectedSession === 'all' ? 'تمام سیشنز' : selectedSession})`
             )}
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1.5">
             {enrollmentByGrade.map((g) => (
               <div
                 key={g.grade}
-                className="px-3 py-1.5 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] text-xs font-bold tabular-nums"
+                className="px-2.5 py-1 rounded-lg border border-[var(--ln)] bg-[var(--surface-alt)] text-xs font-bold tabular-nums"
               >
                 {trGrade(g.grade, isUrdu)}:{' '}
                 <strong className="text-[var(--co)]">{g.count}</strong>
@@ -440,17 +440,19 @@ export const AdminReportsSection: React.FC = () => {
       )}
 
       {reportKind === 'fees_collection' && (
-        <div className="bb-panel a p-4 space-y-2.5">
-          <div className="text-xs font-extrabold text-emerald-500">
+        <div className="bb-panel a p-3.5 space-y-2">
+          <div className="text-[11px] font-bold uppercase tracking-wide text-emerald-500">
             {t('Fees Collection by Payment Channel (Paid)', 'ادائیگی کے طریقے کے مطابق وصول شدہ فیس')}
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             {financeMetrics.byPaymentMethod.map((ch) => (
               <div
                 key={ch.method}
-                className="p-3 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)]"
+                className="p-2.5 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)]"
               >
-                <div className="text-xs font-bold text-[var(--mut)]">{ch.method}</div>
+                <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--mut)]">
+                  {ch.method}
+                </div>
                 <div className="text-base font-extrabold tabular-nums mt-0.5">
                   {formatPkr(ch.amount)}
                 </div>
@@ -461,8 +463,8 @@ export const AdminReportsSection: React.FC = () => {
       )}
 
       {/* Report Preview Table */}
-      <div className="bb-panel a space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="bb-panel a p-4 sm:p-5 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--ln)]">
           <div>
             <h3 className="text-lg font-extrabold m-0">{activeReport.title}</h3>
             <p className="text-xs text-[var(--mut)] m-0 mt-0.5">
@@ -471,33 +473,33 @@ export const AdminReportsSection: React.FC = () => {
           </div>
 
           <div className="relative min-w-[240px]">
-            <Search className="w-4 h-4 text-[var(--mut)] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-[var(--mut)] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('Filter rows in this report...', 'اس رپورٹ میں تلاش کریں...')}
-              className="bb-input text-xs ps-9"
+              className="bb-input bb-input-sm bb-has-icon h-8 text-xs"
             />
           </div>
         </div>
 
         {activeReport.rows.length === 0 ? (
-          <p className="text-sm text-[var(--mut)] text-center py-8 m-0">
+          <p className="text-xs text-[var(--mut)] text-center py-6 m-0">
             {t(
               'No matching records found for this report and session.',
               'اس رپورٹ اور سیشن کے لیے کوئی ریکارڈ نہیں ملا۔'
             )}
           </p>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-[var(--ln)]">
+          <div className="overflow-x-auto rounded-xl border border-[var(--ln)]">
             <table className="w-full text-xs text-start border-collapse">
               <thead>
                 <tr className="bg-[var(--surface-alt)] border-b border-[var(--ln)]">
                   {activeReport.columns.map((col) => (
                     <th
                       key={col}
-                      className="px-3 py-2.5 font-extrabold text-[var(--ink)] whitespace-nowrap text-start"
+                      className="px-2.5 py-2 text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] whitespace-nowrap text-start"
                     >
                       {col}
                     </th>
@@ -526,7 +528,7 @@ export const AdminReportsSection: React.FC = () => {
                       return (
                         <td
                           key={cIdx}
-                          className="px-3 py-2.5 text-[var(--ink)] whitespace-nowrap tabular-nums"
+                          className="px-2.5 py-2 text-xs text-[var(--ink)] whitespace-nowrap tabular-nums"
                         >
                           {displayVal}
                         </td>

@@ -422,61 +422,61 @@ export const AdminFinanceSection: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Header & Totals */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bb-panel p-4 flex items-center justify-between gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div className="bb-panel p-3 rounded-2xl flex items-center justify-between gap-2.5">
           <div>
-            <div className="text-xs font-bold text-emerald-500">
+            <div className="text-[11px] font-bold uppercase tracking-wide text-emerald-500">
               {t('Fees Collected', 'وصول شدہ فیس')}
             </div>
-            <div className="text-2xl font-extrabold tabular-nums mt-0.5">
+            <div className="text-xl font-extrabold tabular-nums mt-0.5">
               {formatPkr(totals.feesPaid)}
             </div>
             <div className="text-[11px] text-[var(--mut)] tabular-nums">
               {t('Pending:', 'واجب الادا:')} {formatPkr(totals.feesPending)}
             </div>
           </div>
-          <CreditCard className="w-7 h-7 text-emerald-500 shrink-0" />
+          <CreditCard className="w-6 h-6 text-emerald-500 shrink-0" />
         </div>
 
-        <div className="bb-panel p-4 flex items-center justify-between gap-3">
+        <div className="bb-panel p-3 rounded-2xl flex items-center justify-between gap-2.5">
           <div>
-            <div className="text-xs font-bold text-[var(--sk)]">
+            <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--sk)]">
               {t('Teachers Payout', 'اساتذہ کو ادائیگی')}
             </div>
-            <div className="text-2xl font-extrabold tabular-nums mt-0.5">
+            <div className="text-xl font-extrabold tabular-nums mt-0.5">
               {formatPkr(totals.payoutsPaid)}
             </div>
             <div className="text-[11px] text-[var(--mut)] tabular-nums">
               {t('Pending:', 'بقایا:')} {formatPkr(totals.payoutsPending)}
             </div>
           </div>
-          <GraduationCap className="w-7 h-7 text-[var(--sk)] shrink-0" />
+          <GraduationCap className="w-6 h-6 text-[var(--sk)] shrink-0" />
         </div>
 
-        <div className="bb-panel p-4 flex items-center justify-between gap-3">
+        <div className="bb-panel p-3 rounded-2xl flex items-center justify-between gap-2.5">
           <div>
-            <div className="text-xs font-bold text-rose-500">
+            <div className="text-[11px] font-bold uppercase tracking-wide text-rose-500">
               {t('Expenses', 'اخراجات')}
             </div>
-            <div className="text-2xl font-extrabold tabular-nums mt-0.5">
+            <div className="text-xl font-extrabold tabular-nums mt-0.5">
               {formatPkr(totals.expensesPaid)}
             </div>
             <div className="text-[11px] text-[var(--mut)] tabular-nums">
               {t('Pending:', 'بقایا:')} {formatPkr(totals.expensesPending)}
             </div>
           </div>
-          <Wallet className="w-7 h-7 text-rose-500 shrink-0" />
+          <Wallet className="w-6 h-6 text-rose-500 shrink-0" />
         </div>
 
-        <div className="bb-panel p-4 flex items-center justify-between gap-3">
+        <div className="bb-panel p-3 rounded-2xl flex items-center justify-between gap-2.5">
           <div>
-            <div className="text-xs font-bold text-[var(--te)]">
+            <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--te)]">
               {t('Net Balance', 'خالص بیلنس')}
             </div>
             <div
-              className={`text-2xl font-extrabold tabular-nums mt-0.5 ${
+              className={`text-xl font-extrabold tabular-nums mt-0.5 ${
                 totals.netBalance >= 0 ? 'text-[var(--te)]' : 'text-rose-500'
               }`}
             >
@@ -486,23 +486,23 @@ export const AdminFinanceSection: React.FC = () => {
               {filterSession === 'all' ? t('All Sessions', 'تمام سیشنز') : filterSession}
             </div>
           </div>
-          <TrendingUp className="w-7 h-7 text-[var(--te)] shrink-0" />
+          <TrendingUp className="w-6 h-6 text-[var(--te)] shrink-0" />
         </div>
       </div>
 
       {/* Pending Student Auto-Sync Notification Banner */}
       {pendingStudentSubmissionsCount > 0 && (
-        <div className="bb-panel p-4 flex flex-wrap items-center justify-between gap-3 border-amber-500/40 bg-amber-500/10">
-          <div className="flex items-center gap-3">
+        <div className="bb-panel p-3 rounded-2xl flex flex-wrap items-center justify-between gap-2.5 border-amber-500/40 bg-amber-500/10">
+          <div className="flex items-center gap-2.5">
             <FileCheck2 className="w-5 h-5 text-amber-500 shrink-0" />
-            <div className="text-xs sm:text-sm">
+            <div className="text-xs">
               <strong className="text-[var(--ink)]">
                 {t(
                   `${pendingStudentSubmissionsCount} pending student fee submission(s) synced from the Student Enrollment Form`,
                   `اسٹوڈنٹ فارم سے ${pendingStudentSubmissionsCount} فیس کی تصدیق زیر التوا ہے`
                 )}
               </strong>
-              <p className="text-xs text-[var(--mut)] m-0">
+              <p className="text-[11px] text-[var(--mut)] m-0">
                 {t(
                   'Inspect each student’s TID or uploaded Deposit Slip below and click "Verify & Mark Paid".',
                   'نیچے طالب علم کا TID یا ڈپازٹ سلپ دیکھ کر "Verify & Mark Paid" پر کلک کریں۔'
@@ -516,7 +516,7 @@ export const AdminFinanceSection: React.FC = () => {
               setFilterType('fee_collection');
               setFilterStatus('pending');
             }}
-            className="bb-btn sm"
+            className="inline-flex items-center gap-1 h-8 px-3 rounded-lg text-xs font-bold bg-[var(--co)] text-white border-0 cursor-pointer"
           >
             {t('Review Pending Fees', 'زیر التوا فیس دیکھیں')}
           </button>
@@ -524,17 +524,17 @@ export const AdminFinanceSection: React.FC = () => {
       )}
 
       {/* Wallet Accounts & Direct JazzCash / Easypaisa Connection Panel */}
-      <div className="bb-panel a p-4 sm:p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+      <div className="bb-panel a p-4 sm:p-5 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
             <div
-              className="w-10 h-10 rounded-xl grid place-items-center shrink-0"
+              className="w-9 h-9 rounded-xl grid place-items-center shrink-0"
               style={{ background: 'rgba(15, 181, 168, 0.14)' }}
             >
-              <Settings2 className="w-5 h-5 text-[var(--te)]" />
+              <Settings2 className="w-4 h-4 text-[var(--te)]" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-extrabold m-0">
+              <h2 className="text-lg font-extrabold m-0">
                 {t(
                   'JazzCash, Easypaisa & Bank Sync Settings',
                   'JazzCash، Easypaisa اور بینک کنکشن سیٹنگز'
@@ -552,9 +552,9 @@ export const AdminFinanceSection: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowGatewaySettings((v) => !v)}
-            className="bb-btn gh sm"
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface-alt)] text-[var(--ink)] hover:border-[var(--co)] cursor-pointer"
           >
-            {showGatewaySettings ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            {showGatewaySettings ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
             <span>
               {showGatewaySettings
                 ? t('Hide Gateway Settings', 'سیٹنگز چھپائیں')
@@ -564,19 +564,19 @@ export const AdminFinanceSection: React.FC = () => {
         </div>
 
         {showGatewaySettings && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-3 border-t border-[var(--ln)]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2.5 border-t border-[var(--ln)]">
             {/* Academy Wallet & Bank Receiving Info (Synced to Student Form) */}
-            <form onSubmit={handleSaveConfig} className="lg:col-span-7 space-y-3">
-              <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--te)]">
+            <form onSubmit={handleSaveConfig} className="lg:col-span-7 space-y-2.5">
+              <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--te)]">
                 {t(
                   '1. Academy Receiving Accounts (Shown to Students for Deposit Slips)',
                   '1۔ اکیڈمی کے وصول کنندہ اکاؤنٹس (طلبہ کو ڈپازٹ سلپ کے لیے دکھائے جائیں گے)'
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div>
-                  <label className="block text-xs font-bold mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                     {t('Default Session Fee (PKR)', 'معیاری سیشن فیس (PKR)')}
                   </label>
                   <input
@@ -586,11 +586,11 @@ export const AdminFinanceSection: React.FC = () => {
                     dir="ltr"
                     value={cfgDefaultFee}
                     onChange={(e) => setCfgDefaultFee(e.target.value)}
-                    className="bb-input text-xs font-bold"
+                    className="bb-input bb-input-sm h-9 font-bold"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                     {t('JazzCash Mobile Number', 'JazzCash موبائل نمبر')}
                   </label>
                   <input
@@ -600,11 +600,11 @@ export const AdminFinanceSection: React.FC = () => {
                     value={cfgJazzCashNum}
                     onChange={(e) => setCfgJazzCashNum(e.target.value)}
                     placeholder="0300-XXXXXXX"
-                    className="bb-input text-xs"
+                    className="bb-input bb-input-sm h-9"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                     {t('JazzCash Account Title', 'JazzCash اکاؤنٹ ٹائٹل')}
                   </label>
                   <input
@@ -613,14 +613,14 @@ export const AdminFinanceSection: React.FC = () => {
                     value={cfgJazzCashTitle}
                     onChange={(e) => setCfgJazzCashTitle(e.target.value)}
                     placeholder="BrainBuzz Pakistan"
-                    className="bb-input text-xs"
+                    className="bb-input bb-input-sm h-9"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-bold mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                     {t('Easypaisa Mobile Number', 'Easypaisa موبائل نمبر')}
                   </label>
                   <input
@@ -630,11 +630,11 @@ export const AdminFinanceSection: React.FC = () => {
                     value={cfgEasypaisaNum}
                     onChange={(e) => setCfgEasypaisaNum(e.target.value)}
                     placeholder="0345-XXXXXXX"
-                    className="bb-input text-xs"
+                    className="bb-input bb-input-sm h-9"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                     {t('Easypaisa Account Title', 'Easypaisa اکاؤنٹ ٹائٹل')}
                   </label>
                   <input
@@ -643,14 +643,14 @@ export const AdminFinanceSection: React.FC = () => {
                     value={cfgEasypaisaTitle}
                     onChange={(e) => setCfgEasypaisaTitle(e.target.value)}
                     placeholder="BrainBuzz Pakistan"
-                    className="bb-input text-xs"
+                    className="bb-input bb-input-sm h-9"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div>
-                  <label className="block text-xs font-bold mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                     {t('Bank Name', 'بینک کا نام')}
                   </label>
                   <input
@@ -659,11 +659,11 @@ export const AdminFinanceSection: React.FC = () => {
                     value={cfgBankName}
                     onChange={(e) => setCfgBankName(e.target.value)}
                     placeholder="Meezan Bank / HBL"
-                    className="bb-input text-xs"
+                    className="bb-input bb-input-sm h-9"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                     {t('Bank Account Title', 'بینک اکاؤنٹ ٹائٹل')}
                   </label>
                   <input
@@ -672,11 +672,11 @@ export const AdminFinanceSection: React.FC = () => {
                     value={cfgBankTitle}
                     onChange={(e) => setCfgBankTitle(e.target.value)}
                     placeholder="BrainBuzz Academy"
-                    className="bb-input text-xs"
+                    className="bb-input bb-input-sm h-9"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                     {t('Account # / IBAN', 'اکاؤنٹ نمبر / IBAN')}
                   </label>
                   <input
@@ -686,7 +686,7 @@ export const AdminFinanceSection: React.FC = () => {
                     value={cfgBankIban}
                     onChange={(e) => setCfgBankIban(e.target.value)}
                     placeholder="PK00MEZN000..."
-                    className="bb-input text-xs"
+                    className="bb-input bb-input-sm h-9"
                   />
                 </div>
               </div>
@@ -705,22 +705,22 @@ export const AdminFinanceSection: React.FC = () => {
             </form>
 
             {/* Direct Merchant App Integration Status & Instructions */}
-            <div className="lg:col-span-5 p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-3 text-xs">
-              <div className="font-extrabold uppercase tracking-wider text-[var(--co)]">
+            <div className="lg:col-span-5 p-3 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-2 text-xs">
+              <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--co)]">
                 {t(
                   '2. Direct JazzCash & Easypaisa App Connection',
                   '2۔ JazzCash اور Easypaisa براہ راست کنکشن'
                 )}
               </div>
 
-              <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--ln)]">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[var(--surface)] border border-[var(--ln)]">
                   <div className="flex items-center gap-2 font-bold">
-                    <Smartphone className="w-4 h-4 text-[var(--co)]" />
+                    <Smartphone className="w-3.5 h-3.5 text-[var(--co)]" />
                     <span>JazzCash Merchant API</span>
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded-md font-extrabold ${
+                    className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                       gatewayInfo?.jazzCashMerchantConfigured
                         ? 'bg-emerald-500/15 text-emerald-500'
                         : 'bg-amber-500/15 text-amber-500'
@@ -732,13 +732,13 @@ export const AdminFinanceSection: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--ln)]">
+                <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[var(--surface)] border border-[var(--ln)]">
                   <div className="flex items-center gap-2 font-bold">
-                    <Landmark className="w-4 h-4 text-[var(--te)]" />
+                    <Landmark className="w-3.5 h-3.5 text-[var(--te)]" />
                     <span>Easypaisa Merchant API</span>
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded-md font-extrabold ${
+                    className={`px-2 py-0.5 rounded text-[11px] font-extrabold ${
                       gatewayInfo?.easypaisaMerchantConfigured
                         ? 'bg-emerald-500/15 text-emerald-500'
                         : 'bg-amber-500/15 text-amber-500'
@@ -751,7 +751,7 @@ export const AdminFinanceSection: React.FC = () => {
                 </div>
               </div>
 
-              <div className="text-[11px] text-[var(--mut)] leading-relaxed space-y-1.5">
+              <div className="text-[11px] text-[var(--mut)] leading-relaxed space-y-1">
                 <p className="m-0">
                   <strong className="text-[var(--ink)]">
                     {t('How Direct Connection Works:', 'براہ راست کنکشن کیسے کام کرتا ہے:')}
@@ -783,17 +783,17 @@ export const AdminFinanceSection: React.FC = () => {
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left: Add / Edit Finance Record */}
         <form
           ref={formRef}
           onSubmit={handleSave}
-          className={`bb-panel a lg:col-span-5 space-y-4 ${
+          className={`bb-panel a lg:col-span-5 p-4 sm:p-5 space-y-2.5 ${
             editingId ? 'ring-2 ring-[var(--co)]' : ''
           }`}
         >
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--ln)]">
-            <h2 className="text-xl font-extrabold m-0">
+            <h2 className="text-lg font-extrabold m-0">
               {editingId
                 ? t('Update Finance Record', 'مالیاتی ریکارڈ اپڈیٹ کریں')
                 : t('Add Finance Entry', 'نیا مالیاتی اندراج')}
@@ -812,10 +812,10 @@ export const AdminFinanceSection: React.FC = () => {
 
           {/* Entry Type Switcher */}
           <div>
-            <label className="block text-xs font-bold mb-1.5">
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
               {t('Transaction Type', 'لین دین کی قسم')}
             </label>
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl" style={{ background: 'var(--track)' }}>
+            <div className="grid grid-cols-3 gap-1 p-1 rounded-xl" style={{ background: 'var(--track)' }}>
               {(
                 [
                   ['fee_collection', t('Fee Collection', 'فیس وصولی')],
@@ -839,7 +839,7 @@ export const AdminFinanceSection: React.FC = () => {
                       );
                     }
                   }}
-                  className={`px-2 py-2 rounded-lg text-xs font-bold border-0 cursor-pointer transition-all ${
+                  className={`px-2 py-1.5 rounded-lg text-xs font-bold border-0 cursor-pointer transition-all ${
                     recordType === typeKey
                       ? 'bg-[var(--surface)] text-[var(--co)] shadow-sm'
                       : 'bg-transparent text-[var(--mut)]'
@@ -853,9 +853,9 @@ export const AdminFinanceSection: React.FC = () => {
 
           {/* Registered Student / Teacher Selector */}
           {(recordType === 'fee_collection' || recordType === 'teacher_payout') && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-xs font-bold mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                   {recordType === 'fee_collection'
                     ? t('Select Registered Student', 'رجسٹرڈ طالب علم منتخب کریں')
                     : t('Select Registered Teacher', 'رجسٹرڈ استاد منتخب کریں')}
@@ -863,7 +863,7 @@ export const AdminFinanceSection: React.FC = () => {
                 <select
                   value={personId}
                   onChange={(e) => handleSelectPerson(e.target.value)}
-                  className="bb-input text-xs"
+                  className="bb-input bb-input-sm h-9"
                 >
                   <option value="">
                     {t('— Custom / Walk-in —', '— خود نام درج کریں —')}
@@ -876,7 +876,7 @@ export const AdminFinanceSection: React.FC = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                   {recordType === 'fee_collection'
                     ? t('Student Name', 'طالب علم کا نام')
                     : t('Teacher Name', 'استاد کا نام')}
@@ -891,14 +891,14 @@ export const AdminFinanceSection: React.FC = () => {
                       : t('Teacher full name', 'استاد کا نام')
                   }
                   maxLength={120}
-                  className="bb-input text-sm"
+                  className="bb-input bb-input-sm h-9"
                 />
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-bold mb-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
               {t('Title / Description', 'عنوان / تفصیل')}
             </label>
             <input
@@ -914,13 +914,13 @@ export const AdminFinanceSection: React.FC = () => {
                   : t('e.g. Server Hosting / Printing Expense', 'مثلاً سرور ہوسٹنگ / پرنٹنگ اخراجات')
               }
               maxLength={160}
-              className="bb-input text-sm"
+              className="bb-input bb-input-sm h-9"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label className="block text-xs font-bold mb-1">
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                 {t('Amount (PKR)', 'رقم (PKR)')}
               </label>
               <input
@@ -933,12 +933,12 @@ export const AdminFinanceSection: React.FC = () => {
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="5000"
-                className="bb-input text-sm font-bold"
+                className="bb-input bb-input-sm h-9 font-bold"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1">
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                 {t('Session Year', 'سیشن سال')}
               </label>
               <input
@@ -948,7 +948,7 @@ export const AdminFinanceSection: React.FC = () => {
                 required
                 value={sessionYear}
                 onChange={(e) => setSessionYear(e.target.value)}
-                className="bb-input text-sm"
+                className="bb-input bb-input-sm h-9"
               />
               <datalist id="finance-session-options">
                 {availableSessions.map((sy) => (
@@ -958,15 +958,15 @@ export const AdminFinanceSection: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
-              <label className="block text-xs font-bold mb-1">
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                 {t('Payment Method', 'ادائیگی کا طریقہ')}
               </label>
               <select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value as FinancePaymentMethod)}
-                className="bb-input text-xs"
+                className="bb-input bb-input-sm h-9"
               >
                 {PAYMENT_OPTIONS.map((m) => (
                   <option key={m} value={m}>
@@ -977,13 +977,13 @@ export const AdminFinanceSection: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1">
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                 {t('Status', 'اسٹیٹس')}
               </label>
               <select
                 value={status}
                 onChange={(e) => setStatus(e.target.value as FinanceRecordStatus)}
-                className="bb-input text-xs font-bold"
+                className="bb-input bb-input-sm h-9 font-bold"
               >
                 <option value="paid">{t('Paid', 'ادا شدہ')}</option>
                 <option value="pending">{t('Pending', 'واجب الادا')}</option>
@@ -992,7 +992,7 @@ export const AdminFinanceSection: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1">
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                 {t('Date', 'تاریخ')}
               </label>
               <input
@@ -1001,21 +1001,21 @@ export const AdminFinanceSection: React.FC = () => {
                 required
                 value={recordDate}
                 onChange={(e) => setRecordDate(e.target.value)}
-                className="bb-input text-xs"
+                className="bb-input bb-input-sm h-9"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {recordType === 'fee_collection' ? (
               <div>
-                <label className="block text-xs font-bold mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                   {t('Class / Grade', 'جماعت / کلاس')}
                 </label>
                 <select
                   value={grade}
                   onChange={(e) => setGrade(e.target.value)}
-                  className="bb-input text-xs"
+                  className="bb-input bb-input-sm h-9"
                 >
                   {ALL_GRADES.map((g) => (
                     <option key={g} value={g}>
@@ -1026,7 +1026,7 @@ export const AdminFinanceSection: React.FC = () => {
               </div>
             ) : (
               <div>
-                <label className="block text-xs font-bold mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                   {t('Category', 'زمرہ')}
                 </label>
                 <input
@@ -1034,7 +1034,7 @@ export const AdminFinanceSection: React.FC = () => {
                   list="expense-categories-list"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="bb-input text-xs"
+                  className="bb-input bb-input-sm h-9"
                 />
                 <datalist id="expense-categories-list">
                   {EXPENSE_CATEGORIES.map((c) => (
@@ -1045,7 +1045,7 @@ export const AdminFinanceSection: React.FC = () => {
             )}
 
             <div>
-              <label className="block text-xs font-bold mb-1">
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                 {t('Receipt / Transaction ID (Optional)', 'رسید / ٹرانزیکشن نمبر (اختیاری)')}
               </label>
               <input
@@ -1055,13 +1055,13 @@ export const AdminFinanceSection: React.FC = () => {
                 onChange={(e) => setReferenceNo(e.target.value)}
                 placeholder="TID / IBAN / Receipt #"
                 maxLength={100}
-                className="bb-input text-xs"
+                className="bb-input bb-input-sm h-9"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold mb-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
               {t('Notes (Optional)', 'نوٹس (اختیاری)')}
             </label>
             <textarea
@@ -1070,7 +1070,7 @@ export const AdminFinanceSection: React.FC = () => {
               onChange={(e) => setNotes(e.target.value)}
               maxLength={500}
               placeholder={t('Additional details...', 'اضافی تفصیلات...')}
-              className="bb-input text-xs"
+              className="bb-input bb-input-sm text-xs resize-y"
             />
           </div>
 
@@ -1090,9 +1090,9 @@ export const AdminFinanceSection: React.FC = () => {
         </form>
 
         {/* Right: Ledger List & Filters */}
-        <div className="bb-panel a lg:col-span-7 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-extrabold m-0">
+        <div className="bb-panel a lg:col-span-7 p-4 sm:p-5 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--ln)]">
+            <h2 className="text-lg font-extrabold m-0">
               {t(
                 `Finance Ledger (${filteredRecords.length})`,
                 `مالیاتی کھاتہ (${filteredRecords.length})`
@@ -1112,7 +1112,7 @@ export const AdminFinanceSection: React.FC = () => {
                   setFilterMethod('all');
                   setSearchText('');
                 }}
-                className="text-xs font-bold text-[var(--co)] bg-transparent border-0 cursor-pointer"
+                className="text-xs font-bold text-[var(--co)] bg-transparent border-0 cursor-pointer p-0"
               >
                 {t('Reset Filters', 'فلٹر صاف کریں')}
               </button>
@@ -1120,9 +1120,9 @@ export const AdminFinanceSection: React.FC = () => {
           </div>
 
           {/* Search & Filters */}
-          <div className="space-y-2 pb-3 border-b border-[var(--ln)]">
+          <div className="space-y-2">
             <div className="relative">
-              <Search className="w-4 h-4 text-[var(--mut)] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-[var(--mut)] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchText}
@@ -1131,7 +1131,7 @@ export const AdminFinanceSection: React.FC = () => {
                   'Search by name, title, receipt ID, category...',
                   'نام، عنوان، رسید نمبر یا زمرہ سے تلاش کریں...'
                 )}
-                className="bb-input text-xs ps-9"
+                className="bb-input bb-input-sm bb-has-icon h-8 text-xs"
               />
             </div>
 
@@ -1139,7 +1139,7 @@ export const AdminFinanceSection: React.FC = () => {
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value as 'all' | FinanceRecordType)}
-                className="bb-input text-xs py-1.5"
+                className="bb-input bb-input-sm h-8 text-xs"
               >
                 <option value="all">{t('All Types', 'تمام اقسام')}</option>
                 <option value="fee_collection">{t('Fees Collection', 'فیس وصولی')}</option>
@@ -1150,7 +1150,7 @@ export const AdminFinanceSection: React.FC = () => {
               <select
                 value={filterSession}
                 onChange={(e) => setFilterSession(e.target.value)}
-                className="bb-input text-xs py-1.5"
+                className="bb-input bb-input-sm h-8 text-xs"
               >
                 <option value="all">{t('All Sessions', 'تمام سیشنز')}</option>
                 {availableSessions.map((sy) => (
@@ -1163,7 +1163,7 @@ export const AdminFinanceSection: React.FC = () => {
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value as 'all' | FinanceRecordStatus)}
-                className="bb-input text-xs py-1.5"
+                className="bb-input bb-input-sm h-8 text-xs"
               >
                 <option value="all">{t('All Statuses', 'تمام اسٹیٹس')}</option>
                 <option value="paid">{t('Paid', 'ادا شدہ')}</option>
@@ -1174,7 +1174,7 @@ export const AdminFinanceSection: React.FC = () => {
               <select
                 value={filterMethod}
                 onChange={(e) => setFilterMethod(e.target.value as 'all' | FinancePaymentMethod)}
-                className="bb-input text-xs py-1.5"
+                className="bb-input bb-input-sm h-8 text-xs"
               >
                 <option value="all">{t('All Methods', 'تمام طریقے')}</option>
                 {PAYMENT_OPTIONS.map((m) => (
@@ -1187,14 +1187,14 @@ export const AdminFinanceSection: React.FC = () => {
           </div>
 
           {filteredRecords.length === 0 ? (
-            <p className="text-sm text-[var(--mut)] text-center py-8 m-0">
+            <p className="text-xs text-[var(--mut)] text-center py-6 m-0">
               {t(
                 'No finance records yet. Student enrollment fees sync here automatically, or add a record on the left.',
                 'ابھی کوئی مالیاتی ریکارڈ موجود نہیں۔ طلبہ کی فیس یہاں خودکار طور پر آتی ہے یا بائیں جانب سے اندراج کریں۔'
               )}
             </p>
           ) : (
-            <div className="space-y-2.5 max-h-[640px] overflow-y-auto pe-1">
+            <div className="space-y-2 max-h-[620px] overflow-y-auto pe-1">
               {filteredRecords.map((rec) => {
                 const typeLabel =
                   rec.recordType === 'fee_collection'
@@ -1220,20 +1220,20 @@ export const AdminFinanceSection: React.FC = () => {
                 return (
                   <div
                     key={rec.id}
-                    className={`p-3.5 rounded-2xl border bg-[var(--surface-alt)] space-y-2 ${
+                    className={`p-2.5 rounded-xl border bg-[var(--surface-alt)] space-y-1.5 ${
                       editingId === rec.id ? 'border-[var(--co)]' : 'border-[var(--ln)]'
                     }`}
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="space-y-1 min-w-[200px] flex-1">
-                        <div className="text-[11px] font-extrabold flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-start justify-between gap-2.5">
+                      <div className="space-y-0.5 min-w-[200px] flex-1">
+                        <div className="text-[11px] font-bold flex flex-wrap items-center gap-1.5">
                           <span className={typeColor}>{typeLabel}</span>
                           <span className="text-[var(--mut)]">· {rec.sessionYear}</span>
                           <span className="text-[var(--mut)]" dir="ltr">
                             · {rec.recordDate}
                           </span>
                           <span
-                            className={`px-2 py-0.5 rounded-md ${
+                            className={`px-1.5 py-0.5 rounded text-[10px] ${
                               rec.status === 'paid'
                                 ? 'bg-emerald-500/15 text-emerald-500'
                                 : rec.status === 'pending'
@@ -1248,13 +1248,13 @@ export const AdminFinanceSection: React.FC = () => {
                               : t('Refunded', 'واپس شدہ')}
                           </span>
                           {timingBadge && (
-                            <span className="px-2 py-0.5 rounded-md bg-[var(--surface)] text-[var(--mut)] border border-[var(--ln)]">
+                            <span className="px-1.5 py-0.5 rounded text-[10px] bg-[var(--surface)] text-[var(--mut)] border border-[var(--ln)]">
                               {timingBadge}
                             </span>
                           )}
                         </div>
-                        <div className="font-extrabold text-sm">{rec.title}</div>
-                        <div className="text-xs text-[var(--mut)] flex flex-wrap gap-x-3 gap-y-0.5">
+                        <div className="font-bold text-sm leading-snug">{rec.title}</div>
+                        <div className="text-[11px] text-[var(--mut)] flex flex-wrap gap-x-2.5 gap-y-0.5">
                           {rec.personName && (
                             <span>
                               <strong className="text-[var(--ink)]">{rec.personName}</strong>
@@ -1266,17 +1266,17 @@ export const AdminFinanceSection: React.FC = () => {
                           {rec.referenceNo && <span dir="ltr">Ref: {rec.referenceNo}</span>}
                         </div>
                         {rec.notes && (
-                          <div className="text-xs text-[var(--mut)]">{rec.notes}</div>
+                          <div className="text-[11px] text-[var(--mut)]">{rec.notes}</div>
                         )}
                         {isSafeHttpsUrl(rec.slipUrl) && (
-                          <div className="pt-1">
+                          <div className="pt-0.5">
                             <a
                               href={rec.slipUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[var(--te)] hover:underline"
+                              className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--te)] no-underline hover:underline"
                             >
-                              <ExternalLink className="w-3.5 h-3.5" />
+                              <ExternalLink className="w-3 h-3 shrink-0" />
                               <span>
                                 {t('View Deposit Slip', 'ڈپازٹ سلپ دیکھیں')}
                                 {rec.slipFileName ? ` (${rec.slipFileName})` : ''}
@@ -1286,8 +1286,8 @@ export const AdminFinanceSection: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="text-end shrink-0 space-y-2">
-                        <div className={`text-base font-extrabold tabular-nums ${typeColor}`}>
+                      <div className="text-end shrink-0 space-y-1.5">
+                        <div className={`text-sm font-extrabold tabular-nums ${typeColor}`}>
                           {formatPkr(rec.amount)}
                         </div>
                         <div className="flex flex-wrap items-center justify-end gap-1.5">
@@ -1296,9 +1296,9 @@ export const AdminFinanceSection: React.FC = () => {
                               type="button"
                               disabled={verifyingId === rec.id}
                               onClick={() => handleMarkVerifiedPaid(rec)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-500 text-white border-0 cursor-pointer hover:opacity-90 disabled:opacity-60"
+                              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs font-extrabold bg-emerald-500 text-white border-0 cursor-pointer hover:opacity-90 disabled:opacity-60"
                             >
-                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <CheckCircle2 className="w-3 h-3" />
                               <span>
                                 {verifyingId === rec.id
                                   ? t('Verifying...', 'تصدیق...')
@@ -1309,7 +1309,7 @@ export const AdminFinanceSection: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => loadRecordForEdit(rec)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--co)] cursor-pointer"
+                            className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--co)] cursor-pointer"
                           >
                             <Pencil className="w-3 h-3 text-[var(--co)]" />
                             <span>{t('Edit', 'ترمیم')}</span>
@@ -1321,9 +1321,9 @@ export const AdminFinanceSection: React.FC = () => {
                               void deleteFinanceRecord(rec.id);
                             }}
                             aria-label={t('Delete finance record', 'مالیاتی ریکارڈ حذف کریں')}
-                            className="p-1.5 rounded-lg bg-rose-500/15 text-rose-500 border-0 cursor-pointer"
+                            className="inline-flex items-center justify-center h-7 px-2 rounded-lg bg-rose-500/15 text-rose-500 border-0 cursor-pointer"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-3 h-3" />
                           </button>
                         </div>
                       </div>

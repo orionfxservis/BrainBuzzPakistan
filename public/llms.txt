@@ -1,98 +1,111 @@
 # BrainBuzz Pakistan
 
-> BrainBuzz Pakistan is an independent online educational and examination-preparation platform operated by Orion Fx. It helps students across Pakistan practise multiple-choice questions (MCQs), revise academic subjects and prepare for Matric, Intermediate and competitive examinations through organised educational resources in English and Urdu.
+> BrainBuzz Pakistan is an independent online educational and examination-preparation platform operated by Orion Fx. It helps students across Pakistan practise multiple-choice questions (MCQs), study yearly and board past papers, revise academic subjects, and prepare for Matric, Intermediate, Cambridge O/A Level, and competitive examinations in English and Urdu.
 
 Website: https://brainbuzzpakistan.site.je/
+Sitemap: https://brainbuzzpakistan.site.je/sitemap.xml
 
 ## About BrainBuzz Pakistan
 
-BrainBuzz Pakistan is designed to make online learning and examination preparation more accessible to students in Pakistan.
+BrainBuzz Pakistan makes online learning, chapter-wise revision, and examination practice accessible for school, college, and competitive exam students across Pakistan.
 
-The platform focuses on:
-- Online MCQ practice.
-- Matric examination preparation.
-- Intermediate examination preparation.
-- Board-wise educational question collections.
-- Subject-wise and chapter-wise practice.
-- English and Urdu educational content.
-- Quizzes and available mock examinations.
-- Educational articles and study resources.
-- Competitive examination preparation resources, where published.
+Core capabilities:
+- Searchable MCQ Bank across 14 academic and competitive subjects in English and Urdu.
+- Practice Mode (step-by-step explanations) and Timed Mock Test Mode (auto-scored with PDF scorecard download).
+- Daily 5-MCQ General Knowledge Challenge, study streaks, and national Student Leaderboard.
+- Past & Class Papers Library with Standard Board Papers, Yearly Past Papers - Free (AS & A Level, IGCSE, O Level, Pre U), Yearly Compiled Past Papers (AS & A Level, IGCSE, O Level), attached downloadable question paper files, and formatted PDF exports.
+- Bilingual Study Notes, Formula Sheets, Questions & Explanations Library, Educational Blog, and What's New exam announcements.
 
 Developer and Operator: Orion Fx
 
-## Main Website Pages
+## Main Public Pages
 
-- [Home](https://brainbuzzpakistan.site.je/): Main website and educational platform.
-- [About Us](https://brainbuzzpakistan.site.je/about/): Platform background, mission, vision and services.
-- [Contact](https://brainbuzzpakistan.site.je/contact/): Contact and support information.
+- [Home](https://brainbuzzpakistan.site.je/): Main educational platform and examination hub.
+- [MCQs Bank](https://brainbuzzpakistan.site.je/mcqs/): Searchable MCQ practice across subjects, difficulty levels, and English/Urdu languages.
+- [Online Quiz Center](https://brainbuzzpakistan.site.je/quiz/): Interactive Practice Mode and Timed Mock Test Mode.
+- [Timed Mock Exams](https://brainbuzzpakistan.site.je/mock/): Board-aligned and competitive timed mock examinations with PDF analytics.
+- [Daily Challenge](https://brainbuzzpakistan.site.je/daily-challenge/): Daily 5-question sprint and learning streak builder.
+- [Leaderboard](https://brainbuzzpakistan.site.je/leaderboard/): Privacy-safe student scores, streaks, and achievement rankings.
+- [Study Blog](https://brainbuzzpakistan.site.je/blog/): Study tips, FBISE SLO guidance, and preparation strategies.
+- [What's New](https://brainbuzzpakistan.site.je/whats-new/): Latest exam announcements, newly added yearly past papers, and platform updates.
+- [About Us](https://brainbuzzpakistan.site.je/about/): Platform background, mission, vision, and services.
+- [Contact](https://brainbuzzpakistan.site.je/contact/): Student support, MCQ correction reports, and past paper requests.
 
-## Educational Coverage
+## Classes & Academic Levels
 
-The platform's academic structure is designed around:
+- [All Classes](https://brainbuzzpakistan.site.je/classes/): Overview of all supported grades and academic streams.
+- [Class 9](https://brainbuzzpakistan.site.je/classes/class-9/): Matric Part I (SSC-I) MCQs, notes, and past papers.
+- [Class 10](https://brainbuzzpakistan.site.je/classes/class-10/): Matric Part II (SSC-II) MCQs, objective practice, and online tests.
+- [First Year (Class 11)](https://brainbuzzpakistan.site.je/classes/first-year/): Intermediate Part I (FSc Pre-Medical, Pre-Engineering, ICS, ICom).
+- [Second Year (Class 12)](https://brainbuzzpakistan.site.je/classes/second-year/): Intermediate Part II (FSc, ICS, ICom) and entry-test prep.
+- [Cambridge O Level & IGCSE](https://brainbuzzpakistan.site.je/classes/o-level/): Paper 1 topical MCQs and free yearly past papers.
+- [Cambridge AS Level](https://brainbuzzpakistan.site.je/classes/as-level/): Paper 1 topical practice and study guides.
+- [Cambridge A2 Level](https://brainbuzzpakistan.site.je/classes/a2-level/): Advanced A2 Level practice, formula sheets, and mock assessments.
 
-- Class 9: Matric Part I.
-- Class 10: Matric Part II.
-- Class 11: Intermediate Part I / First Year.
-- Class 12: Intermediate Part II / Second Year.
+## Examination Boards
 
-Academic groups include Science and General, subject to the relevant board scheme.
+- [All Examination Boards](https://brainbuzzpakistan.site.je/boards/): Board-specific syllabi, blueprints, and question hubs.
+- [Sindh Board](https://brainbuzzpakistan.site.je/boards/sindh-board/): BSEK Karachi, BIEK Karachi, Hyderabad, Sukkur, Larkana, and Mirpurkhas.
+- [Federal Board (FBISE)](https://brainbuzzpakistan.site.je/boards/federal-board/): FBISE SLO-based conceptual MCQs, formula sheets, and model papers.
+- [Punjab Board](https://brainbuzzpakistan.site.je/boards/punjab-board/): BISE Lahore, Rawalpindi, Multan, Faisalabad, and all Punjab PCTB boards (English & Urdu).
+- [Aga Khan Board (AKU-EB)](https://brainbuzzpakistan.site.je/boards/aga-khan-board/): Higher-order conceptual SSC & HSSC assessments.
+- [Cambridge O & A Level, IGCSE & Pre U](https://brainbuzzpakistan.site.je/boards/o-and-a-level/): Paper 1 practice, free yearly past papers, and compiled past papers.
 
-Initial academic focus: Sindh examination boards.
+## Subject-Wise MCQs (14 Subjects)
 
-Other planned or expandable categories include Federal Board, Punjab Board, O & A Level, Aga Khan University and competitive examinations.
+- [All Subjects Directory](https://brainbuzzpakistan.site.je/subjects/)
+- [Physics](https://brainbuzzpakistan.site.je/subjects/physics/)
+- [Chemistry](https://brainbuzzpakistan.site.je/subjects/chemistry/)
+- [Biology](https://brainbuzzpakistan.site.je/subjects/biology/)
+- [Mathematics](https://brainbuzzpakistan.site.je/subjects/mathematics/)
+- [Computer Science](https://brainbuzzpakistan.site.je/subjects/computer-science/)
+- [English](https://brainbuzzpakistan.site.je/subjects/english/)
+- [Pakistan Studies](https://brainbuzzpakistan.site.je/subjects/pakistan-studies/)
+- [Islamic Studies](https://brainbuzzpakistan.site.je/subjects/islamic-studies/)
+- [General Knowledge](https://brainbuzzpakistan.site.je/subjects/general-knowledge/)
+- [Current Affairs](https://brainbuzzpakistan.site.je/subjects/current-affairs/)
+- [Everyday Science](https://brainbuzzpakistan.site.je/subjects/everyday-science/)
+- [Economics](https://brainbuzzpakistan.site.je/subjects/economics/)
+- [Accounting](https://brainbuzzpakistan.site.je/subjects/accounting/)
+- [Urdu](https://brainbuzzpakistan.site.je/subjects/urdu/)
 
-Question and subject availability depends on the content actually published on the website.
+## Study Resources & Past Papers
 
-## Learning Features
+- [Study Resources Hub](https://brainbuzzpakistan.site.je/study-resources/): Central directory for revision notes, past papers, and solved MCQs.
+- [Past & Model Papers](https://brainbuzzpakistan.site.je/study-resources/past-papers/): Standard Board Papers, Yearly Past Papers - Free (AS & A Level, IGCSE, O Level, Pre U), and Yearly Compiled Past Papers (AS & A Level, IGCSE, O Level) with online viewing, downloadable question paper files, and PDF export.
+- [Study Notes & Formula Sheets](https://brainbuzzpakistan.site.je/study-resources/notes/): Chapter summaries, Physics/Maths formula sheets, Chemistry pH guides, and Urdu Qawaid.
+- [Questions & Explanations](https://brainbuzzpakistan.site.je/study-resources/solved-questions/): Solved MCQs with answer keys and step-by-step explanations.
 
-- MCQ question practice.
-- Board and class-based organisation.
-- Group and subject filters.
-- Chapter and topic-based organisation, where available.
-- Difficulty-based practice.
-- English and Urdu learning content, where available.
-- Answer review and explanations, where provided.
-- Quizzes and mock tests, where available.
-- Student learning and revision facilities.
+## Competitive & Entry Examinations
 
-## Competitive Examination Resources
-
-BrainBuzz Pakistan's wider educational scope includes preparation resources for examinations such as CSS, NTS and MDCAT, subject to actual content availability.
+- [Competitive Exams Hub](https://brainbuzzpakistan.site.je/competitive-exams/): One-paper screening and university entry test preparation.
+- [CSS MPT & PMS](https://brainbuzzpakistan.site.je/competitive-exams/css/): FPSC CSS MPT screening and PMS preparation.
+- [FPSC, PPSC & SPSC](https://brainbuzzpakistan.site.je/competitive-exams/fpsc/): BS-16 and BS-17 one-paper MCQ screening practice.
+- [NTS NAT & GAT](https://brainbuzzpakistan.site.je/competitive-exams/nts/): Verbal, Quantitative, Analytical, and Subject aptitude tests.
+- [MDCAT Practice Tests](https://brainbuzzpakistan.site.je/competitive-exams/mdcat/): Medical & Dental college admission preparation (Biology, Chemistry, Physics, English).
+- [NCCIA & FIA Cyber Wing](https://brainbuzzpakistan.site.je/competitive-exams/nccia/): Cyber security, digital forensics, and PECA technical MCQs.
 
 ## Access and Pricing
 
-The published paid access structure is PKR 299 per selected class per examination season.
-
-Eligible subjects, language availability, access duration, mock-test coverage and expiry conditions are subject to the package details displayed on the website.
-
-A separate purchase is required for each additional class.
+- Ad-supported free access is available for browsing MCQs, daily challenges, study guides, and free yearly past papers.
+- Extended class-based examination season access is priced at PKR 299 per selected class per examination season, with separate purchases per additional class.
+- Supported payment methods published on the platform include JazzCash, Easypaisa, and direct bank transfer, subject to displayed package details.
 
 ## Legal and Privacy Policies
 
-- [Privacy Policy](https://brainbuzzpakistan.site.je/privacy-policy/): Information about personal data and privacy practices.
-- [Terms of Service](https://brainbuzzpakistan.site.je/terms-of-service/): Platform usage, accounts, paid access and user responsibilities.
-- [Cookies Policy](https://brainbuzzpakistan.site.je/cookies-policy/): Cookies and similar technologies.
-- [Student Code of Conduct](https://brainbuzzpakistan.site.je/student-code-of-conduct/): Student behaviour and academic integrity standards.
+- [Privacy Policy](https://brainbuzzpakistan.site.je/privacy-policy/): Personal data collection, storage, and student privacy protections.
+- [Terms of Service](https://brainbuzzpakistan.site.je/terms-of-service/): Platform rules, accounts, paid class access, payments, and refund policy.
+- [Cookies Policy](https://brainbuzzpakistan.site.je/cookies-policy/): Cookies, browser storage, authentication, and advertising disclosures.
+- [Student Code of Conduct](https://brainbuzzpakistan.site.je/student-code-of-conduct/): Academic honesty, fair MCQ practice, and account security standards.
 
 ## Important Information
 
 BrainBuzz Pakistan is an independent educational platform operated by Orion Fx.
-
-It does not claim official affiliation with examination boards, universities or government authorities unless a formal relationship is expressly announced.
-
-Students should consult official examination authorities for examination schedules, registration, eligibility, official syllabuses and results.
-
-Educational practice resources do not guarantee examination success, marks, grades or admission.
+It is not officially affiliated with Pakistani examination boards, Cambridge Assessment International Education (CAIE), universities, or government authorities unless expressly stated.
+Students should consult official examination authorities for official schedules, registration, eligibility, syllabuses, and results.
 
 ## Contact
 
 Website: https://brainbuzzpakistan.site.je/
 Email: info@orionfx.net
 Contact page: https://brainbuzzpakistan.site.je/contact/
-
-## Content and Usage
-
-This file provides a general overview of BrainBuzz Pakistan for automated information discovery.
-
-Use the linked public pages as the primary source for current details. Do not infer unpublished services, examination coverage, features or official affiliations.

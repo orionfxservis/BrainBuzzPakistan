@@ -112,8 +112,10 @@ export default defineConfig(() => {
           )}">MCQs Bank</a> · <a href="${escapeHtmlAttr(
             `${rootLinkPrefix}mock/`
           )}">Mock Tests</a> · <a href="${escapeHtmlAttr(
-            `${rootLinkPrefix}study-resources/`
-          )}">Study Resources</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}study-resources/past-papers/`
+          )}">Past Papers</a> · <a href="${escapeHtmlAttr(
+            `${rootLinkPrefix}whats-new/`
+          )}">What&apos;s New</a> · <a href="${escapeHtmlAttr(
             `${rootLinkPrefix}about/`
           )}">About Us</a> · <a href="${escapeHtmlAttr(
             `${rootLinkPrefix}contact/`
@@ -486,11 +488,12 @@ export default defineConfig(() => {
           fs.writeFileSync(path.join(distDir, '.nojekyll'), '', 'utf-8');
 
           // Generate sitemap.xml dynamically from seoRoutesManifest.json for all verified public routes
+          const defaultLastMod = '2026-12-19';
           const sitemapEntries = routes
             .filter((r) => r.inSitemap !== false)
             .map(
               (r) =>
-                `  <url>\n    <loc>${escapeXml(r.canonicalUrl || `${siteOrigin}${r.path}`)}</loc>\n    <priority>${r.priority.toFixed(1)}</priority>\n  </url>`
+                `  <url>\n    <loc>${escapeXml(r.canonicalUrl || `${siteOrigin}${r.path}`)}</loc>\n    <lastmod>${escapeXml(r.dateModified || defaultLastMod)}</lastmod>\n    <priority>${r.priority.toFixed(1)}</priority>\n  </url>`
             )
             .join('\n\n');
           const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n\n${sitemapEntries}\n\n</urlset>\n`;

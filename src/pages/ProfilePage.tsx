@@ -349,9 +349,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
   );
 
   return (
-    <section className="w-full px-4 sm:px-6 lg:px-10 py-9 space-y-8 text-start">
+    <section className="w-full px-4 sm:px-6 lg:px-10 py-6 space-y-5 text-start">
       {isAdmin && (
-        <div className="max-w-[1120px] mx-auto flex flex-wrap items-center justify-between gap-3 p-2.5 rounded-2xl border border-[var(--ln)] bg-[var(--surface)]">
+        <div className="max-w-[1120px] mx-auto flex flex-wrap items-center justify-between gap-2 p-2 rounded-2xl border border-[var(--ln)] bg-[var(--surface)]">
           <div className="flex flex-wrap gap-1.5">
             {(
               [
@@ -371,7 +371,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 key={secKey}
                 type="button"
                 onClick={() => setAdminSection(secKey)}
-                className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-0 cursor-pointer transition-all ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold border-0 cursor-pointer transition-all ${
                   adminSection === secKey
                     ? 'bg-[var(--co)] text-white shadow-sm'
                     : 'bg-transparent text-[var(--mut)] hover:text-[var(--ink)]'
@@ -386,18 +386,18 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
 
       {/* Personal Profile & Language Panel */}
       {(!isAdmin || adminSection === 'all' || adminSection === 'profile') && (
-      <div className={`bb-panel a ${isAdmin ? 'max-w-[1120px]' : 'max-w-[780px]'} mx-auto space-y-6`}>
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[var(--ln)]">
+      <div className={`bb-panel a p-4 sm:p-5 ${isAdmin ? 'max-w-[1120px]' : 'max-w-[780px]'} mx-auto space-y-3`}>
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[var(--ln)]">
           <div>
-            <div className="text-xs font-bold text-[var(--co)] uppercase tracking-wider">
+            <div className="text-[11px] font-bold text-[var(--co)] uppercase tracking-wide">
               {t('Role:', 'کردار:')} {trRole(profile.role, isUrdu)} · {t('Status:', 'اسٹیٹس:')}{' '}
               {trStatus(accountStatus, isUrdu)}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold mt-1">
+            <h1 className="text-lg sm:text-xl font-extrabold m-0 mt-0.5">
               {isAdmin ? t('Admin', 'ایڈمن') : profile.displayName}
             </h1>
             {!isAdmin && (
-              <p className="text-xs text-[var(--mut)]" dir="ltr">
+              <p className="text-xs text-[var(--mut)] m-0" dir="ltr">
                 {profile.email}
               </p>
             )}
@@ -409,29 +409,31 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
               await logout();
               onNavigate('home');
             }}
-            className="bb-btn gh sm"
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface-alt)] text-[var(--ink)] hover:border-[var(--co)] cursor-pointer"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-3.5 h-3.5" />
             <span>{t('Sign Out', 'لاگ آؤٹ')}</span>
           </button>
         </div>
 
-        <form onSubmit={handleSave} className="space-y-4">
+        <form onSubmit={handleSave} className="space-y-2.5">
           <div>
-            <label className="block text-sm font-bold mb-1.5">{t('Full Name', 'پورا نام')}</label>
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
+              {t('Full Name', 'پورا نام')}
+            </label>
             <input
               type="text"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               required
               maxLength={120}
-              className="bb-input"
+              className="bb-input bb-input-sm h-9"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label className="block text-sm font-bold mb-1.5">
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                 {t('Primary Exam Board', 'بنیادی تعلیمی بورڈ')}
               </label>
               <select
@@ -444,7 +446,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                     setGrade(nextGrades[0] || 'General');
                   }
                 }}
-                className="bb-input"
+                className="bb-input bb-input-sm h-9"
               >
                 {BOARDS.map((b) => (
                   <option key={b.name} value={b.name}>
@@ -454,10 +456,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-bold mb-1.5">
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                 {t('Class / Grade Level', 'جماعت / کلاس')}
               </label>
-              <select value={grade} onChange={(e) => setGrade(e.target.value)} className="bb-input">
+              <select value={grade} onChange={(e) => setGrade(e.target.value)} className="bb-input bb-input-sm h-9">
                 {availableGrades.map((g) => (
                   <option key={g} value={g}>
                     {trGrade(g, isUrdu)}
@@ -468,13 +470,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
           </div>
 
           <div>
-            <label className="block text-sm font-bold mb-1.5">
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
               {t('Preferred Study Language', 'پسندیدہ تعلیمی زبان')}
             </label>
             <select
               value={preferredLanguage}
               onChange={(e) => setPreferredLanguage(e.target.value === 'Urdu' ? 'Urdu' : 'English')}
-              className="bb-input"
+              className="bb-input bb-input-sm h-9"
             >
               <option value="English">{t('English', 'انگریزی (English)')}</option>
               <option value="Urdu">{t('Urdu (اردو)', 'اردو (Urdu)')}</option>
@@ -482,14 +484,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
           </div>
 
           {!isAdmin && (
-          <div className="pt-3 border-t border-[var(--ln)] space-y-4">
-            <h2 className="text-lg font-extrabold">
+          <div className="pt-2.5 border-t border-[var(--ln)] space-y-2.5">
+            <h2 className="text-base font-extrabold m-0">
               {t('Student, Guardian & Payment Information', 'طالب علم، سرپرست اور ادائیگی کی معلومات')}
             </h2>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-sm font-bold mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                   {t('School / College Name', 'اسکول / کالج کا نام')}
                 </label>
                 <input
@@ -498,11 +500,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   onChange={(e) => setSchoolName(e.target.value)}
                   placeholder={t('e.g. Beaconhouse / Govt. High School', 'مثلاً گورنمنٹ ہائی اسکول')}
                   maxLength={150}
-                  className="bb-input"
+                  className="bb-input bb-input-sm h-9"
                 />
               </div>
               <div>
-                <label className="block text-sm font-bold mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                   {t('Session Year', 'سیشن سال')}
                 </label>
                 <input
@@ -512,14 +514,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   onChange={(e) => setSessionYear(e.target.value)}
                   placeholder="2026-2027"
                   maxLength={30}
-                  className="bb-input"
+                  className="bb-input bb-input-sm h-9"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-sm font-bold mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                   {t("Student's WhatsApp No", 'طالب علم کا واٹس ایپ نمبر')}
                 </label>
                 <input
@@ -529,11 +531,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   onChange={(e) => setStudentWhatsapp(e.target.value)}
                   placeholder="+92 300 1234567"
                   maxLength={30}
-                  className="bb-input"
+                  className="bb-input bb-input-sm h-9"
                 />
               </div>
               <div>
-                <label className="block text-sm font-bold mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                   {t("Guardian's Name", 'والد / سرپرست کا نام')}
                 </label>
                 <input
@@ -542,14 +544,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   onChange={(e) => setParentName(e.target.value)}
                   placeholder={t('e.g. Mr. Ahmed', 'مثلاً جناب احمد')}
                   maxLength={120}
-                  className="bb-input"
+                  className="bb-input bb-input-sm h-9"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-sm font-bold mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                   {t("Guardian's WhatsApp No", 'سرپرست کا واٹس ایپ نمبر')}
                 </label>
                 <input
@@ -559,11 +561,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   onChange={(e) => setGuardianWhatsapp(e.target.value)}
                   placeholder="+92 300 7654321"
                   maxLength={30}
-                  className="bb-input"
+                  className="bb-input bb-input-sm h-9"
                 />
               </div>
               <div>
-                <label className="block text-sm font-bold mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                   {t('Guardian / Parent Email Address', 'والدین کا ای میل پتہ')}
                 </label>
                 <input
@@ -573,20 +575,20 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   onChange={(e) => setParentEmail(e.target.value)}
                   placeholder="parent@example.com"
                   maxLength={256}
-                  className="bb-input"
+                  className="bb-input bb-input-sm h-9"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-sm font-bold mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                   {t('Payment Method', 'ادائیگی کا طریقہ')}
                 </label>
                 <select
                   value={paymentMethod}
                   onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod | '')}
-                  className="bb-input"
+                  className="bb-input bb-input-sm h-9"
                 >
                   <option value="">{t('Select Payment Method', 'ادائیگی کا طریقہ منتخب کریں')}</option>
                   {PAYMENT_METHOD_OPTIONS.map((opt) => (
@@ -597,7 +599,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-bold mb-1.5">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                   {t('Payment Account / Reference (Optional)', 'ادائیگی اکاؤنٹ / ریفرنس (اختیاری)')}
                 </label>
                 <input
@@ -607,17 +609,17 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   onChange={(e) => setPaymentReference(e.target.value)}
                   placeholder={t('Account no / IBAN / Transaction ID', 'اکاؤنٹ نمبر / IBAN / ٹرانزیکشن ID')}
                   maxLength={100}
-                  className="bb-input"
+                  className="bb-input bb-input-sm h-9"
                 />
               </div>
             </div>
 
-            <label className="flex items-center gap-3 cursor-pointer text-sm font-semibold">
+            <label className="flex items-center gap-2.5 cursor-pointer text-xs font-bold">
               <input
                 type="checkbox"
                 checked={notifyParent}
                 onChange={(e) => setNotifyParent(e.target.checked)}
-                className="w-5 h-5 accent-[var(--ok)]"
+                className="w-4 h-4 accent-[var(--ok)]"
               />
               <span>
                 {t(
@@ -629,26 +631,30 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
           </div>
           )}
 
-          <div className="pt-3 border-t border-[var(--ln)] flex flex-wrap items-center justify-between gap-4">
+          <div className="pt-2.5 border-t border-[var(--ln)] flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div className="text-sm font-bold">{t('Appearance Theme', 'ظاہری تھیم')}</div>
-              <div className="text-xs text-[var(--mut)]">
+              <div className="text-xs font-bold">{t('Appearance Theme', 'ظاہری تھیم')}</div>
+              <div className="text-[11px] text-[var(--mut)]">
                 {theme === 'dark'
                   ? t('Currently using Dark Mode', 'اس وقت ڈارک موڈ فعال ہے')
                   : t('Currently using Light Mode', 'اس وقت لائٹ موڈ فعال ہے')}
               </div>
             </div>
-            <button type="button" onClick={toggleTheme} className="bb-btn gh sm">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="inline-flex items-center h-8 px-3 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface-alt)] text-[var(--ink)] hover:border-[var(--co)] cursor-pointer"
+            >
               {theme === 'dark'
                 ? t('Switch to Light Mode', 'لائٹ موڈ میں تبدیل کریں')
                 : t('Switch to Dark Mode', 'ڈارک موڈ میں تبدیل کریں')}
             </button>
           </div>
 
-          {statusMsg && <p className="text-sm font-bold text-emerald-500">{statusMsg}</p>}
+          {statusMsg && <p className="text-xs font-bold text-emerald-500 m-0">{statusMsg}</p>}
 
-          <div className="pt-2">
-            <button type="submit" disabled={saving} className="bb-btn">
+          <div className="pt-1">
+            <button type="submit" disabled={saving} className="bb-btn sm">
               <Save className="w-4 h-4" />
               <span>
                 {saving
@@ -660,11 +666,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
         </form>
 
         {/* Account Password Security */}
-        <div className="pt-5 border-t border-[var(--ln)] space-y-3">
+        <div className="pt-3 border-t border-[var(--ln)] space-y-2.5">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <KeyRound className="w-4 h-4 text-[var(--sk)]" />
-              <h2 className="text-base font-extrabold m-0">
+              <h2 className="text-sm font-extrabold m-0">
                 {t('Password & Security', 'پاس ورڈ اور سیکیورٹی')}
               </h2>
             </div>
@@ -672,7 +678,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
               type="button"
               onClick={handleSendOwnResetLink}
               disabled={pwdSaving}
-              className="bb-btn gh sm text-xs"
+              className="inline-flex items-center h-8 px-3 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface-alt)] text-[var(--ink)] hover:border-[var(--co)] cursor-pointer disabled:opacity-60"
             >
               {t('Send Password Reset Email', 'پاس ورڈ ری سیٹ ای میل بھیجیں')}
             </button>
@@ -681,7 +687,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
           {hasPasswordProvider && (
             <form onSubmit={handleChangeOwnPassword} className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
               <div>
-                <label className="block text-xs font-bold mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                   {t('Current Password', 'موجودہ پاس ورڈ')}
                 </label>
                 <input
@@ -689,11 +695,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   required
                   value={currentPwd}
                   onChange={(e) => setCurrentPwd(e.target.value)}
-                  className="bb-input text-xs"
+                  className="bb-input bb-input-sm h-9"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                   {t('New Password', 'نیا پاس ورڈ')}
                 </label>
                 <input
@@ -702,11 +708,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   minLength={6}
                   value={newPwd}
                   onChange={(e) => setNewPwd(e.target.value)}
-                  className="bb-input text-xs"
+                  className="bb-input bb-input-sm h-9"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                   {t('Confirm New', 'نئے کی تصدیق')}
                 </label>
                 <input
@@ -715,10 +721,10 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   minLength={6}
                   value={confirmPwd}
                   onChange={(e) => setConfirmPwd(e.target.value)}
-                  className="bb-input text-xs"
+                  className="bb-input bb-input-sm h-9"
                 />
               </div>
-              <button type="submit" disabled={pwdSaving} className="bb-btn te sm">
+              <button type="submit" disabled={pwdSaving} className="bb-btn te sm h-9">
                 {pwdSaving
                   ? t('Updating...', 'اپڈیٹ ہو رہا ہے...')
                   : t('Update Password', 'پاس ورڈ تبدیل کریں')}
@@ -734,11 +740,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
 
       {/* ADMIN SECTION 1: CREATE TEACHER ACCOUNT & ASSIGN STANDARDS */}
       {isAdmin && (adminSection === 'all' || adminSection === 'teacher-setup') && (
-        <div className="max-w-[1120px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <form onSubmit={handleCreateTeacher} className="bb-panel a lg:col-span-6 space-y-4">
-            <div className="flex items-center gap-2">
-              <UserPlus className="w-5 h-5 text-[var(--co)]" />
-              <h2 className="text-xl font-extrabold m-0">
+        <div className="max-w-[1120px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <form onSubmit={handleCreateTeacher} className="bb-panel a lg:col-span-6 p-4 sm:p-5 space-y-2.5">
+            <div className="flex items-center gap-2 pb-2 border-b border-[var(--ln)]">
+              <UserPlus className="w-4 h-4 text-[var(--co)] shrink-0" />
+              <h2 className="text-lg font-extrabold m-0">
                 {t(
                   'Create Teacher Account & Assign Standards',
                   'ٹیچر اکاؤنٹ بنائیں اور جماعتیں مقرر کریں'
@@ -752,9 +758,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
               )}
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-xs font-bold mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                   {t('Teacher Full Name', 'استاد کا پورا نام')}
                 </label>
                 <input
@@ -763,11 +769,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   value={tName}
                   onChange={(e) => setTName(e.target.value)}
                   placeholder={t('e.g. Prof. Ayesha Khan', 'مثلاً پروفیسر عائشہ خان')}
-                  className="bb-input text-sm"
+                  className="bb-input bb-input-sm h-9"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                   {t('Teacher Google Email', 'استاد کا گوگل ای میل')}
                 </label>
                 <input
@@ -777,14 +783,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   value={tEmail}
                   onChange={(e) => setTEmail(e.target.value)}
                   placeholder="teacher@gmail.com"
-                  className="bb-input text-sm"
+                  className="bb-input bb-input-sm h-9"
                 />
               </div>
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold">
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-[11px] font-bold uppercase tracking-wide text-[var(--mut)]">
                   {t(
                     `Assign Standards / Grades (${tStandards.length} selected)`,
                     `جماعتیں تفویض کریں (${tStandards.length} منتخب)`
@@ -794,20 +800,20 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                   <button
                     type="button"
                     onClick={() => setTStandards([...ALL_GRADES])}
-                    className="font-bold text-[var(--te)] bg-transparent border-0 cursor-pointer"
+                    className="font-bold text-[var(--te)] bg-transparent border-0 cursor-pointer p-0"
                   >
                     {t('Select All', 'سب منتخب کریں')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setTStandards([])}
-                    className="font-bold text-[var(--mut)] bg-transparent border-0 cursor-pointer"
+                    className="font-bold text-[var(--mut)] bg-transparent border-0 cursor-pointer p-0"
                   >
                     {t('Clear', 'صاف کریں')}
                   </button>
                 </div>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-3 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] max-h-[210px] overflow-y-auto">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-2.5 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] max-h-[190px] overflow-y-auto">
                 {ALL_GRADES.map((std) => (
                   <label
                     key={std}
@@ -817,7 +823,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                       type="checkbox"
                       checked={tStandards.includes(std)}
                       onChange={() => toggleItem(std, tStandards, setTStandards)}
-                      className="w-4 h-4 accent-[var(--co)]"
+                      className="w-3.5 h-3.5 accent-[var(--co)]"
                     />
                     <span>{trGrade(std, isUrdu)}</span>
                   </label>
@@ -826,16 +832,16 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1.5">
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                 {t('Allowed Boards', 'مجاز تعلیمی بورڈز')}
               </label>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {BOARDS.map((b) => {
                   const checked = tBoards.includes(b.name);
                   return (
                     <label
                       key={b.name}
-                      className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] cursor-pointer"
+                      className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg border border-[var(--ln)] bg-[var(--surface-alt)] cursor-pointer"
                     >
                       <input
                         type="checkbox"
@@ -851,19 +857,19 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold mb-1.5">
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                 {t(
                   `Allowed Studio Sections (${tSections.length}/5)`,
                   `مجاز اسٹوڈیو سیکشنز (${tSections.length}/5)`
                 )}
               </label>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {TEACHER_SECTION_OPTIONS.map((sec) => {
                   const checked = tSections.includes(sec.id);
                   return (
                     <label
                       key={sec.id}
-                      className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] cursor-pointer"
+                      className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg border border-[var(--ln)] bg-[var(--surface-alt)] cursor-pointer"
                     >
                       <input
                         type="checkbox"
@@ -896,35 +902,37 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
           </form>
 
           {/* Existing Teacher Accounts List */}
-          <div className="bb-panel a lg:col-span-6 space-y-4">
-            <h2 className="text-xl font-extrabold m-0">
-              {t(
-                `Teacher Accounts & Assigned Standards (${teacherAccounts.length})`,
-                `ٹیچر اکاؤنٹس اور تفویض کردہ جماعتیں (${teacherAccounts.length})`
-              )}
-            </h2>
+          <div className="bb-panel a lg:col-span-6 p-4 sm:p-5 space-y-2.5">
+            <div className="pb-2 border-b border-[var(--ln)]">
+              <h2 className="text-lg font-extrabold m-0">
+                {t(
+                  `Teacher Accounts & Assigned Standards (${teacherAccounts.length})`,
+                  `ٹیچر اکاؤنٹس اور تفویض کردہ جماعتیں (${teacherAccounts.length})`
+                )}
+              </h2>
+            </div>
             {teacherAccounts.length === 0 ? (
-              <p className="text-sm text-[var(--mut)] m-0">
+              <p className="text-xs text-[var(--mut)] m-0">
                 {t(
                   'No teacher accounts created yet. Use the form to create a teacher account and assign their standards.',
                   'ابھی کوئی ٹیچر اکاؤنٹ نہیں بنایا گیا۔ نیا اکاؤنٹ بنانے اور جماعتیں تفویض کرنے کے لیے فارم استعمال کریں۔'
                 )}
               </p>
             ) : (
-              <div className="space-y-3 max-h-[460px] overflow-y-auto">
+              <div className="space-y-2 max-h-[460px] overflow-y-auto pe-1">
                 {teacherAccounts.map((acc) => (
                   <div
                     key={acc.email}
-                    className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-2"
+                    className="p-2.5 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-1.5"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <div className="font-extrabold text-sm">{acc.displayName}</div>
+                        <div className="font-bold text-sm">{acc.displayName}</div>
                         <div className="text-xs text-[var(--mut)]" dir="ltr">
                           {acc.email}
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => {
@@ -936,7 +944,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                                 : [...ALL_TEACHER_SECTIONS]
                             );
                           }}
-                          className="bb-btn gh sm text-xs py-1 px-3"
+                          className="inline-flex items-center h-7 px-2.5 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--co)] cursor-pointer"
                         >
                           {t('Edit Rights', 'اختیارات میں ترمیم')}
                         </button>
@@ -944,13 +952,13 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                           type="button"
                           onClick={() => deleteTeacherAccount(acc.email)}
                           aria-label={t('Delete teacher account', 'ٹیچر اکاؤنٹ حذف کریں')}
-                          className="p-2 rounded-xl bg-rose-500/15 text-rose-500 border-0 cursor-pointer"
+                          className="inline-flex items-center justify-center h-7 px-2 rounded-lg bg-rose-500/15 text-rose-500 border-0 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
-                    <div className="text-xs text-[var(--te)] font-semibold">
+                    <div className="text-[11px] text-[var(--te)] font-semibold">
                       {t('Standards:', 'جماعتیں:')}{' '}
                       {acc.allowedStandards.map((g) => trGrade(g, isUrdu)).join('، ')}
                       {acc.allowedSections?.length
@@ -965,8 +973,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
             )}
 
             {editingTeacher && (
-              <div className="p-4 rounded-2xl border border-[var(--co)] bg-[var(--surface)] space-y-3">
-                <div className="font-bold text-sm">
+              <div className="p-3 rounded-xl border border-[var(--co)] bg-[var(--surface)] space-y-2.5">
+                <div className="font-bold text-xs uppercase tracking-wide text-[var(--co)]">
                   {t(
                     `Edit Rights & Standards for ${editingTeacher.displayName}`,
                     `${editingTeacher.displayName} کے اختیارات اور جماعتیں تبدیل کریں`
@@ -992,7 +1000,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                     </label>
                   ))}
                 </div>
-                <div className="grid grid-cols-2 gap-2 max-h-[160px] overflow-y-auto">
+                <div className="grid grid-cols-2 gap-2 max-h-[160px] overflow-y-auto p-2 rounded-lg border border-[var(--ln)] bg-[var(--surface-alt)]">
                   {ALL_GRADES.map((std) => (
                     <label
                       key={std}
@@ -1004,7 +1012,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                         onChange={() =>
                           toggleItem(std, editTeacherStandards, setEditTeacherStandards)
                         }
-                        className="w-4 h-4 accent-[var(--co)]"
+                        className="w-3.5 h-3.5 accent-[var(--co)]"
                       />
                       <span>{trGrade(std, isUrdu)}</span>
                     </label>

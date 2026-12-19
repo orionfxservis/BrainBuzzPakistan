@@ -308,6 +308,7 @@ export function syncDocumentSeo(descriptivePath: string): void {
   upsertMeta('property', 'og:image:height', '630');
   upsertMeta('property', 'og:image:alt', imageAlt);
   upsertMeta('property', 'og:locale', 'en_PK');
+  upsertMeta('property', 'og:locale:alternate', 'ur_PK');
   upsertMeta('name', 'twitter:card', 'summary_large_image');
   upsertMeta('name', 'twitter:title', ogTitle);
   upsertMeta('name', 'twitter:description', twitterDescription);

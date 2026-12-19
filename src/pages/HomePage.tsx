@@ -14,6 +14,7 @@ import {
   Stethoscope,
   Trophy,
 } from 'lucide-react';
+import { AdSenseBanner } from '../components/AdSenseBanner';
 import { MetricStrip, SectionHeader } from '../components/ui/PlatformUI';
 import { useData } from '../context/DataContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -592,6 +593,8 @@ export const HomePage: React.FC<HomePageProps> = ({
             ))}
           </div>
         </div>
+
+        <AdSenseBanner placement="matric-inter" className="mt-6" />
       </section>
 
       {/* Supporting H2 #2: Explore Pakistani Education Boards */}
@@ -650,6 +653,8 @@ export const HomePage: React.FC<HomePageProps> = ({
             );
           })}
         </div>
+
+        <AdSenseBanner placement="education-boards" className="mt-6" />
       </section>
 
       {/* Supporting H2 #3: Practise Subject-Wise MCQs */}
@@ -712,6 +717,8 @@ export const HomePage: React.FC<HomePageProps> = ({
             );
           })}
         </div>
+
+        <AdSenseBanner placement="subject-mcqs" className="mt-6" />
       </section>
 
       {/* Supporting H2 #4: Take Online Mock Examinations */}
@@ -846,6 +853,8 @@ export const HomePage: React.FC<HomePageProps> = ({
             </button>
           </div>
         </div>
+
+        <AdSenseBanner placement="mock-exams" />
       </section>
 
       {/* Supporting H2 #5: Prepare for CSS, FPSC, NTS & MDCAT */}

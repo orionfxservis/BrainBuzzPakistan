@@ -13,10 +13,11 @@
     "eyebrow": "School · College · Competitive Exams",
     "intro": "BrainBuzz Pakistan offers free online MCQ tests for Matric, Intermediate, CSS, NTS and MDCAT, with instant results in English and Urdu. Practise available MCQs by subject and board, browse sample paper guides, and take timed mock quizzes.",
     "ogTitle": "BrainBuzz Pakistan | Online MCQ Tests & Exam Preparation",
-    "ogDescription": "Practise online MCQs for Matric, Intermediate and competitive exams with instant scoring, study guides and bilingual English/Urdu support.",
-    "twitterDescription": "Online MCQ practice and timed mock quizzes for Matric, Intermediate and competitive exams in English and Urdu.",
+    "ogDescription": "Practise online MCQs for Matric, Intermediate, O & A Level, CSS, NTS & MDCAT with yearly past papers, study guides and instant bilingual results.",
+    "twitterDescription": "Online MCQ practice, yearly past papers and timed mock quizzes for Matric, Intermediate, CAIE & competitive exams in English and Urdu.",
     "imageAlt": "BrainBuzz Pakistan - Online MCQ Practice and Examination Preparation",
     "canonicalUrl": "https://brainbuzzpakistan.site.je/",
+    "dateModified": "2026-12-19",
     "faqs": [
       {
         "q": "Which Pakistani boards and classes are covered on BrainBuzz Pakistan?",
@@ -245,12 +246,13 @@
     "priority": 0.8,
     "cluster": "classes",
     "inSitemap": true,
-    "title": "Cambridge O Level MCQs – 5054 Physics, 5070 Chemistry, 5090 Biology | BrainBuzz Pakistan",
-    "description": "Practice Cambridge O Level MCQs for Physics (5054), Chemistry (5070), Biology (5090), Mathematics (4024), and Computer Science (2210) with instant explanations.",
-    "keywords": "Cambridge O Level MCQs, O Level Physics 5054 MCQs, O Level Chemistry 5070, O Level Biology 5090",
-    "h1": "Cambridge O Level MCQs & Paper 1 Practice Tests",
-    "eyebrow": "Cambridge International · GCE O-Level",
-    "intro": "Topical Paper 1 multiple-choice drills, study notes, and past paper guidance tailored for GCE O-Level candidates across Pakistan.",
+    "title": "Cambridge O Level & IGCSE MCQs – Yearly Past Papers & Paper 1 | BrainBuzz Pakistan",
+    "description": "Practice Cambridge O Level and IGCSE MCQs for Physics (5054), Chemistry (5070), Biology (5090), Maths (4024) & Computer Science with yearly past papers.",
+    "keywords": "Cambridge O Level MCQs, IGCSE MCQs, O Level Physics 5054 MCQs, Yearly Past Papers Free, O Level Biology 5090",
+    "h1": "Cambridge O Level & IGCSE MCQs & Yearly Past Papers",
+    "eyebrow": "Cambridge International · O Level & IGCSE",
+    "intro": "Topical Paper 1 multiple-choice drills, study notes, and free yearly past papers tailored for GCE O Level and IGCSE candidates across Pakistan.",
+    "dateModified": "2026-12-19",
     "syllabusInfo": {
       "boardsCovered": "Cambridge Assessment International Education (CAIE)",
       "curriculumFocus": "Syllabus Codes 5054, 5070, 5090, 4024, 2210, 2058, 2059",
@@ -269,10 +271,10 @@
       }
     ],
     "canonicalUrl": "https://brainbuzzpakistan.site.je/classes/o-level/",
-    "ogTitle": "Cambridge O Level MCQs – 5054 Physics, 5070 Chemistry, 5090 Biology | BrainBuzz Pakistan",
-    "ogDescription": "Practice Cambridge O Level MCQs for Physics (5054), Chemistry (5070), Biology (5090), Mathematics (4024), and Computer Science (2210) with instant explanations.",
-    "twitterDescription": "Practice Cambridge O Level MCQs for Physics (5054), Chemistry (5070), Biology (5090), Mathematics (4024), and Computer Science (2210) with instant explanations.",
-    "imageAlt": "Cambridge O Level MCQs & Paper 1 Practice Tests - BrainBuzz Pakistan"
+    "ogTitle": "Cambridge O Level & IGCSE MCQs – Yearly Past Papers & Paper 1 | BrainBuzz Pakistan",
+    "ogDescription": "Practice Cambridge O Level and IGCSE MCQs for Physics (5054), Chemistry (5070), Biology (5090), Maths (4024) & Computer Science with yearly past papers.",
+    "twitterDescription": "Practice Cambridge O Level and IGCSE MCQs for Physics (5054), Chemistry (5070), Biology (5090), Maths (4024) & Computer Science with yearly past papers.",
+    "imageAlt": "Cambridge O Level & IGCSE MCQs & Yearly Past Papers - BrainBuzz Pakistan"
   },
   {
     "path": "/classes/as-level/",
@@ -471,7 +473,7 @@
       "PCTB Class 9 & 10 Science & Arts Objective Practice",
       "FSc Pre-Medical & Pre-Engineering Part I & Part II Biology & Chemistry",
       "Urdu Grammar & Qawaid (اردو قواعد) & Islamiat Compulsory",
-      "BISE Lahore Model & model & past paper guides"
+      "BISE Lahore Model & Past Paper Guides"
     ],
     "faqs": [
       {
@@ -533,33 +535,34 @@
     "priority": 0.8,
     "cluster": "boards",
     "inSitemap": true,
-    "title": "Cambridge O & A Level MCQs – CAIE Topical Practice | BrainBuzz Pakistan",
-    "description": "Cambridge O Level MCQs and Cambridge A Level examination preparation across Physics, Chemistry, Biology, Mathematics, Economics & Computer Science.",
-    "keywords": "Cambridge O Level MCQs, Cambridge A Level examination preparation, CAIE Paper 1 MCQs",
-    "h1": "Cambridge O & A Level (CAIE) Topical MCQ Hub",
+    "title": "Cambridge O & A Level, IGCSE & Pre U – Yearly Past Papers & MCQs | BrainBuzz Pakistan",
+    "description": "Cambridge O Level, AS & A Level, IGCSE, and Pre U MCQs with free yearly past papers and compiled past paper guides across Sciences, Maths & Commerce.",
+    "keywords": "Cambridge O Level MCQs, Cambridge A Level examination preparation, IGCSE past papers, Pre U past papers, Yearly Past Papers",
+    "h1": "Cambridge O & A Level, IGCSE & Pre U Hub",
     "eyebrow": "Cambridge International Assessment",
-    "intro": "Paper 1 multiple-choice practice, mathematical formula summaries, and past paper guidance for O-Level, AS-Level, and A2-Level candidates.",
+    "intro": "Paper 1 multiple-choice practice, mathematical formula summaries, free yearly past papers, and compiled past papers for O Level, AS & A Level, IGCSE, and Pre U candidates.",
+    "dateModified": "2026-12-19",
     "syllabusInfo": {
       "boardsCovered": "Cambridge Assessment International Education (CAIE) Pakistan Centres",
-      "curriculumFocus": "O-Level (5054, 5070, 5090, 4024, 2210, 2058, 2059) & A-Level (9700–9709)",
-      "examPattern": "Paper 1 Multiple-Choice Assessments & Formula Sheets"
+      "curriculumFocus": "O Level (5054, 5070, 5090, 4024, 2210), IGCSE, AS & A Level (9700–9709) & Pre U",
+      "examPattern": "Paper 1 Multiple-Choice Assessments, Yearly Past Papers & Formula Sheets"
     },
     "topics": [
-      "O-Level Sciences, Mathematics, Computer Science & Pakistan Studies",
-      "AS-Level Paper 1 Speed Drills & Uncertainties",
-      "A2-Level Calculus, Equilibrium & Synoptic Physics"
+      "O Level & IGCSE Sciences, Mathematics, Computer Science & Pakistan Studies",
+      "AS & A Level Paper 1 Speed Drills, Uncertainties & Calculus",
+      "Yearly Past Papers - Free & Yearly Compiled Past Papers (CAIE & Pre U)"
     ],
     "faqs": [
       {
         "q": "Which Cambridge levels are available on BrainBuzz Pakistan?",
-        "a": "Practice questions and study guides cover O-Level, AS-Level, and A2-Level across major science, mathematics, humanities, and commerce subjects."
+        "a": "Practice questions, yearly past papers, and study guides cover O Level, IGCSE, AS & A Level, and Pre U across major science, mathematics, humanities, and commerce subjects."
       }
     ],
     "canonicalUrl": "https://brainbuzzpakistan.site.je/boards/o-and-a-level/",
-    "ogTitle": "Cambridge O & A Level MCQs – CAIE Topical Practice | BrainBuzz Pakistan",
-    "ogDescription": "Cambridge O Level MCQs and Cambridge A Level examination preparation across Physics, Chemistry, Biology, Mathematics, Economics & Computer Science.",
-    "twitterDescription": "Cambridge O Level MCQs and Cambridge A Level examination preparation across Physics, Chemistry, Biology, Mathematics, Economics & Computer Science.",
-    "imageAlt": "Cambridge O & A Level (CAIE) Topical MCQ Hub - BrainBuzz Pakistan"
+    "ogTitle": "Cambridge O & A Level, IGCSE & Pre U – Yearly Past Papers & MCQs | BrainBuzz Pakistan",
+    "ogDescription": "Cambridge O Level, AS & A Level, IGCSE, and Pre U MCQs with free yearly past papers and compiled past paper guides across Sciences, Maths & Commerce.",
+    "twitterDescription": "Cambridge O Level, AS & A Level, IGCSE, and Pre U MCQs with free yearly past papers and compiled past paper guides across Sciences, Maths & Commerce.",
+    "imageAlt": "Cambridge O & A Level, IGCSE & Pre U Hub - BrainBuzz Pakistan"
   },
   {
     "path": "/subjects/",
@@ -1250,38 +1253,39 @@
     "priority": 0.95,
     "cluster": "priority",
     "inSitemap": true,
-    "title": "model & past paper guides Pakistan – Matric, Intermediate & FBISE PDF | BrainBuzz Pakistan",
-    "description": "View online and export PDF model & past paper guides for Class 9, Class 10, First Year & Second Year for Sindh, Federal, Punjab & AKU-EB.",
-    "keywords": "Class 9 past papers, Solved past papers, Intermediate past papers, Solved intermediate papers, FBISE model papers PDF",
-    "h1": "model & past paper guides & Board Model Guides (Matric & Intermediate)",
-    "eyebrow": "Sindh · Federal · Punjab · AKU-EB · CAIE",
-    "intro": "Inspect board-structured Past Papers and Model Papers online or export clean formatted PDF copies across Class 9, Class 10, First Year, Second Year, O/A Level, and Competitive exams.",
+    "title": "Past & Model Papers Pakistan – Yearly, Matric, Inter & CAIE PDF | BrainBuzz Pakistan",
+    "description": "View, download uploaded paper files, or export PDF past & model papers for Matric, Inter, Sindh, Federal, Punjab, AKU-EB, AS & A Level, IGCSE, O Level & Pre U.",
+    "keywords": "Class 9 past papers, Solved past papers, Yearly Past Papers Free, Yearly Compiled Past Papers, IGCSE O Level AS A Level Pre U papers, FBISE model papers PDF",
+    "h1": "Past & Model Papers Library — Yearly & Board Guides (PDF)",
+    "eyebrow": "Yearly Series · Sindh · Federal · Punjab · AKU-EB · CAIE",
+    "intro": "Browse Standard Board Papers, Yearly Past Papers - Free (AS & A Level, IGCSE, O Level, Pre U), and Yearly Compiled Past Papers online, download attached paper files, or export formatted PDFs.",
+    "dateModified": "2026-12-19",
     "syllabusInfo": {
-      "boardsCovered": "Sindh Board (BSEK/BIEK), Federal Board (FBISE), Punjab Board, O & A Level, AKU-EB, Competitive",
-      "curriculumFocus": "Structured Section A, B & C Sample Paper Blueprints",
-      "examPattern": "Authentic Time & Mark Allocations with Downloadable Printable PDF Export"
+      "boardsCovered": "Sindh Board (BSEK/BIEK), Federal Board (FBISE), Punjab Board, O & A Level / IGCSE / Pre U, AKU-EB, Competitive",
+      "curriculumFocus": "Standard Board Papers, Yearly Past Papers - Free & Yearly Compiled Past Papers",
+      "examPattern": "Authentic Time & Mark Allocations with Attached Question Papers and Printable PDF Export"
     },
     "topics": [
-      "Class 9 & 10 Sindh Board (BSEK) Science & Mathematics Past Papers",
-      "Federal Board (FBISE) SLO-Based Physics, Chemistry & Biology Model Papers",
-      "First Year & Second Year Intermediate (FSc/ICS) Solved Papers",
-      "Cambridge O-Level Paper 1 Topical Blueprints & CSS/NCCIA Model Papers"
+      "Yearly Past Papers - Free (AS & A Level, IGCSE, O Level, Pre U)",
+      "Yearly Compiled Past Papers (AS & A Level, IGCSE, O Level)",
+      "Class 9–12 Sindh (BSEK/BIEK), FBISE SLO & Punjab Board Model/Past Papers",
+      "Downloadable Original Question Paper Files & Formatted PDF Guides"
     ],
     "faqs": [
       {
         "q": "Can I download past papers in PDF format for offline revision?",
-        "a": "Yes. Each published paper guide on this page includes a one-click PDF export button alongside an online section viewer."
+        "a": "Yes. Each published paper on this page includes a one-click PDF export button, attached question paper file downloads where uploaded, and an online viewer."
       },
       {
-        "q": "Which boards have model and past papers included?",
-        "a": "Sindh Board, Federal Board (FBISE), Punjab Board, Cambridge O & A Level, Aga Khan University (AKU-EB), and CSS/NCCIA model papers are available."
+        "q": "Which paper series and boards are included?",
+        "a": "Standard Board Papers (Sindh, Federal FBISE, Punjab, AKU-EB, Competitive), Yearly Past Papers - Free (AS & A Level, IGCSE, O Level, Pre U), and Yearly Compiled Past Papers (AS & A Level, IGCSE, O Level) are supported."
       }
     ],
     "canonicalUrl": "https://brainbuzzpakistan.site.je/study-resources/past-papers/",
-    "ogTitle": "model & past paper guides Pakistan – Matric, Intermediate & FBISE PDF | BrainBuzz Pakistan",
-    "ogDescription": "View online and export PDF model & past paper guides for Class 9, Class 10, First Year & Second Year for Sindh, Federal, Punjab & AKU-EB.",
-    "twitterDescription": "View online and export PDF model & past paper guides for Class 9, Class 10, First Year & Second Year for Sindh, Federal, Punjab & AKU-EB.",
-    "imageAlt": "model & past paper guides & Board Model Guides (Matric & Intermediate) - BrainBuzz Pakistan"
+    "ogTitle": "Past & Model Papers Pakistan – Yearly, Matric, Inter & CAIE PDF | BrainBuzz Pakistan",
+    "ogDescription": "View, download uploaded paper files, or export PDF past & model papers for Matric, Inter, Sindh, Federal, Punjab, AKU-EB, AS & A Level, IGCSE, O Level & Pre U.",
+    "twitterDescription": "View, download uploaded paper files, or export PDF past & model papers for Matric, Inter, Sindh, Federal, Punjab, AKU-EB, AS & A Level, IGCSE, O Level & Pre U.",
+    "imageAlt": "Past & Model Papers Library — Yearly & Board Guides (PDF) - BrainBuzz Pakistan"
   },
   {
     "path": "/study-resources/notes/",
@@ -1334,7 +1338,7 @@
     "title": "MCQ Questions with Answers & Explanations Pakistan | BrainBuzz Pakistan",
     "description": "Browse MCQs with answer explanations, formula explanations, and board syllabus references across Physics, Chemistry, Biology, Maths, GK & English.",
     "keywords": "Solved MCQs with answers, Explained multiple choice questions Pakistan, Board MCQ answer keys",
-    "h1": "Questions & Explanations Library — answer explanations & Explanations",
+    "h1": "Questions & Explanations Library — Solved MCQs & Keys",
     "eyebrow": "Step-by-Step Explanations · Answer References",
     "intro": "Review multiple-choice questions with explanations across core science, arts, and competitive subjects with answer keys, conceptual explanations, and syllabus references.",
     "syllabusInfo": {
@@ -1362,7 +1366,7 @@
     "ogTitle": "MCQ Questions with Answers & Explanations Pakistan | BrainBuzz Pakistan",
     "ogDescription": "Browse MCQs with answer explanations, formula explanations, and board syllabus references across Physics, Chemistry, Biology, Maths, GK & English.",
     "twitterDescription": "Browse MCQs with answer explanations, formula explanations, and board syllabus references across Physics, Chemistry, Biology, Maths, GK & English.",
-    "imageAlt": "Questions & Explanations Library — answer explanations & Explanations - BrainBuzz Pakistan"
+    "imageAlt": "Questions & Explanations Library — Solved MCQs & Keys - BrainBuzz Pakistan"
   },
   {
     "path": "/mcqs/",
@@ -1403,6 +1407,27 @@
     "ogDescription": "Take free online MCQ tests in Practice Mode or timed Mock Test Mode with instant results, detailed answer review, and PDF scorecard download.",
     "twitterDescription": "Take free online MCQ tests in Practice Mode or timed Mock Test Mode with instant results, detailed answer review, and PDF scorecard download.",
     "imageAlt": "Online MCQ Test Center — Practice & Mock Exam Modes - BrainBuzz Pakistan"
+  },
+  {
+    "path": "/mock/",
+    "kind": "page",
+    "route": "mock",
+    "priority": 0.9,
+    "cluster": "core",
+    "inSitemap": true,
+    "title": "Timed Online Mock Exams Pakistan – Board & Entry Tests | BrainBuzz Pakistan",
+    "description": "Launch timed online mock tests for Sindh, Federal (FBISE), Punjab, CAIE O & A Level, AKU-EB, FPSC, NTS & MDCAT with automatic scoring and PDF reports.",
+    "keywords": "Online mock tests Pakistan, Timed board mock exams, FBISE mock test, Sindh board mock quiz, CAIE mock test",
+    "h1": "Board & Competitive Timed Mock Examinations",
+    "eyebrow": "Countdown Simulator · Auto-Scored PDF Reports",
+    "intro": "Simulate real Pakistani school board and competitive examination pressure with board-aligned timed mock tests, instant scorecards, and downloadable PDF analytics.",
+    "faqs": [],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/mock/",
+    "dateModified": "2026-12-19",
+    "ogTitle": "Timed Online Mock Exams Pakistan – Board & Entry Tests | BrainBuzz Pakistan",
+    "ogDescription": "Launch timed online mock tests for Sindh, Federal (FBISE), Punjab, CAIE O & A Level, AKU-EB, FPSC, NTS & MDCAT with automatic scoring and PDF reports.",
+    "twitterDescription": "Launch timed online mock tests for Sindh, Federal (FBISE), Punjab, CAIE O & A Level, AKU-EB, FPSC, NTS & MDCAT with automatic scoring and PDF reports.",
+    "imageAlt": "Board & Competitive Timed Mock Examinations - BrainBuzz Pakistan"
   },
   {
     "path": "/daily-challenge/",
@@ -1463,6 +1488,27 @@
     "ogDescription": "Read study tips for Pakistani students, FBISE SLO guidance, Matric & FSc exam strategies, and platform syllabus updates.",
     "twitterDescription": "Read study tips for Pakistani students, FBISE SLO guidance, Matric & FSc exam strategies, and platform syllabus updates.",
     "imageAlt": "Educational Blog, Study Tips & Exam Announcements - BrainBuzz Pakistan"
+  },
+  {
+    "path": "/whats-new/",
+    "kind": "page",
+    "route": "whats-new",
+    "priority": 0.8,
+    "cluster": "core",
+    "inSitemap": true,
+    "title": "What's New – Latest Exam Updates & Study Guides | BrainBuzz Pakistan",
+    "description": "Read the latest exam updates, newly added yearly past papers, FBISE SLO study tips, and platform announcements on BrainBuzz Pakistan.",
+    "keywords": "BrainBuzz Pakistan updates, What's new Pakistan exams, Board exam announcements, Study articles Pakistan",
+    "h1": "What's New — Latest Study Guides & Exam Updates",
+    "eyebrow": "Platform Updates · Articles · Exam Alerts",
+    "intro": "Stay informed with newly published question banks, yearly past papers, syllabus notes, and examination preparation strategies across Pakistan.",
+    "faqs": [],
+    "canonicalUrl": "https://brainbuzzpakistan.site.je/whats-new/",
+    "dateModified": "2026-12-19",
+    "ogTitle": "What's New – Latest Exam Updates & Study Guides | BrainBuzz Pakistan",
+    "ogDescription": "Read the latest exam updates, newly added yearly past papers, FBISE SLO study tips, and platform announcements on BrainBuzz Pakistan.",
+    "twitterDescription": "Read the latest exam updates, newly added yearly past papers, FBISE SLO study tips, and platform announcements on BrainBuzz Pakistan.",
+    "imageAlt": "What's New — Latest Study Guides & Exam Updates - BrainBuzz Pakistan"
   },
   {
     "path": "/about/",

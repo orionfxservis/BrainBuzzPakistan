@@ -414,6 +414,10 @@ body {
   line-height: 1.35;
 }
 
+.bb-input.bb-input-sm.bb-has-icon {
+  padding-inline-start: 32px;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

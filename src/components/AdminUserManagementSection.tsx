@@ -314,11 +314,11 @@ export const AdminUserManagementSection: React.FC = () => {
   };
 
   return (
-    <div className="bb-panel a space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[var(--ln)]">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[var(--co)]">
-            <Shield className="w-4 h-4" />
+    <div className="bb-panel a p-4 sm:p-5 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--ln)]">
+        <div className="space-y-0.5">
+          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[var(--co)]">
+            <Shield className="w-3.5 h-3.5" />
             <span>
               {t(
                 'User Management · Students, Teachers & Parents',
@@ -326,8 +326,8 @@ export const AdminUserManagementSection: React.FC = () => {
               )}
             </span>
           </div>
-          <h2 className="text-2xl font-extrabold m-0 flex items-center gap-2">
-            <Users className="w-6 h-6 text-[var(--te)]" />
+          <h2 className="text-lg font-extrabold m-0 flex items-center gap-2">
+            <Users className="w-5 h-5 text-[var(--te)]" />
             <span>
               {t(
                 'Manage Users & Teacher Section Rights',
@@ -346,92 +346,104 @@ export const AdminUserManagementSection: React.FC = () => {
         <button
           type="button"
           onClick={() => void refreshData()}
-          className="bb-btn gh sm"
+          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface-alt)] text-[var(--ink)] hover:border-[var(--co)] cursor-pointer"
         >
           {t('Refresh Users', 'فہرست تازہ کریں')}
         </button>
       </div>
 
       {/* Overview Counters */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
         <button
           type="button"
           onClick={() => setUserFilter('all')}
-          className={`p-3 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] text-start cursor-pointer transition-all ${
+          className={`p-2.5 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] text-start cursor-pointer transition-all ${
             userFilter === 'all' ? 'ring-2 ring-[var(--co)]/40' : ''
           }`}
         >
-          <div className="text-[11px] font-bold text-[var(--mut)]">{t('Total Users', 'کل صارفین')}</div>
-          <div className="text-xl font-extrabold tabular-nums text-[var(--ink)]">{userCounts.total}</div>
+          <div className="text-[10px] font-bold uppercase tracking-wide text-[var(--mut)]">
+            {t('Total Users', 'کل صارفین')}
+          </div>
+          <div className="text-lg font-extrabold tabular-nums text-[var(--ink)]">{userCounts.total}</div>
         </button>
         <button
           type="button"
           onClick={() => setUserFilter('pending')}
-          className={`p-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 text-start cursor-pointer transition-all ${
+          className={`p-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-start cursor-pointer transition-all ${
             userFilter === 'pending' ? 'ring-2 ring-amber-500/50' : ''
           }`}
         >
-          <div className="text-[11px] font-bold text-amber-500">
+          <div className="text-[10px] font-bold uppercase tracking-wide text-amber-500">
             {t('Pending Approval', 'منظوری کے منتظر')}
           </div>
-          <div className="text-xl font-extrabold tabular-nums text-amber-500">{userCounts.pending}</div>
+          <div className="text-lg font-extrabold tabular-nums text-amber-500">{userCounts.pending}</div>
         </button>
         <button
           type="button"
           onClick={() => setUserFilter('approved')}
-          className={`p-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 text-start cursor-pointer transition-all ${
+          className={`p-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-start cursor-pointer transition-all ${
             userFilter === 'approved' ? 'ring-2 ring-emerald-500/50' : ''
           }`}
         >
-          <div className="text-[11px] font-bold text-emerald-500">{t('Approved', 'منظور شدہ')}</div>
-          <div className="text-xl font-extrabold tabular-nums text-emerald-500">{userCounts.approved}</div>
+          <div className="text-[10px] font-bold uppercase tracking-wide text-emerald-500">
+            {t('Approved', 'منظور شدہ')}
+          </div>
+          <div className="text-lg font-extrabold tabular-nums text-emerald-500">{userCounts.approved}</div>
         </button>
         <button
           type="button"
           onClick={() => setUserFilter('hold')}
-          className={`p-3 rounded-2xl border border-rose-500/40 bg-rose-500/10 text-start cursor-pointer transition-all ${
+          className={`p-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-start cursor-pointer transition-all ${
             userFilter === 'hold' ? 'ring-2 ring-rose-500/50' : ''
           }`}
         >
-          <div className="text-[11px] font-bold text-rose-500">{t('On Hold', 'روکے گئے')}</div>
-          <div className="text-xl font-extrabold tabular-nums text-rose-500">{userCounts.hold}</div>
+          <div className="text-[10px] font-bold uppercase tracking-wide text-rose-500">
+            {t('On Hold', 'روکے گئے')}
+          </div>
+          <div className="text-lg font-extrabold tabular-nums text-rose-500">{userCounts.hold}</div>
         </button>
         <button
           type="button"
           onClick={() => setUserFilter('student')}
-          className={`p-3 rounded-2xl border border-[var(--co)]/40 bg-[var(--co)]/10 text-start cursor-pointer transition-all ${
+          className={`p-2.5 rounded-xl border border-[var(--co)]/40 bg-[var(--co)]/10 text-start cursor-pointer transition-all ${
             userFilter === 'student' ? 'ring-2 ring-[var(--co)]/50' : ''
           }`}
         >
-          <div className="text-[11px] font-bold text-[var(--co)]">{t('Students', 'طلباء')}</div>
-          <div className="text-xl font-extrabold tabular-nums text-[var(--co)]">{userCounts.students}</div>
+          <div className="text-[10px] font-bold uppercase tracking-wide text-[var(--co)]">
+            {t('Students', 'طلباء')}
+          </div>
+          <div className="text-lg font-extrabold tabular-nums text-[var(--co)]">{userCounts.students}</div>
         </button>
         <button
           type="button"
           onClick={() => setUserFilter('teacher')}
-          className={`p-3 rounded-2xl border border-[var(--te)]/40 bg-[var(--te)]/10 text-start cursor-pointer transition-all ${
+          className={`p-2.5 rounded-xl border border-[var(--te)]/40 bg-[var(--te)]/10 text-start cursor-pointer transition-all ${
             userFilter === 'teacher' ? 'ring-2 ring-[var(--te)]/50' : ''
           }`}
         >
-          <div className="text-[11px] font-bold text-[var(--te)]">{t('Teachers', 'اساتذہ')}</div>
-          <div className="text-xl font-extrabold tabular-nums text-[var(--te)]">{userCounts.teachers}</div>
+          <div className="text-[10px] font-bold uppercase tracking-wide text-[var(--te)]">
+            {t('Teachers', 'اساتذہ')}
+          </div>
+          <div className="text-lg font-extrabold tabular-nums text-[var(--te)]">{userCounts.teachers}</div>
         </button>
         <button
           type="button"
           onClick={() => setUserFilter('parent')}
-          className={`p-3 rounded-2xl border border-[var(--sk)]/40 bg-[var(--sk)]/10 text-start cursor-pointer transition-all ${
+          className={`p-2.5 rounded-xl border border-[var(--sk)]/40 bg-[var(--sk)]/10 text-start cursor-pointer transition-all ${
             userFilter === 'parent' ? 'ring-2 ring-[var(--sk)]/50' : ''
           }`}
         >
-          <div className="text-[11px] font-bold text-[var(--sk)]">{t('Parents', 'والدین')}</div>
-          <div className="text-xl font-extrabold tabular-nums text-[var(--sk)]">{userCounts.parents}</div>
+          <div className="text-[10px] font-bold uppercase tracking-wide text-[var(--sk)]">
+            {t('Parents', 'والدین')}
+          </div>
+          <div className="text-lg font-extrabold tabular-nums text-[var(--sk)]">{userCounts.parents}</div>
         </button>
       </div>
 
       {/* Search & Filter Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="relative flex-1 min-w-[230px]">
-          <Search className="w-4 h-4 text-[var(--mut)] absolute start-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[var(--mut)] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={userSearch}
@@ -440,11 +452,11 @@ export const AdminUserManagementSection: React.FC = () => {
               'Search users by name, email, school, session, or role...',
               'نام، ای میل، اسکول، سیشن یا کردار سے صارف تلاش کریں...'
             )}
-            className="bb-input text-sm ps-9"
+            className="bb-input bb-input-sm bb-has-icon h-8 text-xs"
           />
         </div>
 
-        <div className="inline-flex flex-wrap gap-1 p-1 rounded-full" style={{ background: 'var(--track)' }}>
+        <div className="inline-flex flex-wrap gap-1 p-1 rounded-xl" style={{ background: 'var(--track)' }}>
           {(
             [
               ['all', t('All', 'سب')],
@@ -460,7 +472,7 @@ export const AdminUserManagementSection: React.FC = () => {
               key={key}
               type="button"
               onClick={() => setUserFilter(key)}
-              className={`px-3 py-1.5 rounded-full text-xs font-bold border-0 cursor-pointer transition-all ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold border-0 cursor-pointer transition-all ${
                 userFilter === key
                   ? 'bg-[var(--surface)] text-[var(--co)] shadow-sm'
                   : 'bg-transparent text-[var(--mut)]'
@@ -473,23 +485,23 @@ export const AdminUserManagementSection: React.FC = () => {
       </div>
 
       {adminErr && (
-        <div className="p-3 rounded-xl border border-rose-500/40 bg-rose-500/10 text-xs font-bold text-rose-500">
+        <div className="p-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-xs font-bold text-rose-500">
           {adminErr}
         </div>
       )}
       {adminMsg && (
-        <div className="p-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-xs font-bold text-emerald-500">
+        <div className="p-2.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-xs font-bold text-emerald-500">
           {adminMsg}
         </div>
       )}
 
       {/* User Rows */}
       {filteredUsers.length === 0 ? (
-        <p className="text-sm text-[var(--mut)] py-6 text-center m-0">
+        <p className="text-xs text-[var(--mut)] py-6 text-center m-0">
           {t('No users match the selected filter.', 'منتخب فلٹر کے مطابق کوئی صارف نہیں ملا۔')}
         </p>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2">
           {filteredUsers.map((u) => {
             const st: AccountStatus = u.status || 'approved';
             const isSelf = Boolean(user && u.uid === user.uid);
@@ -500,24 +512,24 @@ export const AdminUserManagementSection: React.FC = () => {
             return (
               <div
                 key={u.uid}
-                className="p-4 rounded-2xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-3"
+                className="p-2.5 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] space-y-2"
               >
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="space-y-1 min-w-[240px] flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-extrabold text-base">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="space-y-0.5 min-w-[240px] flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-extrabold text-sm">
                         {u.role === 'admin' ? t('Admin', 'ایڈمن') : u.displayName}
                       </span>
-                      <span className="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-[var(--surface)] border border-[var(--ln)] text-[var(--co)]">
+                      <span className="text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--ln)] text-[var(--co)]">
                         {trRole(u.role, isUrdu)}
                       </span>
                       {u.requestedRole && u.requestedRole !== u.role && (
-                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-500">
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500">
                           {t('Requested:', 'درخواست کردہ:')} {trRole(u.requestedRole, isUrdu)}
                         </span>
                       )}
                       <span
-                        className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md ${
+                        className={`inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded ${
                           st === 'approved'
                             ? 'bg-emerald-500/15 text-emerald-500'
                             : st === 'hold'
@@ -535,7 +547,7 @@ export const AdminUserManagementSection: React.FC = () => {
                         <span>{trStatus(st, isUrdu)}</span>
                       </span>
                       {isSelf && (
-                        <span className="text-[11px] font-bold text-[var(--te)]">
+                        <span className="text-[10px] font-bold text-[var(--te)]">
                           {t('(You)', '(آپ)')}
                         </span>
                       )}
@@ -557,7 +569,7 @@ export const AdminUserManagementSection: React.FC = () => {
                         u.guardianWhatsapp ||
                         u.sessionYear ||
                         u.paymentMethod) && (
-                        <div className="text-xs text-[var(--mut)] flex flex-wrap gap-x-3 gap-y-0.5 pt-1">
+                        <div className="text-[11px] text-[var(--mut)] flex flex-wrap gap-x-3 gap-y-0.5 pt-0.5">
                           {u.schoolName && (
                             <span>
                               <strong className="text-[var(--ink)]">{t('School:', 'اسکول:')}</strong>{' '}
@@ -598,7 +610,7 @@ export const AdminUserManagementSection: React.FC = () => {
                       )}
 
                     {u.role === 'teacher' && (
-                      <div className="text-xs text-[var(--te)] font-semibold space-y-0.5 pt-1">
+                      <div className="text-[11px] text-[var(--te)] font-semibold space-y-0.5 pt-0.5">
                         <div>
                           {t('Sections:', 'سیکشنز:')}{' '}
                           {u.allowedSections?.length
@@ -626,13 +638,13 @@ export const AdminUserManagementSection: React.FC = () => {
                   </div>
 
                   {/* Quick Action Buttons */}
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                     {st !== 'approved' && (
                       <button
                         type="button"
                         disabled={busy}
                         onClick={() => void handleQuickApprove(u)}
-                        className="bb-btn te sm text-xs py-1.5 px-3"
+                        className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs font-bold bg-[var(--te)] text-white border-0 cursor-pointer hover:opacity-90 disabled:opacity-60"
                       >
                         <UserCheck className="w-3.5 h-3.5" />
                         <span>{t('Approve', 'منظور کریں')}</span>
@@ -644,7 +656,7 @@ export const AdminUserManagementSection: React.FC = () => {
                         type="button"
                         disabled={busy}
                         onClick={() => void handleQuickHold(u)}
-                        className="bb-btn gh sm text-xs py-1.5 px-3 text-amber-500 border-amber-500/40"
+                        className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs font-bold border border-amber-500/40 bg-[var(--surface)] text-amber-500 cursor-pointer disabled:opacity-60"
                       >
                         <PauseCircle className="w-3.5 h-3.5" />
                         <span>{t('Hold', 'ہولڈ کریں')}</span>
@@ -655,9 +667,9 @@ export const AdminUserManagementSection: React.FC = () => {
                       type="button"
                       disabled={busy}
                       onClick={() => openUserRightsEditor(u)}
-                      className="bb-btn gh sm text-xs py-1.5 px-3"
+                      className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--co)] cursor-pointer disabled:opacity-60"
                     >
-                      <SlidersHorizontal className="w-3.5 h-3.5" />
+                      <SlidersHorizontal className="w-3.5 h-3.5 text-[var(--co)]" />
                       <span>
                         {isEditingThis
                           ? t('Close Rights', 'اختیارات بند کریں')
@@ -670,7 +682,7 @@ export const AdminUserManagementSection: React.FC = () => {
                       disabled={busy}
                       onClick={() => void handleAdminResetPassword(u)}
                       title={t('Send Firebase password reset email', 'پاس ورڈ ری سیٹ ای میل بھیجیں')}
-                      className="bb-btn gh sm text-xs py-1.5 px-3"
+                      className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--mut)] hover:text-[var(--ink)] cursor-pointer disabled:opacity-60"
                     >
                       <KeyRound className="w-3.5 h-3.5" />
                       <span>{t('Reset Password', 'پاس ورڈ ری سیٹ')}</span>
@@ -682,9 +694,9 @@ export const AdminUserManagementSection: React.FC = () => {
                         disabled={busy}
                         onClick={() => setConfirmDeleteUid(u.uid)}
                         aria-label={`${t('Delete', 'حذف کریں')} ${u.displayName}`}
-                        className="p-2 rounded-xl bg-rose-500/15 text-rose-500 border-0 cursor-pointer"
+                        className="inline-flex items-center justify-center h-7 px-2 rounded-lg bg-rose-500/15 text-rose-500 border-0 cursor-pointer"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     )}
 
@@ -694,7 +706,7 @@ export const AdminUserManagementSection: React.FC = () => {
                           type="button"
                           disabled={busy}
                           onClick={() => void handleConfirmDeleteUser(u)}
-                          className="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold border-0 cursor-pointer"
+                          className="h-7 px-2.5 rounded-lg bg-rose-600 text-white text-xs font-bold border-0 cursor-pointer"
                         >
                           {busy
                             ? t('Deleting...', 'حذف ہو رہا ہے...')
@@ -703,7 +715,7 @@ export const AdminUserManagementSection: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteUid(null)}
-                          className="bb-btn gh sm text-xs py-1 px-2.5"
+                          className="inline-flex items-center h-7 px-2.5 rounded-lg text-xs font-bold border border-[var(--ln)] bg-[var(--surface)] text-[var(--ink)] cursor-pointer"
                         >
                           {t('Cancel', 'منسوخ کریں')}
                         </button>
@@ -714,17 +726,17 @@ export const AdminUserManagementSection: React.FC = () => {
 
                 {/* Inline Role & Teacher Rights Assignment Drawer */}
                 {isEditingThis && (
-                  <div className="p-4 rounded-2xl border border-[var(--co)] bg-[var(--surface)] space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="p-3 rounded-xl border border-[var(--co)] bg-[var(--surface)] space-y-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
-                        <label className="block text-xs font-bold mb-1">
+                        <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                           {t('Assigned Role', 'تفویض کردہ کردار')}
                         </label>
                         <select
                           value={editRole}
                           onChange={(e) => setEditRole(e.target.value as UserRole)}
                           disabled={isSelf}
-                          className="bb-input text-sm font-bold"
+                          className="bb-input bb-input-sm h-9 font-bold"
                         >
                           <option value="student">{t('Student', 'طالب علم')}</option>
                           <option value="teacher">{t('Teacher', 'استاد / ٹیچر')}</option>
@@ -734,14 +746,14 @@ export const AdminUserManagementSection: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold mb-1">
+                        <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                           {t('Account Status', 'اکاؤنٹ اسٹیٹس')}
                         </label>
                         <select
                           value={editStatus}
                           onChange={(e) => setEditStatus(e.target.value as AccountStatus)}
                           disabled={isSelf}
-                          className="bb-input text-sm font-bold"
+                          className="bb-input bb-input-sm h-9 font-bold"
                         >
                           <option value="approved">{t('Approved (Active)', 'منظور شدہ (فعال)')}</option>
                           <option value="pending">{t('Pending Approval', 'منظوری کے منتظر')}</option>
@@ -751,10 +763,10 @@ export const AdminUserManagementSection: React.FC = () => {
                     </div>
 
                     {editRole === 'teacher' && (
-                      <div className="space-y-4 pt-2 border-t border-[var(--ln)]">
+                      <div className="space-y-2.5 pt-2 border-t border-[var(--ln)]">
                         <div>
-                          <div className="flex items-center justify-between mb-2">
-                            <label className="text-xs font-extrabold text-[var(--co)] uppercase tracking-wider">
+                          <div className="flex items-center justify-between mb-1.5">
+                            <label className="text-[11px] font-bold uppercase tracking-wide text-[var(--co)]">
                               {t(
                                 `Assign Studio Sections Teacher Can Manage (${editSections.length}/5)`,
                                 `ٹیچر کے لیے اسٹوڈیو سیکشنز مقرر کریں (${editSections.length}/5)`
@@ -764,14 +776,14 @@ export const AdminUserManagementSection: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => setEditSections([...ALL_TEACHER_SECTIONS])}
-                                className="font-bold text-[var(--te)] bg-transparent border-0 cursor-pointer"
+                                className="font-bold text-[var(--te)] bg-transparent border-0 cursor-pointer p-0"
                               >
                                 {t('All Sections', 'تمام سیکشنز')}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setEditSections([])}
-                                className="font-bold text-[var(--mut)] bg-transparent border-0 cursor-pointer"
+                                className="font-bold text-[var(--mut)] bg-transparent border-0 cursor-pointer p-0"
                               >
                                 {t('Clear', 'صاف کریں')}
                               </button>
@@ -784,7 +796,7 @@ export const AdminUserManagementSection: React.FC = () => {
                               return (
                                 <label
                                   key={sec.id}
-                                  className={`p-2.5 rounded-xl border cursor-pointer flex items-start gap-2.5 ${
+                                  className={`p-2 rounded-xl border cursor-pointer flex items-start gap-2 ${
                                     checked
                                       ? 'border-[var(--co)] bg-[var(--co)]/10'
                                       : 'border-[var(--ln)] bg-[var(--surface-alt)]'
@@ -796,7 +808,7 @@ export const AdminUserManagementSection: React.FC = () => {
                                     onChange={() =>
                                       toggleItem(sec.id, editSections, setEditSections)
                                     }
-                                    className="w-4 h-4 mt-0.5 accent-[var(--co)]"
+                                    className="w-3.5 h-3.5 mt-0.5 accent-[var(--co)]"
                                   />
                                   <div className="text-xs leading-snug">
                                     <div className="font-extrabold">
@@ -813,14 +825,14 @@ export const AdminUserManagementSection: React.FC = () => {
                         </div>
 
                         <div>
-                          <label className="block text-xs font-bold mb-1.5">
+                          <label className="block text-[11px] font-bold uppercase tracking-wide text-[var(--mut)] mb-1">
                             {t(
                               `Allowed Exam Boards (${editBoards.length} selected)`,
                               `مجاز تعلیمی بورڈز (${editBoards.length} منتخب)`
                             )}
                           </label>
-                          <div className="flex flex-wrap gap-2">
-                            <label className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1.5 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] cursor-pointer">
+                          <div className="flex flex-wrap gap-1.5">
+                            <label className="flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg border border-[var(--ln)] bg-[var(--surface-alt)] cursor-pointer">
                               <input
                                 type="checkbox"
                                 checked={editBoards.includes('All Boards')}
@@ -840,7 +852,7 @@ export const AdminUserManagementSection: React.FC = () => {
                               return (
                                 <label
                                   key={b.name}
-                                  className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] cursor-pointer"
+                                  className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg border border-[var(--ln)] bg-[var(--surface-alt)] cursor-pointer"
                                 >
                                   <input
                                     type="checkbox"
@@ -859,8 +871,8 @@ export const AdminUserManagementSection: React.FC = () => {
                         </div>
 
                         <div>
-                          <div className="flex items-center justify-between mb-1.5">
-                            <label className="text-xs font-bold">
+                          <div className="flex items-center justify-between mb-1">
+                            <label className="text-[11px] font-bold uppercase tracking-wide text-[var(--mut)]">
                               {t(
                                 `Allowed Classes / Standards (${editStandards.length} selected)`,
                                 `مجاز جماعتیں / کلاسز (${editStandards.length} منتخب)`
@@ -870,21 +882,21 @@ export const AdminUserManagementSection: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => setEditStandards([...ALL_GRADES])}
-                                className="font-bold text-[var(--te)] bg-transparent border-0 cursor-pointer"
+                                className="font-bold text-[var(--te)] bg-transparent border-0 cursor-pointer p-0"
                               >
                                 {t('Select All', 'سب منتخب کریں')}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setEditStandards([])}
-                                className="font-bold text-[var(--mut)] bg-transparent border-0 cursor-pointer"
+                                className="font-bold text-[var(--mut)] bg-transparent border-0 cursor-pointer p-0"
                               >
                                 {t('Clear', 'صاف کریں')}
                               </button>
                             </div>
                           </div>
 
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] max-h-[180px] overflow-y-auto">
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-2.5 rounded-xl border border-[var(--ln)] bg-[var(--surface-alt)] max-h-[170px] overflow-y-auto">
                             {ALL_GRADES.map((std) => (
                               <label
                                 key={std}
@@ -896,7 +908,7 @@ export const AdminUserManagementSection: React.FC = () => {
                                   onChange={() =>
                                     toggleItem(std, editStandards, setEditStandards)
                                   }
-                                  className="w-4 h-4 accent-[var(--co)]"
+                                  className="w-3.5 h-3.5 accent-[var(--co)]"
                                 />
                                 <span>{trGrade(std, isUrdu)}</span>
                               </label>
@@ -906,14 +918,14 @@ export const AdminUserManagementSection: React.FC = () => {
                       </div>
                     )}
 
-                    <div className="flex flex-wrap gap-2 pt-2">
+                    <div className="flex flex-wrap gap-2 pt-1">
                       <button
                         type="button"
                         disabled={busy}
                         onClick={() => void handleSaveUserRights(u)}
                         className="bb-btn sm"
                       >
-                        <Save className="w-4 h-4" />
+                        <Save className="w-3.5 h-3.5" />
                         <span>
                           {busy
                             ? t('Saving...', 'محفوظ ہو رہا ہے...')
