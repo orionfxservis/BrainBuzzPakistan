@@ -247,7 +247,7 @@ export const Footer: React.FC<FooterProps> = ({
               </div>
               <div className="flex items-center gap-2.5">
                 <a
-                  href="https://www.facebook.com/brainbuzzpakistan"
+                  href="https://www.facebook.com/profile.php?id=61597962472343"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="BrainBuzz Pakistan on Facebook"
@@ -260,7 +260,7 @@ export const Footer: React.FC<FooterProps> = ({
                 </a>
 
                 <a
-                  href="https://www.instagram.com/brainbuzzpakistan"
+                  href="https://www.instagram.com/brainbuzzpakistan/"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="BrainBuzz Pakistan on Instagram"
